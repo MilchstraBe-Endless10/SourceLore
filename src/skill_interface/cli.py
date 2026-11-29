@@ -126,6 +126,18 @@ def build_parser():
                     help="JSON 文件：研究任务 + 宿主命题候选（只读，不联网）")
     sp.add_argument("--dry-run", action="store_true",
                     help="只鉴证不落库（预演/验收）")
+    sp.add_argument("--packet-id", default=None,
+                    help="semantic-evidence 导出的指纹；落库前重算比对防错用")
+
+    se = sub.add_parser("semantic-evidence",
+                        help="导出宿主可读证据包（只读零网络，绑定身份/Commit/主题/内容）")
+    se.add_argument("repository_id")
+    se.add_argument("--commit", required=True, help="固定 Commit SHA")
+    se.add_argument("--question", required=True, help="研究主题（与 tasks-file 的 question 一致）")
+    se.add_argument("--limit", type=int, default=5,
+                    help="证据条数上限（默认 5，须与落库时一致）")
+    se.add_argument("--include-restricted", action="store_true",
+                    help="带出受限正文（默认仅出定位与 Fact 引用，需自行承担分发责任）")
 
     sq = sub.add_parser("semantic-query",
                         help="只读复用已持久化的技术语义知识（零网络零写入）")
@@ -468,10 +480,36 @@ def _dispatch(cmd, args):
         from paths import db_path as _dbp
         st = _KS(str(_dbp(root)), create=False)
         try:
+            # ★ C2：若提供 packet-id，落库前重算比对，防错仓库/错版本/错主题/错内容。
+            pid = getattr(args, "packet_id", None)
+            if pid:
+                import semantic_evidence as SE
+                bind = SE.verify_packet_binding(
+                    st, repository_id=args.repository_id,
+                    commit_sha=args.commit, packet_id=pid, questions=tasks)
+                if not bind.get("ok"):
+                    raise SkillError("证据包绑定校验失败: %s" % bind.get("state"),
+                                     code=bind.get("state", "PACKET_BINDING_FAILED"),
+                                     detail=bind)
             return emit_ok(SP.produce(
                 st, repository_id=args.repository_id,
                 commit_sha=args.commit, questions=tasks,
                 client=_client, dry_run=bool(getattr(args, "dry_run", False))))
+        finally:
+            st.close()
+
+    if cmd == "semantic-evidence":
+        # ★ P2-D4-C2：导出宿主可读证据包，零网络零写入，绑定身份/Commit/主题/内容。
+        import semantic_evidence as SE
+        from knowledge_store import KnowledgeStore as _KS
+        from paths import db_path as _dbp
+        st = _KS(str(_dbp(root)), create=False)
+        try:
+            return emit_ok(SE.build_evidence_packet(
+                st, repository_id=args.repository_id,
+                commit_sha=args.commit, question=args.question,
+                limit=getattr(args, "limit", 5),
+                include_restricted=bool(getattr(args, "include_restricted", False))))
         finally:
             st.close()
 

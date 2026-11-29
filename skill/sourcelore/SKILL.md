@@ -48,6 +48,9 @@ SourceLore 是一个**本地知识库工具**，不是模型服务。它做的�
 | 查文件项目归属 | `query <rid> --commit <sha> --type project --file <p>` |
 | 关系卡片 | 由 `source_knowledge.render_relation_card` 生成 |
 | 历史版本 | `history <repository_id>` |
+| 导出宿主可读证据包（先看证据再生产语义命题） | `semantic-evidence <rid> --commit <sha> --question "<主题>" [--limit N] [--include-restricted]` |
+| 持久化宿主研究的技术语义命题 | `semantic-produce <rid> --commit <sha> --tasks-file <json> [--dry-run] [--packet-id <id>]` |
+| 查询已保存的技术语义命题 | `semantic-query <rid> [--commit <sha>] [--subject <s>] [--kind <k>] [--id <id>]` |
 
 ## 何时不要使用
 
@@ -444,3 +447,5 @@ query <rid> --commit <sha> --type relation [--path P] [--module SPEC]
 28. **做 SourceLore 发行/升级时读 `references/release-and-finalization.md`**：ff main 与本地改动的冲突处理、`set -e` 掩盖管道退出码、新 Tag 修正而不动历史 Tag、flaky 测试用 `gh run rerun` 重试、匿名复核绕过 CDN 缓存、安装器 marker 在 staged update 后必须改写、以及三处 SKILL.md 一致性核对，都在那里按步骤给出。
 
 29. **做已安装版本的产品使用验收（UAT）读 `references/product-acceptance.md`**：先确认真正调用的是安装态 CLI（`env -u SOURCELORE_PROJECT_ROOT` + marker `project_root` 必须指向最终安装目录）；逐门给通过/失败/部分与证据，发布成功不等于功能全通过；所谓"统一检索"必须查真实库 `repo_bindings` 并只用 GitHub 身份 `answer` 检验，不得手动切到 `local:` 冒充；默认复用已有采集记录、只读零网络零知识库写入，发现缺口只报证据、不改程序或 Skill 绕过。
+
+30. **真实宿主生产语义知识按 `semantic-evidence` → `semantic-produce` → `semantic-query` 走，先看证据包再落库**：`semantic-evidence <rid> --commit <sha> --question "<主题>"` 只读导出按身份/Commit/主题隔离的证据包（每条带稳定下标、`packet_id` 指纹、`section_id`/Blob OID/内容哈希/字节区间、Fact 引用）；受限证据（`copy_permitted=false`/`distribution_allowed=false`/`SYNTHETIC_FIXTURE`）默认只出定位不出正文，授权只降不升。宿主模型只能按 `evidence_indices` 引用证据、不得自造引用；落库用 `semantic-produce ... --tasks-file <json> [--packet-id <id>]`，`--packet-id` 回传证据包指纹做防错校验（错仓库/错版本/错主题/证据内容变化即拒绝）。不下发 `evidence_indices` 就越界丢弃，不注入宿主 client 则 `HOST_MODEL_NOT_CONFIGURED`。

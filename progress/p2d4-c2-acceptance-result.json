@@ -1,0 +1,80 @@
+{
+  "stage": "P2-D4-C2",
+  "status": "COMPLETED",
+  "version": "0.1.0-beta.3",
+  "base_commit": "2d6524e",
+  "production_source_changed": true,
+  "release_tag_created": false,
+  "real_library_written": false,
+  "real_library_semantic_count": 0,
+  "a_layer_unchanged": true,
+  "cas_unchanged": true,
+  "new_entry": {
+    "module": "src/semantic_knowledge/semantic_evidence.py",
+    "schema_version": "semantic-evidence/1",
+    "cli": [
+      "semantic-evidence <rid> --commit <sha> --question <q> [--limit N] [--include-restricted]",
+      "semantic-produce <rid> --commit <sha> --tasks-file <json> [--dry-run] [--packet-id <id>]"
+    ]
+  },
+  "authorization": {
+    "restricted_body_by_default": true,
+    "authorization_only_lowered": true,
+    "synthetic_fixture_inherited": true,
+    "new_ruling_asset_type_added": false
+  },
+  "gates": {
+    "packet_shape": "PASS",
+    "authorization_passthrough": "PASS",
+    "fact_refs_kept": "PASS",
+    "include_restricted": "PASS",
+    "binding_correct_and_wrong": "PASS",
+    "content_change_invalidates": "PASS",
+    "index_validation": "PASS",
+    "real_library_readonly": "PASS",
+    "no_packet_id_skips": "PASS",
+    "cli_end_to_end": "PASS",
+    "idempotent": "PASS",
+    "rust_degraded": "PASS"
+  },
+  "special_tests": {
+    "file": "tests/skill_interface/test_c2_semantic_evidence.py",
+    "passed": 9,
+    "failed": 0,
+    "rc": 0
+  },
+  "regression": {
+    "mode": "per-file",
+    "first_run": {
+      "total": 127,
+      "passed": 124,
+      "failed": 3,
+      "detail": "安装态 SKILL.md 未同步致 authenticated_github FAIL；回归库空致 knowledge_answer 连串 FAIL；p0_trust FAIL25 既有。"
+    },
+    "final_run": {
+      "total": 127,
+      "passed": 126,
+      "failed": 1,
+      "rc": 1,
+      "detail": "安装态同步+补齐回归库后；唯一 FAIL 为 test_knowledge_answer 的 'Install' not found in '技术栈与清单'，在干净 HEAD 2d6524e 用同一数据根同样失败，属 fixture 数据口径问题，非本轮引入。"
+    },
+    "c2_new_tests": {
+      "file": "tests/skill_interface/test_c2_semantic_evidence.py",
+      "passed": 9,
+      "failed": 0,
+      "rc": 0
+    },
+    "verdict": "C2 未引入任何回归失败；全部 FAIL 均在干净基线同条件复现。"
+  },
+  "skill_sync": {
+    "project_source": "minimal_increment",
+    "installed": "minimal_increment",
+    "hermes_superset_untouched": true
+  },
+  "stop_boundary": "真实宿主生产留给用户随后验收；不进入 P3，不发 beta.4，不重新采集，不改历史知识",
+  "real_library_verified": {
+    "assets": 1219,
+    "semantic": 0,
+    "a_layer_fp_matches_baseline": true
+  }
+}
