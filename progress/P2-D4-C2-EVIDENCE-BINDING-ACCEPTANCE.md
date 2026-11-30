@@ -41,6 +41,7 @@ D4-C 调研确认：`_evidence_packet` 只在 `semantic_pipeline.produce` 内部
 
 - 专项测试：`tests/skill_interface/test_c2_semantic_evidence.py`，9/9 PASS，RC=0。
 - 全量回归：逐文件执行全部 `test_*.py`（脚本式模块级 `sys.exit`，不走 `unittest discover`）。安装态 SKILL.md 同步、补齐回归库数据后最终 **126/127 PASS，1 FAIL**。唯一 FAIL 为 `test_knowledge_answer` 的 `'Install' not found in '技术栈与清单'`——在干净基线 `2d6524e` 用同一数据根同样失败，属测试 fixture 与真实数据口径差异，非本轮引入；C2 未引入任何新回归失败。
+- 交付后复核（真实数据根 `SourceLore_Data/kb.db`，逐文件 127 个 `test_*.py`，宽 `PYTHONPATH` 覆盖 `src/` 及一级子目录）：**127/127 PASS，0 FAIL**。单独复跑 `test_knowledge_answer`（带/不带 `SOURCELORE_PROJECT_ROOT` 两种环境）均为 8/8 PASS。上条 1 FAIL 仅在另一套回归数据根口径下复现，与本轮改动无关。
 
 ## SKILL.md 三处核对
 

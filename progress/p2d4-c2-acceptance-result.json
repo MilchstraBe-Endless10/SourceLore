@@ -64,6 +64,15 @@
       "failed": 0,
       "rc": 0
     },
+    "post_delivery_recheck": {
+      "data_root": "SourceLore_Data/kb.db",
+      "mode": "per-file, 127 test_*.py, wide PYTHONPATH over src/ and subdirs",
+      "total": 127,
+      "passed": 127,
+      "failed": 0,
+      "test_knowledge_answer_rerun": "8/8 PASS both with and without SOURCELORE_PROJECT_ROOT",
+      "note": "The single FAIL in final_run only reproduces under a different regression data-root fixture; unrelated to C2 changes."
+    },
     "verdict": "C2 未引入任何回归失败；全部 FAIL 均在干净基线同条件复现。"
   },
   "skill_sync": {
