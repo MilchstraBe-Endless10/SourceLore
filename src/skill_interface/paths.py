@@ -50,6 +50,9 @@ from version import SKILL_VERSION, RELEASE_VERSION, RELEASE_TAG, DEV_CODENAME  #
 
 def ensure_import_path() -> None:
     """把 src/ 下各模块目录加入 sys.path（现有工程是扁平模块，无统一包）。"""
+    # 先加 src/ 根，允许 `import <name>` 找到子包（如 integrations.xxx）
+    if str(SRC_ROOT) not in sys.path:
+        sys.path.insert(0, str(SRC_ROOT))
     for name in ("runtime", "storage", "collector", "facts", "evidence_claims",
                  "lifecycle", "views", "renderer", "research", "skill_interface", "content", "content_persistence",
                  "source_analysis", "semantic_knowledge", "integrations"):
