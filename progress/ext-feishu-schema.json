@@ -1,0 +1,179 @@
+{
+  "stage": "EXT-FEISHU-01",
+  "schema_version": "feishu-bitable-schema/1",
+  "app_name": "溯典 · SourceLore 技术知识资产管理中心",
+  "authority_statement": "本地 CAS/SQLite/Facts/Claims/Evidence/semantic_proposition 为唯一权威；飞书为经授权投影层，不回写、不作为权威来源。",
+  "field_conventions": {
+    "auto_managed_prefix": "SL_",
+    "human_managed_suffix": "_人工",
+    "sync_permission_levels": ["AUTO", "REVIEW", "HUMAN"],
+    "AUTO": "适配器可自动新增/更新",
+    "REVIEW": "仅写授权元数据，正文/命题需单独授权且默认不写",
+    "HUMAN": "飞书端人工维护，适配器永不覆盖"
+  },
+  "tables": [
+    {
+      "name": "项目知识总库",
+      "purpose": "每个 GitHub 仓库一行，管理元数据视图",
+      "unique_key": "SL_repository_id",
+      "fields": [
+        {"name": "SL_repository_id", "type": "text", "source": "repositories.repository_id", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository", "type": "text", "source": "repositories.repository", "perm": "AUTO"},
+        {"name": "SL_knowledge_state", "type": "single_select", "source": "repositories.knowledge_state", "perm": "AUTO"},
+        {"name": "SL_fact_count", "type": "number", "source": "repositories.fact_count", "perm": "AUTO"},
+        {"name": "SL_claim_count", "type": "number", "source": "repositories.claim_count", "perm": "AUTO"},
+        {"name": "SL_verification_count", "type": "number", "source": "repositories.verification_count", "perm": "AUTO"},
+        {"name": "SL_semantic_count", "type": "number", "source": "semantic-query.count", "perm": "AUTO"},
+        {"name": "SL_sync_time", "type": "created_time", "source": "adapter.now", "perm": "AUTO"},
+        {"name": "SL_sync_status", "type": "single_select", "source": "adapter.status", "perm": "AUTO"},
+        {"name": "研究优先级_人工", "type": "single_select", "source": "human", "perm": "HUMAN"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"},
+        {"name": "收藏_人工", "type": "checkbox", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [
+        {"to": "项目版本与快照", "via": "SL_repository_id", "cardinality": "1:N"},
+        {"to": "技术语义知识库", "via": "SL_repository_id", "cardinality": "1:N"},
+        {"to": "研究与维护任务", "via": "SL_repository_id", "cardinality": "1:N"}
+      ]
+    },
+    {
+      "name": "项目版本与快照",
+      "purpose": "固定 Commit 快照，版本隔离",
+      "unique_key": "SL_repository_id+SL_commit_sha",
+      "fields": [
+        {"name": "SL_snapshot_key", "type": "text", "source": "repository_id:commit_sha", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "repositories.repository_id", "perm": "AUTO"},
+        {"name": "SL_commit_sha", "type": "text", "source": "repositories.commits[]", "perm": "AUTO"},
+        {"name": "SL_snapshot_asset_id", "type": "text", "source": "assets(asset_type=repository_snapshot).asset_id", "perm": "AUTO"},
+        {"name": "SL_root_tree_sha", "type": "text", "source": "snapshot payload", "perm": "AUTO"},
+        {"name": "SL_coverage_scope", "type": "text", "source": "snapshot payload", "perm": "AUTO"},
+        {"name": "SL_is_current", "type": "checkbox", "source": "current_view 比对", "perm": "AUTO"},
+        {"name": "SL_sync_time", "type": "created_time", "source": "adapter.now", "perm": "AUTO"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "项目知识总库", "via": "SL_repository_id", "cardinality": "N:1"}]
+    },
+    {
+      "name": "技术语义知识库",
+      "purpose": "第二版接入；第一版仅预留关联接口，不默认同步命题",
+      "unique_key": "SL_proposition_id",
+      "sync_policy": "V2_ENABLED_ONLY_WITH_EXPLICIT_AUTHORIZATION",
+      "fields": [
+        {"name": "SL_proposition_id", "type": "text", "source": "semantic-query.proposition_id", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "semantic-query.repository_id", "perm": "AUTO"},
+        {"name": "SL_commit_sha", "type": "text", "source": "semantic-query.commit_sha", "perm": "AUTO"},
+        {"name": "SL_subject", "type": "text", "source": "semantic-query.subject", "perm": "AUTO"},
+        {"name": "SL_knowledge_kind", "type": "single_select", "source": "semantic-query.knowledge_kind", "perm": "AUTO"},
+        {"name": "SL_support_level", "type": "single_select", "source": "semantic-query.support_level", "perm": "AUTO"},
+        {"name": "SL_verification_status", "type": "single_select", "source": "semantic-query.verification_status", "perm": "AUTO"},
+        {"name": "SL_coverage_state", "type": "single_select", "source": "semantic-query.coverage_state", "perm": "AUTO"},
+        {"name": "SL_source_category", "type": "single_select", "source": "semantic-query.source_category", "perm": "AUTO"},
+        {"name": "SL_copy_permitted", "type": "checkbox", "source": "semantic-query.copy_permitted", "perm": "AUTO"},
+        {"name": "SL_distribution_allowed", "type": "checkbox", "source": "semantic-query.distribution_allowed", "perm": "AUTO"},
+        {"name": "SL_evidence_ref_count", "type": "number", "source": "len(semantic-query.evidence)", "perm": "AUTO"},
+        {"name": "命题正文_受限", "type": "text", "source": "semantic-query.proposition", "perm": "REVIEW", "default": "NOT_SYNCED_DENY", "note": "distribution_allowed=false 时强制填 NOT_SYNCED_DENY，禁止上传"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [
+        {"to": "项目知识总库", "via": "SL_repository_id", "cardinality": "N:1"},
+        {"to": "项目版本与快照", "via": "SL_repository_id+SL_commit_sha", "cardinality": "N:1"},
+        {"to": "架构与核心组件库", "via": "SL_proposition_id", "cardinality": "1:N"}
+      ]
+    },
+    {
+      "name": "架构与核心组件库",
+      "purpose": "组件/架构类命题索引（第二版），第一版预留",
+      "unique_key": "SL_component_key",
+      "sync_policy": "V2_ENABLED_ONLY_WITH_EXPLICIT_AUTHORIZATION",
+      "fields": [
+        {"name": "SL_component_key", "type": "text", "source": "repository_id:subject", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "semantic-query.repository_id", "perm": "AUTO"},
+        {"name": "SL_subject", "type": "text", "source": "semantic-query.subject", "perm": "AUTO"},
+        {"name": "SL_knowledge_kind", "type": "single_select", "source": "semantic-query.knowledge_kind", "perm": "AUTO"},
+        {"name": "SL_proposition_ref", "type": "text", "source": "SL_proposition_id", "perm": "AUTO"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "技术语义知识库", "via": "SL_proposition_ref", "cardinality": "N:1"}]
+    },
+    {
+      "name": "可复用技术方案库",
+      "purpose": "可复用设计线索索引（第二版），第一版预留",
+      "unique_key": "SL_reuse_key",
+      "sync_policy": "V2_ENABLED_ONLY_WITH_EXPLICIT_AUTHORIZATION",
+      "fields": [
+        {"name": "SL_reuse_key", "type": "text", "source": "repository_id:proposition_id", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "semantic-query.repository_id", "perm": "AUTO"},
+        {"name": "SL_proposition_ref", "type": "text", "source": "SL_proposition_id", "perm": "AUTO"},
+        {"name": "SL_reuse_status", "type": "single_select", "source": "human|auto", "perm": "REVIEW"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "技术语义知识库", "via": "SL_proposition_ref", "cardinality": "N:1"}]
+    },
+    {
+      "name": "技术分类与专题库",
+      "purpose": "knowledge_kind 分类字典与专题",
+      "unique_key": "SL_kind",
+      "fields": [
+        {"name": "SL_kind", "type": "text", "source": "semantic-query.knowledge_kind 枚举", "identity": true, "perm": "AUTO"},
+        {"name": "SL_kind_label", "type": "text", "source": "design", "perm": "AUTO"},
+        {"name": "SL_proposition_count", "type": "number", "source": "count by kind", "perm": "AUTO"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "技术语义知识库", "via": "SL_knowledge_kind", "cardinality": "1:N"}]
+    },
+    {
+      "name": "研究与维护任务",
+      "purpose": "研究任务与生命周期状态；不触发本地知识生产",
+      "unique_key": "SL_task_key",
+      "fields": [
+        {"name": "SL_task_key", "type": "text", "source": "repository_id:task_type:subject", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "repositories.repository_id", "perm": "AUTO"},
+        {"name": "SL_task_type", "type": "single_select", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_subject", "type": "text", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_status", "type": "single_select", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_owner_hint", "type": "text", "source": "adapter", "perm": "AUTO"},
+        {"name": "责任人_人工", "type": "text", "source": "human", "perm": "HUMAN"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "项目知识总库", "via": "SL_repository_id", "cardinality": "N:1"}]
+    },
+    {
+      "name": "同步与操作日志",
+      "purpose": "本地知识入库结果与飞书同步结果分别记录",
+      "unique_key": "SL_sync_id",
+      "fields": [
+        {"name": "SL_sync_id", "type": "text", "source": "adapter uuid", "identity": true, "perm": "AUTO"},
+        {"name": "SL_repository_id", "type": "text", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_operation", "type": "single_select", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_local_result", "type": "single_select", "source": "SourceLore CLI 结果", "perm": "AUTO"},
+        {"name": "SL_feishu_result", "type": "single_select", "source": "飞书 API 结果", "perm": "AUTO"},
+        {"name": "SL_error_code", "type": "text", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_retry_count", "type": "number", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_network_requests", "type": "number", "source": "adapter", "perm": "AUTO"},
+        {"name": "SL_time", "type": "created_time", "source": "adapter.now", "perm": "AUTO"},
+        {"name": "备注_人工", "type": "text", "source": "human", "perm": "HUMAN"}
+      ],
+      "relations": [{"to": "项目知识总库", "via": "SL_repository_id", "cardinality": "N:1"}]
+    }
+  ],
+  "dashboard": {
+    "name": "知识资产总览仪表盘",
+    "widgets": [
+      {"type": "number", "label": "项目总数", "source": "count(项目知识总库)"},
+      {"type": "number", "label": "固定快照数", "source": "count(项目版本与快照)"},
+      {"type": "number", "label": "语义命题数(仅元数据)", "source": "sum(SL_semantic_count)"},
+      {"type": "bar", "label": "各仓库命题数", "source": "group by repository_id"},
+      {"type": "pie", "label": "知识分类分布", "source": "技术分类与专题库.SL_proposition_count"},
+      {"type": "table", "label": "最近同步失败", "source": "filter(同步与操作日志, SL_feishu_result=FAILED)"}
+    ],
+    "note": "仪表盘只展示管理元数据与计数，不展示受限命题正文/证据原文。"
+  },
+  "authorization_matrix": [
+    {"level": "本地读取", "allowed": true, "gate": "正式 CLI 只读"},
+    {"level": "本地持久化", "allowed": true, "gate": "SourceLore 生产流程"},
+    {"level": "原文复制", "allowed": false, "gate": "copy_permitted=false 禁止"},
+    {"level": "知识分发", "allowed": false, "gate": "distribution_allowed=false 禁止"},
+    {"level": "飞书空间传输", "allowed": false, "gate": "需用户显式授权 feishu_space_authorized"},
+    {"level": "管理元数据投影", "allowed": true, "gate": "白名单字段 + 字段级授权判断"}
+  ]
+}

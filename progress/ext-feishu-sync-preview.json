@@ -1,0 +1,81 @@
+{
+  "stage": "EXT-FEISHU-01",
+  "mode": "SAFE_PREVIEW_ONLY — 未向任何真实飞书空间发送；模拟 API 结果",
+  "authorization": {
+    "feishu_space_authorized": false,
+    "authorization_required_before_real_sync": true,
+    "note": "当前仅为设计预览。无飞书空间授权时真实同步会被 auth_gate 拒绝（AUTH_DENIED）。"
+  },
+  "source_library": {
+    "repositories_total": 6,
+    "obscura_repository_id": "1209343409",
+    "obscura_repository": "h4ckf0r0day/obscura",
+    "commit_sha": "efe1c95962b33935fe9c53851566211074efe147",
+    "semantic_propositions": 35,
+    "all_propositions_denied": true,
+    "local_side_effects": "NONE — 只读 CLI；A 层指纹与资产数不变"
+  },
+  "tables_preview": {
+    "项目知识总库": [
+      {
+        "SL_repository_id": "1209343409",
+        "SL_repository": "h4ckf0r0day/obscura",
+        "SL_knowledge_state": "HAS_KNOWLEDGE",
+        "SL_fact_count": 100,
+        "SL_claim_count": 5,
+        "SL_verification_count": 5,
+        "SL_semantic_count": 35,
+        "SL_sync_time": "2026-11-30T00:00:00+0800",
+        "SL_sync_status": "PREVIEW_ONLY"
+      }
+    ],
+    "项目版本与快照": [
+      {
+        "SL_snapshot_key": "1209343409:efe1c95962b33935fe9c53851566211074efe147",
+        "SL_repository_id": "1209343409",
+        "SL_commit_sha": "efe1c95962b33935fe9c53851566211074efe147",
+        "SL_is_current": true,
+        "SL_sync_time": "2026-11-30T00:00:00+0800"
+      }
+    ],
+    "技术语义知识库": [
+      {
+        "SL_proposition_id": "SL-SEM-01990646e5cab2ddf7b5416415c9934265cd6f60",
+        "SL_repository_id": "1209343409",
+        "SL_commit_sha": "efe1c95962b33935fe9c53851566211074efe147",
+        "SL_subject": "构建/配置/部署/使用",
+        "SL_knowledge_kind": "install_configuration",
+        "SL_support_level": "PARTIALLY_SUPPORTED",
+        "SL_verification_status": "insufficient_evidence",
+        "SL_coverage_state": "PARTIALLY_ANSWERABLE",
+        "SL_source_category": "documentation_self_report",
+        "SL_copy_permitted": false,
+        "SL_distribution_allowed": false,
+        "SL_evidence_ref_count": 1,
+        "命题正文_受限": "NOT_SYNCED_DENY",
+        "note": "第一版默认不启用此表；仅展示字段映射。正文/证据原文/limitations 一律不外发。"
+      }
+    ],
+    "同步与操作日志": [
+      {
+        "SL_operation": "PREVIEW",
+        "SL_repository_id": "1209343409",
+        "SL_local_result": "READ_ONLY_OK",
+        "SL_feishu_result": "NOT_SENT",
+        "SL_network_requests": 0,
+        "SL_error_code": "NONE",
+        "SL_retry_count": 0
+      }
+    ]
+  },
+  "excluded_from_preview": [
+    "semantic-query.proposition 原文",
+    "semantic-query.evidence 逐条内容(file_path/byte_range/git_blob_oid/content_sha256)",
+    "semantic-query.limitations",
+    "任何 README/文档/源码正文",
+    "本地绝对路径与数据根路径",
+    "任何 Token / App Secret"
+  ],
+  "human_fields_in_feishu": ["研究优先级_人工", "备注_人工", "收藏_人工", "责任人_人工"],
+  "human_fields_protection": "适配器只覆盖 SL_ 前缀管理字段；人工字段原值保留，不因同步被清空"
+}
