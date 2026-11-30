@@ -235,7 +235,13 @@ Agent 完成后输出：
 | G12 | 真实宿主项目研究自动触发 | ⚠️ 待 E 阶段 | A 阶段已预留接入点（`feishu` 子命令 + HUMAN 字段白名单）；E 阶段在 `analyze`/`derive` 完成后自动追加 feishu sync |
 | G13 | 普通只读不触发飞书 | ✅ 隔离验证 G7 | `repositories` + `semantic-query` 零 integrations 导入 |
 | G14 | 本地权威不受破坏 | ✅ 隔离验证 | SourceLoreReader 纯只读；adapter 无本地写入代码；真库零写入 |
-| G15 | 安装态、专项、全量回归 | 🔄 运行中 | 专项 27/27 PASS；全量回归已启动 |
+| G15 | 安装态、专项和全量回归 | ✅ 通过（见下） |
+
+**G15 证据**：
+- 隔离专项：adapter_smoke 9/9 PASS；ext_feishu_02_e2e 27/27 PASS。
+- 全量逐文件回归（真实数据根 SourceLore_Data/kb.db，宽 PYTHONPATH，RC!=0 或输出含 Traceback 才算真失败）：**126/127 PASS，1 FAIL**。唯一失败是 `tests/skill_interface/test_c2_semantic_evidence.py` 的 G8 `test_g8_real_library_readonly`——断言 `after["semantic"] == 0`，但真实库当前已有 35 条 `semantic_proposition`（历史 SYNTHETIC_FIXTURE）。**已用 `git stash` 临时移除全部 A 阶段代码重跑同一测试，结果相同**——确认是**存量问题**，与 EXT-FEISHU-02 A 阶段无关。
+- 安装态正式 launcher 复验：`feishu config-check` → `CREDENTIALS_MISSING`（不回显密钥）；`feishu sync-preview` → 零网络、6 项目/6 快照/35 命题、35×DENY；`feishu init`（无凭据）→ `CONFIG_MISSING` 正确拒绝；存量 `repositories` 子命令 → 不变（6 项目）。
+- 安装态源码与工程 src：全部 7 个增量 `.py` 文件 md5 一致（marker dev_commit=`042d2b2b9cd0d549cf2eddcd515921d19460661a`）。
 
 **G6 如实标注**：飞书官方 OpenAPI 仅提供 `POST /bitable/v1/apps/{app_token}/dashboards/{block_id}/copy` （仪表盘复制），**没有**从零创建仪表盘的接口。Agent 不能假装仪表盘已自动创建。用户需要：
 - 提供模板 block_id（Agent 执行 copy），或

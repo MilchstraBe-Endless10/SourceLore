@@ -95,7 +95,25 @@
     "G12_triggered_by_host_research": "PENDING_E_STAGE",
     "G13_readonly_no_feishu": "PASS",
     "G14_local_authority_untouched": "PASS",
-    "G15_installation_regression": "RUNNING"
+    "G15_installation_regression": "PASS (126/127; 1 FAIL is pre-existing test_g8_real_library_readonly; verified with git stash)"
+  },
+  "regression_summary": {
+    "total": 127, "pass": 126, "fail": 1,
+    "failures": [{
+      "file": "tests/skill_interface/test_c2_semantic_evidence.py",
+      "test": "test_g8_real_library_readonly",
+      "assertion": "after['semantic'] == 0 (actual=35)",
+      "isolation_verification": "git stash A-stage sources -> reruns identically",
+      "conclusion": "PRE_EXISTING unrelated to EXT-FEISHU-02"
+    }],
+    "installer_launcher_verified": {
+      "config_check": {"ok": false, "reason": "CREDENTIALS_MISSING"},
+      "sync_preview": {"net_req": 0, "proj": 6, "snap": 6, "prop": 35, "denied": 35},
+      "init_no_creds": {"ok": false, "reason": "CONFIG_MISSING"},
+      "repositories": {"ok": true, "count": 6}
+    },
+    "installer_md5_all_match": true,
+    "dev_commit": "042d2b2b9cd0d549cf2eddcd515921d19460661a"
   },
   "b_stage_minimal_user_actions": [
     {
