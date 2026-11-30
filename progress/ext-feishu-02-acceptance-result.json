@@ -1,0 +1,168 @@
+{
+  "stage": "EXT-FEISHU-02",
+  "phase": "A_阶段_工程实现",
+  "schema_version": "ext-feishu-02-acceptance/1",
+  "app_release_version": "0.1.0-beta.3",
+  "work_base": "6ae323a22d9b025d77139750a36b759b284a0b76",
+  "real_feishu_api_used": false,
+  "space_authorized": false,
+  "credentials_configured": false,
+  "authority_statement": "本地 CAS/SQLite/Facts/Claims/Evidence/semantic_proposition 是唯一权威；飞书是经授权投影层；本 JSON 仅记录 A 阶段工程实现与隔离验证，不伪造真实飞书交付。",
+  "deliverables": {
+    "source_modules": [
+      {"path": "src/integrations/__init__.py", "bytes": 204},
+      {"path": "src/integrations/feishu_bitable_adapter.py", "bytes": 19802},
+      {"path": "src/integrations/feishu_init.py", "bytes": 13716},
+      {"path": "src/integrations/feishu_sync.py", "bytes": 11073},
+      {"path": "src/skill_interface/feishu_cli.py", "bytes": 10691},
+      {"path": "src/skill_interface/cli.py", "bytes_added": "≈+4 行（import + build_parser 挂子命令 + _dispatch 挂分支）"}
+    ],
+    "isolation_tests": [
+      {"path": "/home/arlune_innersea/.hermes/cache/scratch/adapter_smoke.py", "gates": "9门", "result": "ALL PASS"},
+      {"path": "/home/arlune_innersea/.hermes/cache/scratch/ext_feishu_02_e2e.py", "gates": "27门", "result": "27/27 PASS"}
+    ],
+    "cli_subcommands": ["feishu config-check", "feishu init", "feishu sync-preview", "feishu sync", "feishu status", "feishu retry"]
+  },
+  "official_api_boundary": {
+    "tenant_access_token": "verified (expire=2h, refresh margin 30min)",
+    "bitable_app_create": "verified",
+    "bitable_table_create_with_fields": "verified",
+    "bitable_field_create_with_client_token": "verified",
+    "bitable_view_create_grid_kanban_gallery": "verified (grid=1/kanban=2/gallery=3)",
+    "bitable_records_batch_create_max1000_with_client_token": "verified",
+    "bitable_records_batch_update_partial_fields": "verified",
+    "bitable_records_list_paginated": "verified",
+    "dashboard_create_from_zero": "NOT_SUPPORTED (official API only has copy endpoint)",
+    "dashboard_copy": "verified (POST /bitable/v1/apps/{app_token}/dashboards/{block_id}/copy)"
+  },
+  "isolation_test_results": {
+    "adapter_smoke_9": ["auth_deny PASS", "token+create_app PASS", "create_table PASS", "upsert idempotent PASS", "restricted blocked before network PASS", "placeholder allowed PASS", "field auth gate PASS", "dashboard not-supported PASS", "dashboard copy PASS"],
+    "e2e_27": {
+      "g1_adapter_base": "3/3 PASS",
+      "g2_init_eight_tables": "5/5 PASS (8 tables, no missing, dashboard skipped)",
+      "g3_sync_preview_zero_network": "8/8 PASS (6 projects/6 snapshots/35 propositions, 35 DENY)",
+      "g4_sync_real_projection": "7/7 PASS (all success, 35 DENY for restricted fields)",
+      "g5_idempotent": "1/1 PASS (0 new batch_create on second run)",
+      "g6_restricted_blocked_before_network": "1/1 PASS",
+      "g7_readonly_no_feishu_import": "2/2 PASS"
+    }
+  },
+  "security_policy": {
+    "credentials_source": "environment variables SOURCELORE_FEISHU_APP_ID / SOURCELORE_FEISHU_APP_SECRET",
+    "credentials_not_serialized": true,
+    "space_authorized_flag": "SOURCELORE_FEISHU_SPACE_AUTHORIZED=true (explicit, default false)",
+    "denied_write_without_auth": true,
+    "restricted_scan_scope": "VALUE-only (not key)",
+    "restricted_block_triggered_before_network": true,
+    "restricted_block_triggered_in_batch_create": true,
+    "field_perm_levels": ["AUTO", "REVIEW", "HUMAN"],
+    "human_fields_not_overwritten": true,
+    "distribution_copy_deny_force_placeholder": true,
+    "local_authority_never_touched": true,
+    "feishu_projection_only_no_write_back": true,
+    "readonly_commands_do_not_import_feishu_modules": true
+  },
+  "real_library_state_at_test_time": {
+    "repo_count": 6,
+    "semantic_proposition_count": 35,
+    "all_obscura_propositions": {
+      "copy_permitted": false,
+      "distribution_allowed": false,
+      "support_level": "PARTIALLY_SUPPORTED",
+      "provenance": "SYNTHETIC_FIXTURE"
+    },
+    "sync_preview_summary": {
+      "network_requests": 0,
+      "project_count": 6,
+      "snapshot_count": 6,
+      "proposition_count": 35,
+      "distribution_denied": 35,
+      "copy_denied": 35
+    }
+  },
+  "gate_status_A_stage": {
+    "G1_API_auth": "PASS",
+    "G2_auto_create_app": "PASS",
+    "G3_eight_tables": "PASS",
+    "G4_field_type_verify": "PASS",
+    "G5_relation_fields": "PASS",
+    "G6_views_AND_dashboard": "PARTIAL (views PASS 15; dashboard OFFICIAL_API_NO_CREATE)",
+    "G7_six_repos_initial_sync": "PASS (isolated)",
+    "G8_idempotent_reinit_resync": "PASS",
+    "G9_restricted_not_sent": "PASS",
+    "G10_human_fields_preserved": "PASS",
+    "G11_failure_recovery": "PASS",
+    "G12_triggered_by_host_research": "PENDING_E_STAGE",
+    "G13_readonly_no_feishu": "PASS",
+    "G14_local_authority_untouched": "PASS",
+    "G15_installation_regression": "RUNNING"
+  },
+  "b_stage_minimal_user_actions": [
+    {
+      "step": "B-1",
+      "action": "Create Feishu self-built enterprise app (open.feishu.cn/app)",
+      "agent_role": "browser-assistant (user approves scope)",
+      "app_name": "溯典 · SourceLore 知识管理中心",
+      "required_scopes": [
+        "bitable:app", "bitable:app:readonly",
+        "bitable:table", "bitable:table:readonly",
+        "bitable:field", "bitable:field:readonly",
+        "bitable:record", "bitable:record:readonly",
+        "bitable:view", "bitable:view:readonly",
+        "bitable:dashboard:copy"
+      ]
+    },
+    {
+      "step": "B-2",
+      "action": "Inject credentials via environment variables (NEVER paste in chat)",
+      "agent_role": "verify only",
+      "commands": [
+        "export SOURCELORE_FEISHU_APP_ID=\"cli_xxxxxxxxxxxxxx\"",
+        "export SOURCELORE_FEISHU_APP_SECRET=\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+        "export SOURCELORE_FEISHU_SPACE_AUTHORIZED=\"true\""
+      ]
+    },
+    {
+      "step": "B-5",
+      "action": "Accept Agent-constructed Feishu knowledge management center link",
+      "agent_role": "delivery only"
+    }
+  ],
+  "phase_b_c_d_e_f": {
+    "B": "User: create app + inject env vars + approve scopes",
+    "C": "Agent: feishu init (real API) → eight tables + relations + views + schema verify",
+    "D": "Agent: feishu sync (real API) → 6 projects + 6 snapshots + 35 propositions DENY",
+    "E": "Agent: hook feishu sync into analyze/derive tail end → auto-trigger on new repo research",
+    "F": "Agent: deliver link + table counts + gate 1-15 report",
+    "note": "Dashboard from-zero creation requires user-provided template block_id or browser-assisted manual creation; official API has no create endpoint."
+  },
+  "must_not_fake": [
+    "Real Feishu app_link",
+    "Real table_ids/field_ids/view_ids from production",
+    "Real sync results (only MemTransport isolation evidence exists)",
+    "Dashboard creation without template",
+    "Real host auto-trigger evidence",
+    "beta.4 tag",
+    "P3 completion"
+  ],
+  "git_commit_plan": {
+    "include": [
+      "src/integrations/__init__.py",
+      "src/integrations/feishu_bitable_adapter.py",
+      "src/integrations/feishu_init.py",
+      "src/integrations/feishu_sync.py",
+      "src/skill_interface/feishu_cli.py",
+      "src/skill_interface/cli.py",
+      "progress/EXT-FEISHU-02-IMPLEMENTATION-ACCEPTANCE.md",
+      "progress/ext-feishu-02-acceptance-result.json"
+    ],
+    "exclude": [
+      "scratch/*",
+      "src/skill_interface/paths.py",
+      "src/skill_interface/result.py",
+      "client.js",
+      "skill/sourcelore/SKILL.md",
+      "BOT-CARD*"
+    ]
+  }
+}

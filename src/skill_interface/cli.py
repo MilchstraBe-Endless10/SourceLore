@@ -17,6 +17,7 @@ paths.ensure_import_path()
 
 from result import (emit_ok, emit_error, SkillError,  # noqa: E402
                     EXIT_USAGE, EXIT_OK)
+from feishu_cli import add_feishu_parser as _add_feishu, dispatch as _feishu_dispatch  # noqa: E402  (延迟导入 integrations)
 
 
 def build_parser():
@@ -31,6 +32,8 @@ def build_parser():
     sub.add_parser("status", help="运行状态")
     sub.add_parser("repositories", help="列出已登记仓库")
     sub.add_parser("help", help="显示帮助")
+
+    _add_feishu(sub)   # EXT-FEISHU-02：飞书管理子命令组
 
     a = sub.add_parser("analyze", help="分析 GitHub 仓库并建立/复用知识资产")
     a.add_argument("url", help="https://github.com/<owner>/<repo>")
@@ -597,6 +600,10 @@ def _dispatch(cmd, args):
                             verification_id=args.verification_id,
                             repository_id=args.repository_id, data_root=root)
         return emit_ok(out)
+
+    # EXT-FEISHU-02：飞书管理子命令组
+    if cmd == "feishu":
+        return _feishu_dispatch(cmd, args)
 
     raise SkillError(f"未知命令：{cmd}", code="UNKNOWN_COMMAND",
                      exit_code=EXIT_USAGE)
