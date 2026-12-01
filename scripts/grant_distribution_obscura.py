@@ -164,7 +164,7 @@ def cmd_apply() -> int:
             return 0
 
         for it in items:
-            payload = dict(it["_payload"])
+            payload = json.loads(json.dumps(it["_payload"]))
             if payload.get("copy_permitted") is True and payload.get("distribution_allowed") is True:
                 manifest["skipped"].append({"proposition_id": it["proposition_id"],
                                             "reason": "ALREADY_GRANTED"})
@@ -172,14 +172,39 @@ def cmd_apply() -> int:
             old_asset_id = it["asset_id"]
             old_version = it["asset_version"]
 
-            # 只改这两个授权字段，其余原样
+            # ★ 顶层的 copy_permitted / distribution_allowed 是 content_payload() 里
+            #   `all(e.copy_permitted for e in evidence)` 的派生计算值，不可直接赋值
+            #   （写了也会被重算覆盖）。真正的授权位在 evidence 层，必须逐条改。
+            ev = payload.get("evidence") or []
+            if not isinstance(ev, list) or not ev:
+                manifest["errors"].append({
+                    "proposition_id": it["proposition_id"],
+                    "error": "EMPTY_EVIDENCE_REFUSED",
+                    "detail": "evidence 为空时 all([]) 会恒真导致误授权，拒绝处理",
+                })
+                continue
+            changed_ev = 0
+            for e in ev:
+                if not isinstance(e, dict):
+                    continue
+                if e.get("copy_permitted") is not True or e.get("distribution_allowed") is not True:
+                    e["copy_permitted"] = True
+                    e["distribution_allowed"] = True
+                    changed_ev += 1
+            if changed_ev == 0:
+                manifest["skipped"].append({"proposition_id": it["proposition_id"],
+                                            "reason": "EVIDENCE_ALREADY_GRANTED"})
+                continue
+            # 顶层派生值同步写成 true（仅为本地可读性；落库时仍由 evidence 重算）
             payload["copy_permitted"] = True
             payload["distribution_allowed"] = True
             # 追加审计说明，保留可追溯性
             lims = list(payload.get("limitations") or [])
             lims.append(
-                "分发授权变更: copy_permitted/distribution_allowed 由 false 改为 true；"
-                "其余字段与证据引用未改动；旧版本资产原样保留可回滚。")
+                f"分发授权变更: copy_permitted/distribution_allowed 由 false 改为 true"
+                f"（evidence 层 {changed_ev}/{len(ev)} 条引用同步授权）；"
+                "provenance_level、source_category、support_level 与证据定位未改动；"
+                "旧版本资产原样保留可回滚。")
             payload["limitations"] = lims
 
             try:

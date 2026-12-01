@@ -1,0 +1,340 @@
+{
+  "operation": "GRANT_DISTRIBUTION",
+  "repository_id": "1209343409",
+  "applied_at": "2026-12-01T10:42:53.238299+00:00",
+  "data_root": "/mnt/Server_Data_Center/Team_Flie(团队文件)/GitHub_Knowledge_Base(Gihub知识库)/SourceLore_Data",
+  "changes": [
+    {
+      "proposition_id": "SL-SEM-01990646e5cab2ddf7b5416415c9934265cd6f60",
+      "subject": "构建/配置/部署/使用",
+      "subject_head": "【文档自述】据文档,默认 profile 使用 Windows Chrome 身份;--user-agent 仅覆盖 UA 字符串,不改变主",
+      "old_asset_id": "SL-A-5274aef61f187fb4d0b2bb9c2c54ad55",
+      "old_version": 1,
+      "new_asset_id": "SL-A-72c7b4ed1ba50c1d3632e5a8893a032e",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-0ab0f62754deff4694c9d13c9970ccd0f080d75c",
+      "subject": "mcp 接入与可扩展性",
+      "subject_head": "【文档自述】据 Use-the-MCP-server.md,render 构建可用 --font-dir 追加字体(可重复),递归加载 TT",
+      "old_asset_id": "SL-A-596a028f06b857cf51d6e8e36c929aa0",
+      "old_version": 1,
+      "new_asset_id": "SL-A-c58b4ba1fc416220103254e15d76863a",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-1d95f95bfd0206eab46dc52b570668b807fcb76d",
+      "subject": "网络与 ssrf 安全",
+      "subject_head": "【文档自述】据 Architecture-overview.md,workspace 中 obscura-ssrf 负责共享的 URL 与 ",
+      "old_asset_id": "SL-A-00b46ba1c31fadd7409ff2b7cb5e4710",
+      "old_version": 1,
+      "new_asset_id": "SL-A-7f46987276a64405bd617da1a775aebe",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-202c9b9d91a7df35b712026f09e2f2915b75b4af",
+      "subject": "workspace 与接入接口",
+      "subject_head": "【文档自述】据 Architecture-overview.md,Workspace 约定为每层一个 crate,跨 crate 调用向上层",
+      "old_asset_id": "SL-A-8127fd73a857f79f90c37a9194180e1d",
+      "old_version": 1,
+      "new_asset_id": "SL-A-dd4f242b7eb66ffeba46e76e360d2baf",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-23191587d8295a3e223a443667b04fa0e0153402",
+      "subject": "项目定位与核心功能",
+      "subject_head": "【文档自述】据 README 与 Build-from-source.md,Cargo feature 可组合出四种构建:纯渲染、渲染+st",
+      "old_asset_id": "SL-A-b710fb9c6a3b5b033086714f749f4fc9",
+      "old_version": 1,
+      "new_asset_id": "SL-A-fdfffdea4197ecbb8588a68af99ae1d7",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-2dbd8994cc9da266002bf262ea58018c8546b3ee",
+      "subject": "cdp 请求与导航流程",
+      "subject_head": "【文档自述】据 README,Obscura 实现 CDP 以兼容 Puppeteer/Playwright,覆盖 Target(creat",
+      "old_asset_id": "SL-A-65f586a49db1f36e5f919c624bd0ce88",
+      "old_version": 1,
+      "new_asset_id": "SL-A-da320ddbc64c23537972e4d383661c0e",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-3668155c69634ca4bdfa9f0eb9b0bd783a34487b",
+      "subject": "cdp 请求与导航流程",
+      "subject_head": "【文档自述】据 Intercept-and-modify-requests.md,CDP 请求拦截通过 Fetch.enable 实现,可检",
+      "old_asset_id": "SL-A-6b17eb75ef8411ba949c0516d2e3df5a",
+      "old_version": 1,
+      "new_asset_id": "SL-A-97f8ef3e05c3fead92de389d7786763c",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-41db7501c0cad75f9ea462d9fefeb000b5e07c38",
+      "subject": "workspace 与接入接口",
+      "subject_head": "【文档自述】据 Use-as-a-Rust-library.md,引擎提供四种接入接口:obscura crate(Rust 内嵌,Brow",
+      "old_asset_id": "SL-A-d4cc5a259087a605d1f8dfc9f80722fa",
+      "old_version": 1,
+      "new_asset_id": "SL-A-a11a3b3f0194ae208c5f622ed46a75f3",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-61592422b2d1337c38eb058f62a1373a690dc5b0",
+      "subject": "整体架构与模块协作",
+      "subject_head": "【文档自述】据渲染流描述,obscura-render 消费共享 DOM 与计算样式,Taffy 提供 flex/grid 基础,Obscu",
+      "old_asset_id": "SL-A-e2927e1b3e6d3b09e14639f38bbf64ed",
+      "old_version": 1,
+      "new_asset_id": "SL-A-d4cc5d8f08bab870f0fddfbc9b8cca62",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-68683081a352ea58880681380d3e5c759564ef91",
+      "subject": "javascript runtime 集成",
+      "subject_head": "【文档自述】据 Robustness 段,obscura-js/runtime.rs 的 V8 watchdog(arm_watchdog/",
+      "old_asset_id": "SL-A-c60f029aa4a428b15c13979c9d58f225",
+      "old_version": 1,
+      "new_asset_id": "SL-A-d6bec74bdc8d7b8ad5cbdbabac00faca",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-692b08ed2853530d00072fce3bc75c3db19f1f69",
+      "subject": "构建/配置/部署/使用",
+      "subject_head": "【文档自述·限制】据 Configure-stealth-and-proxies.md,stealth 不处理 Cloudflare 交互式",
+      "old_asset_id": "SL-A-d00511b876580bd37d0d8fcbf8a4c0de",
+      "old_version": 1,
+      "new_asset_id": "SL-A-90bfad58f1c2643c2b5605ce0f906618",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-7692e885d7de6ca3469259a501e0a1471f347ed0",
+      "subject": "workspace 与接入接口",
+      "subject_head": "【文档自述】据 Intercept-and-modify-requests.md,Rust 库提供请求拦截原生 API:on_request",
+      "old_asset_id": "SL-A-f66d4859f7d2fb9227ec1d5011177de6",
+      "old_version": 1,
+      "new_asset_id": "SL-A-ce633b55d5fc829d45251552895db3dc",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-883cb97ba08e32b4fabfe2354398bea6e8688d24",
+      "subject": "网络与 ssrf 安全",
+      "subject_head": "【文档自述】据 README,Obscura 默认阻止对私有/内网 IP 的抓取(SSRF 防护),可通过 --allow-private-",
+      "old_asset_id": "SL-A-5763726603044a4f439e5d77d3cb0cdd",
+      "old_version": 1,
+      "new_asset_id": "SL-A-3ee7618e0f4befa3580dc2a4f69d7bfc",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-8cad8fec0e7e7fa638252f62c568ea564e401af6",
+      "subject": "项目定位与核心功能",
+      "subject_head": "【文档自述】据 README,Obscura 是 Rust 实现的无头浏览器引擎;开源引擎以 Apache-2.0 提供且声称 no fea",
+      "old_asset_id": "SL-A-1b10eddb6922c9cec4b1c3c6d076e4b9",
+      "old_version": 1,
+      "new_asset_id": "SL-A-4f08d999a1ff9420478278f125b16431",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-97fd215504bfc66cfe7caca56496f949a1bd7697",
+      "subject": "网络与 ssrf 安全",
+      "subject_head": "【文档自述】据 Environment-variables.md,SSRF deny-set 在 is_forbidden_ip(crate",
+      "old_asset_id": "SL-A-2abb547a4d7b476f83a700ea03b493c9",
+      "old_version": 1,
+      "new_asset_id": "SL-A-ca1f8c24fdb810f3810f2e3cdb4d0481",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-99965181344cdc27c7a6b8a6194b53ff838a9ce8",
+      "subject": "项目定位与核心功能",
+      "subject_head": "【文档自述】据 README,stealth 是编译期 feature(--features render,stealth)加运行时 --s",
+      "old_asset_id": "SL-A-04966eea591fe8402b8e33bf735c1b60",
+      "old_version": 1,
+      "new_asset_id": "SL-A-5daf3bed7a8cfb57ff718b0c5121c085",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-99e5357b5fa3ea6a672b9ec8c07e8cdbf9429848",
+      "subject": "javascript runtime 集成",
+      "subject_head": "【文档自述】据 Classic Web Workers 段,classic Worker 的 JS shim 使每个 Worker 源执行一",
+      "old_asset_id": "SL-A-16c7a64bb0b77ea41f6c9f565609f04c",
+      "old_version": 1,
+      "new_asset_id": "SL-A-a382d75e9e57eb4e01d086c5cf7d983e",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-9d291ab5ae598b929128aa0cf1cfdb6ee3aa971a",
+      "subject": "javascript runtime 集成",
+      "subject_head": "【文档自述】据 Your-first-fetch.md,CLI 的 --eval 可在页面上下文执行 JavaScript(如 docume",
+      "old_asset_id": "SL-A-c4deaa9ae87ee8d66b9be483a80e447a",
+      "old_version": 1,
+      "new_asset_id": "SL-A-57557221d3d5e401857296c090de3823",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-9f2fd2034d46d765dd345f5c2f00c538c257a125",
+      "subject": "javascript runtime 集成",
+      "subject_head": "【文档自述】据 Use-with-Playwright.md,Runtime.getHeapUsage 报告的是原生 V8 isolate ",
+      "old_asset_id": "SL-A-e0481c818b25b8a0369559fe23036237",
+      "old_version": 1,
+      "new_asset_id": "SL-A-e1216777d159a5006f8e56f7dec09e1d",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-a45ea79b219f03f9695b90ae2c72810725c6aa29",
+      "subject": "整体架构与模块协作",
+      "subject_head": "【文档自述】据 Architecture-overview.md,obscura-js/runtime.rs 提供 V8 终止 watchd",
+      "old_asset_id": "SL-A-3c3d5070c335d9b9932e662fe2e3c1f7",
+      "old_version": 1,
+      "new_asset_id": "SL-A-9317d21a8c2c4a5dcff8f72d889f07e8",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-b4bdc9d63736187cc2893d4edf59d4ffde2d7ead",
+      "subject": "mcp 接入与可扩展性",
+      "subject_head": "【文档自述】据 README,Obscura 附带 MCP server,向 AI agent(Claude Desktop、Cursor ",
+      "old_asset_id": "SL-A-569a65570898abce5ea0580d7094dec8",
+      "old_version": 1,
+      "new_asset_id": "SL-A-ccb4a88e151bb1cb12b511ca415f66ff",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-b8f7607ccde4601e062006b27047cf48c575f9cd",
+      "subject": "dom/css/布局与渲染",
+      "subject_head": "【文档自述】据 README Rendering 段,官方 release 归档与 Docker 镜像含渲染引擎,提供 CSS 布局与绘制、",
+      "old_asset_id": "SL-A-4bcc83ba075c83c5218364ac1ab9bea4",
+      "old_version": 1,
+      "new_asset_id": "SL-A-06d56db4c403f2fe5dc28f0581c49487",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-be95cf4c23ef9b1cce7fc8c0a59c931ee3771494",
+      "subject": "dom/css/布局与渲染",
+      "subject_head": "【文档自述】据渲染流,obscura-render 消费共享 DOM 与计算样式,Taffy 提供 flex/grid,Obscura 增加",
+      "old_asset_id": "SL-A-b1dd8809de7353c45f2d174052fd5039",
+      "old_version": 1,
+      "new_asset_id": "SL-A-6cabfb466fb64bb72e795cbd5250d4ca",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-c1d1da215f0d7c1bf7d03806348c95929d5e9533",
+      "subject": "构建/配置/部署/使用",
+      "subject_head": "【文档自述】据文档,代理配置支持 HTTP(--proxy http://...)、带认证(http://user:pass@...)与 S",
+      "old_asset_id": "SL-A-73ee99bcf4cdd973431620c447a72687",
+      "old_version": 1,
+      "new_asset_id": "SL-A-aa2525e407bc5f3c0438883e039d6d22",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-c9851f29d0afa0d3061a86c2b7206214b70f979e",
+      "subject": "mcp 接入与可扩展性",
+      "subject_head": "【文档自述】据 CLI-reference 与 Use-the-MCP-server.md,obscura mcp 支持 stdio 与 -",
+      "old_asset_id": "SL-A-974d99009ca300cda1f470755ed24f88",
+      "old_version": 1,
+      "new_asset_id": "SL-A-2e57e69ef16ba543659dea366cf5c400",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-d630755c3920b5f68f65d4212cc95bc048b0d4e9",
+      "subject": "构建/配置/部署/使用",
+      "subject_head": "【文档自述】据 Configure-stealth-and-proxies.md,--stealth 为全局标志(可用于 fetch/ser",
+      "old_asset_id": "SL-A-bd0819c76401d63822252dd8a651d12c",
+      "old_version": 1,
+      "new_asset_id": "SL-A-669a12674fbe6c673304599c2807bc10",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-d8aaf20fd9e4016754192e1afdf3284821ba5cd1",
+      "subject": "workspace 与接入接口",
+      "subject_head": "【文档自述】据 Environment-variables.md,日志用 tracing 过滤,RUST_LOG=obscura=info/",
+      "old_asset_id": "SL-A-1c746ac9afeffde7f9bfc33c4606ad64",
+      "old_version": 1,
+      "new_asset_id": "SL-A-3f45f0be5abc03ab7129819976519ae8",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-da209e8d183e10567549512d5c06286b4b2efb31",
+      "subject": "整体架构与模块协作",
+      "subject_head": "【文档自述】据 Architecture-overview.md,Obscura 是由十个 crate 组成的 workspace:obsc",
+      "old_asset_id": "SL-A-bd52be0f39ab719ea31cfb9134079cd0",
+      "old_version": 1,
+      "new_asset_id": "SL-A-f793696d8c5214353b7d80a8efdf891c",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-e751dd69e9afef3103cf5dd4f75aedc18d595b2f",
+      "subject": "整体架构与模块协作",
+      "subject_head": "【文档自述】据 Architecture-overview.md,iframe srcdoc 使用原生子 realm 与 document ",
+      "old_asset_id": "SL-A-69103c471426c32e7f494fc1418068ad",
+      "old_version": 1,
+      "new_asset_id": "SL-A-59b10c07c75c50e4c6db801f49bf1608",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-e8ff17b2e4d5bbb82cef8928fcc8e3959cda9ac3",
+      "subject": "mcp 接入与可扩展性",
+      "subject_head": "【文档自述】据 Environment-variables.md,MCP HTTP 传输安全:OBSCURA_MCP_ALLOWED_ORI",
+      "old_asset_id": "SL-A-f6aab06df7681c8bb01d741ffe19e7c6",
+      "old_version": 1,
+      "new_asset_id": "SL-A-327952ecd5e89395ef44b38a6fac9195",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-f8427ee76d29dfe6fae1c47c0f0e937a7e474efb",
+      "subject": "dom/css/布局与渲染",
+      "subject_head": "【文档自述】据 CDP execution 段,每个 CDP 连接在自己的 OS 线程和 current-thread Tokio runt",
+      "old_asset_id": "SL-A-82d96e91dd026986412f6aa146280dba",
+      "old_version": 1,
+      "new_asset_id": "SL-A-4f5a524bf009aaae7c5e23031528a078",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-f99683fc45a8493599e5dda74b59351e9aee1262",
+      "subject": "cdp 请求与导航流程",
+      "subject_head": "【文档自述】据 Environment-variables.md,OBSCURA_CDP_ALLOWED_ORIGINS 是 CDP 发现与",
+      "old_asset_id": "SL-A-6bf3e674be5b9fc9f07b04fb7adc7068",
+      "old_version": 1,
+      "new_asset_id": "SL-A-651246e1b015df0d5426194ee3880925",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    },
+    {
+      "proposition_id": "SL-SEM-ffaf2361f882aa3424217def1bbbbae234c68861",
+      "subject": "cdp 请求与导航流程",
+      "subject_head": "【文档自述】据 Request flow,CDP 的 Page.navigate 链路为:Puppeteer 经 WebSocket → o",
+      "old_asset_id": "SL-A-724ea7aae5d1554b33bf18b0e0a3a6a2",
+      "old_version": 1,
+      "new_asset_id": "SL-A-49754017d77e000f9cefc3070790c0df",
+      "new_version": 2,
+      "state": "VERSION_ADDED"
+    }
+  ],
+  "skipped": [],
+  "errors": []
+}
