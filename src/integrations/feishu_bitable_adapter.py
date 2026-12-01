@@ -158,6 +158,7 @@ class FeishuBitableAdapter:
         self._token = None
         self._token_expire_at = 0.0
         self.write_requests = 0        # 写请求计数（供验收/日志）
+        self._index_cache: dict[tuple[str, str], dict[str, str]] = {}
         self.state = self._load_state()
 
     # ---------- 断点恢复 state ----------
@@ -398,6 +399,52 @@ class FeishuBitableAdapter:
             params=params)
         return data.get("items", [])
 
+    def list_all_records(self, app_token, table_id, *, page_size: int = 500):
+        """分页扫全表（飞书 records 列表默认只给一页，不能当成全量）。"""
+        pt = ""
+        while True:
+            params = {"page_size": min(max(1, page_size), 500)}
+            if pt:
+                params["page_token"] = pt
+            data = self._request(
+                "GET", f"/bitable/v1/apps/{app_token}/tables/{table_id}/records",
+                params=params)
+            for rec in data.get("items") or []:
+                yield rec
+            if not data.get("has_more"):
+                return
+            pt = data.get("page_token") or ""
+            if not pt:
+                return
+
+    def reset_identity_index(self):
+        """新一轮同步开始时调用：丢弃缓存，下次 upsert 重新分页扫描。"""
+        self._index_cache = {}
+
+    def _identity_index(self, app_token, table_id, identity_field) -> dict[str, str]:
+        """{identity 值: record_id}，每表每字段一跑只扫一次。
+
+        为什么要改：原先 upsert 每条记录都 list_records 一次（0(n^2) 读），
+        35 条命题就要 35 次列表请求，一轮全量同步要跑 6 分钟；
+        而且 list_records 只返回**第一页**，表一旦超过默认页就会看不到
+        后面的记录 -> 重复新增。分页 + 缓存同时修掉这两个问题。
+        """
+        key = (table_id, identity_field)
+        idx = self._index_cache.get(key)
+        if idx is None:
+            idx = {}
+            for rec in self.list_all_records(app_token, table_id):
+                f = rec.get("fields") or {}
+                val = f.get(identity_field)
+                if isinstance(val, dict):
+                    val = val.get("text") or val.get("name") or ""
+                elif isinstance(val, list):
+                    val = "".join(str(x.get("text", x)) if isinstance(x, dict) else str(x)
+                                  for x in val)
+                idx[str(val)] = rec.get("record_id")
+            self._index_cache[key] = idx
+        return idx
+
     def batch_create_records(self, app_token, table_id, records, idempotency_key=None):
         """records: [{"fields": {...}}]，单次 <= 1000。"""
         if len(records) > BATCH_CREATE_LIMIT:
@@ -438,22 +485,25 @@ class FeishuBitableAdapter:
 
     # ---------- 幂等 upsert ----------
     def upsert(self, app_token, table_id, unique_key, fields, *, identity_field="SL_repository_id"):
-        """按唯一身份幂等新增/更新：查询现存记录，存在则更新（只覆盖传入 fields），否则新增。"""
-        existing = self.list_records(app_token, table_id)
+        """按唯一身份幂等新增/更新：存在则更新（只覆盖传入 fields），否则新增。
+
+        匹配看的是 `fields[identity_field]` 的真实值（unique_key 只当幂等 token 用）。
+        """
         key_val = fields.get(identity_field)
-        hit = None
-        for rec in existing:
-            f = rec.get("fields", {})
-            if str(f.get(identity_field)) == str(key_val):
-                hit = rec
-                break
+        if isinstance(key_val, dict):
+            key_val = key_val.get("text") or key_val.get("name") or ""
+        idx = self._identity_index(app_token, table_id, identity_field)
+        hit = idx.get(str(key_val))
         if hit:
             self.batch_update_records(
                 app_token, table_id,
-                [{"record_id": hit.get("record_id"), "fields": fields}],
+                [{"record_id": hit, "fields": fields}],
                 idempotency_key=f"update:{unique_key}")
-            return "UPDATED", hit.get("record_id")
+            return "UPDATED", hit
         created = self.batch_create_records(
             app_token, table_id, [{"fields": fields}],
             idempotency_key=f"create:{unique_key}")
-        return "CREATED", (created[0].get("record_id") if created else None)
+        rid = created[0].get("record_id") if created else None
+        if rid:
+            idx[str(key_val)] = rid   # 本轮新建的也进索引，避免同轮重复建
+        return "CREATED", rid

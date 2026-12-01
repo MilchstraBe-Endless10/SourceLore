@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
   // ★ 目标：Bot 模式内的停靠面板。用官方 dockPanels 服务（见 progress/PLAN-DOCKPANEL.md）
   var ID = "dsh-sourcelore-cards";
   // ★ 每次改渲染逻辑就改这个值，用来强制 React 重建组件实例。
-  var BUILD = "2026-11-16-2222";
+  var BUILD = "2026-11-20-1017";
 
   var STATE = {
     SUPPORTED_SOURCE_CLAIM:    { zh: "已验证",  c: "#3ddc84", ring: "rgba(61,220,132,.32)" },
@@ -432,6 +432,9 @@ window.__ModuleLoader__.load({
 
   function RepoCard(props) {
     var h = props.h;
+    // ★ d 必须先于 docs 求值：原先 var docs = d.documents 写在 var d = 之前，
+    //   var 提升导致 d 为 undefined，整卡片抛 TypeError 并炸掉整个 Welcome。
+    var d = props.data || {};
     // ★ Tab 状态放在卡片自己身上：父层 setState 一旦被当作整体替换，
     //   会把 cards 一起清掉（实测：点一次 tab 变 0 个仓库）。卡片自治最稳。
     var docs = d.documents || [];
@@ -446,7 +449,6 @@ window.__ModuleLoader__.load({
         selSecIdx: (si === undefined) ? 0 : si,
       });
     }
-    var d = props.data || {};
     var c = d.card || {};
     var g = d.graph || {};
     var vs = c.verdict_summary || {};
@@ -526,12 +528,286 @@ window.__ModuleLoader__.load({
         h("span", { style: S.sub }, "与项目文档同源 · 派生视图")));
   }
 
+  // ★ 用原生 DOM 渲染，完全不用 React hooks。
+  //   实测：本挂载点下 react.useEffect 一次都不触发（初始 state 能渲染，
+  //   但副作用永不执行）——插件 require("react") 与 UI 的 reconciler 不是同一实例。
+  //   绕开 hooks，用 ref 回调拿到真实 DOM 节点，自己起 fetch、自己写 DOM。
+  function slEl(tag, style, text) {
+    var e = document.createElement(tag);
+    if (style) for (var k in style) if (Object.prototype.hasOwnProperty.call(style, k)) e.style[k] = style[k];
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+
+  var SL_ROOT_STYLE = {
+    display: "flex", flexDirection: "column", gap: "10px",
+    padding: "14px 16px", height: "100%", overflow: "auto",
+    font: "13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif",
+    color: "var(--bh-text, #1f2328)", boxSizing: "border-box",
+  };
+  var SL_CARD_STYLE = {
+    border: "1px solid rgba(127,127,127,.28)", borderRadius: "10px",
+    padding: "10px 12px", background: "rgba(127,127,127,.05)",
+  };
+
+  var SL_CACHE = null;   // 上一次成功结果，重挂载立即回放
+
+  function slRenderCard(root, d) {
+    var c = (d && d.card) || {};
+    var g = (d && d.graph) || {};
+    var docs = (d && d.documents) || [];
+    var title = c.title || c.full_name || c.repository || "未命名仓库";
+
+    var card = slEl("div", SL_CARD_STYLE);
+    var head = slEl("div", { display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" });
+    head.appendChild(slEl("strong", { fontSize: "14px" }, title));
+    if (c.language) head.appendChild(slEl("span", { opacity: .65, fontSize: "12px" }, c.language));
+    card.appendChild(head);
+
+    var stats = [];
+    if (typeof c.symbol_count === "number") stats.push("符号 " + c.symbol_count);
+    if (typeof c.import_count === "number") stats.push("导入 " + c.import_count);
+    if (typeof c.export_count === "number") stats.push("导出 " + c.export_count);
+    if (docs.length) stats.push("文档 " + docs.length);
+    if (g && Array.isArray(g.rows)) stats.push("关系 " + g.rows.length);
+    if (stats.length) card.appendChild(slEl("div", { opacity: .78, fontSize: "12px", marginTop: "4px" }, stats.join(" · ")));
+
+    if (docs.length) {
+      var det = slEl("details", { marginTop: "8px" });
+      det.appendChild(slEl("summary", { cursor: "pointer", fontSize: "12px", opacity: .9, fontWeight: "600" },
+        "项目文档（" + docs.length + " 篇）"));
+      docs.forEach(function (doc) {
+        var title = doc.title || doc.name || doc.document_id || "未命名文档";
+        var ddet = slEl("details", { marginTop: "6px", marginLeft: "8px", paddingLeft: "8px",
+                                      borderLeft: "2px solid rgba(127,127,127,.28)" });
+        var secs = doc.sections || [];
+        ddet.appendChild(slEl("summary", { cursor: "pointer", fontSize: "12.5px", fontWeight: "600" },
+          title + (secs.length ? "（" + secs.length + " 节）" : "")));
+        secs.forEach(function (sec) {
+          var hd = sec.heading || sec.section_id || "";
+          if (hd) ddet.appendChild(slEl("div", { fontSize: "12px", fontWeight: "600", margin: "6px 0 2px" }, hd));
+          var body = sec.body;
+          if (body) {
+            var bd = slEl("div", { fontSize: "12px", lineHeight: "1.65", opacity: .92,
+                                   whiteSpace: "pre-wrap", wordBreak: "break-word" });
+            bd.textContent = String(body).replace(/\r/g, "").trim();   // textContent：不解析 HTML，避免注入
+            ddet.appendChild(bd);
+          }
+          var refs = sec.refs || [];
+          if (refs.length) {
+            var rs = refs.map(function (r) { return r && (r.path || r.kind) ? String(r.path || r.kind) : ""; })
+                         .filter(Boolean).join(" · ");
+            if (rs) ddet.appendChild(slEl("div", { fontSize: "11px", opacity: .55, marginTop: "2px" }, "来源：" + rs));
+          }
+        });
+        det.appendChild(ddet);
+      });
+      card.appendChild(det);
+    }
+
+    root.appendChild(card);
+  }
+
+  // ★ 数据与 DOM 彻底解耦：
+  //   —— 拉取只做一次，结果放 SL_STATE；DOM 只负责在数据到达时重画。
+  //   这样即便 host 被 React/路由重建，重挂载也能立刻用已有数据出图，不会卡在「正在读取…」。
+  var SL_STATE = { status: "idle", cards: [], err: "", started: 0 };
+  var _slWaiters = [];
+
+  function slNotify() {
+    var ws = _slWaiters.slice();
+    _slWaiters.length = 0;
+    ws.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+
+  function slFetchOnce(cb) {
+    if (SL_STATE.status === "ok" || SL_STATE.status === "loading") {
+      if (SL_STATE.status === "loading") _slWaiters.push(cb); else cb();
+      return;
+    }
+    SL_STATE.status = "loading";
+    SL_STATE.cards = [];
+    SL_STATE.err = "";
+    _slWaiters.push(cb);
+    fetch(api("/repositories"), { cache: "no-store", headers: { accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (r0) {
+        var repos = (r0 && r0.repositories) || [];
+        try { console.log("[sourcelore] repos=" + repos.length); } catch (e) {}
+        if (!repos.length) { SL_STATE.status = "ok"; slNotify(); return null; }
+        return Promise.all(repos.map(function (rp) {
+          return fetch(api("/repocard?repository_id=" + encodeURIComponent(rp.repository_id)),
+                       { cache: "no-store", headers: { accept: "application/json" } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+        })).then(function (arr) {
+          var ok = arr.filter(function (d) { return d && d.ok && d.card; });
+          ok.sort(function (a, b) {
+            return String((a.card || {}).title || "").localeCompare(String((b.card || {}).title || ""));
+          });
+          SL_STATE.cards = ok;
+          SL_STATE.status = "ok";
+          try { console.log("[sourcelore] cards=" + ok.length); } catch (e) {}
+          slNotify();
+        });
+      })
+      .catch(function (e) {
+        SL_STATE.status = "error";
+        SL_STATE.err = String((e && e.message) || e);
+        try { console.log("[sourcelore] FAIL " + SL_STATE.err); } catch (e2) {}
+        slNotify();
+      });
+  }
+
+  function slMount(root) {
+    if (!root) return;
+    root.innerHTML = "";
+    for (var k in SL_ROOT_STYLE) if (Object.prototype.hasOwnProperty.call(SL_ROOT_STYLE, k)) root.style[k] = SL_ROOT_STYLE[k];
+
+    var head = slEl("div", { display: "flex", alignItems: "center", gap: "8px" });
+    var titleEl = slEl("strong", { fontSize: "14px" }, "仓库知识卡片");
+    var statusEl = slEl("span", { fontSize: "12px", opacity: .7 }, "");
+    var btn = slEl("button", { fontSize: "12px", cursor: "pointer", marginLeft: "auto", padding: "2px 8px" }, "刷新");
+    head.appendChild(titleEl); head.appendChild(statusEl); head.appendChild(btn);
+    root.appendChild(head);
+
+    var list = slEl("div", { display: "flex", flexDirection: "column", gap: "10px" });
+    root.appendChild(list);
+
+    function paint() {
+      list.innerHTML = "";
+      if (SL_STATE.status === "loading") { statusEl.textContent = "正在读取…"; return; }
+      if (SL_STATE.status === "error") { statusEl.textContent = "读取失败：" + SL_STATE.err; return; }
+      var cards = SL_STATE.cards || [];
+      statusEl.textContent = cards.length + " 个仓库";
+      if (!cards.length) {
+        list.appendChild(slEl("div", { opacity: .7, fontSize: "12px" }, "知识库里还没有已生成的仓库卡片"));
+        return;
+      }
+      cards.forEach(function (d) { slRenderCard(list, d); });
+    }
+
+    btn.addEventListener("click", function () {
+      SL_STATE.status = "idle";
+      slFetchOnce(paint);
+    });
+    _slWaiters.push(paint);
+    paint();
+    slFetchOnce(function () {});
+  }
+
+  // 这个函数仍然保留给 dockPanels/channelSidebar 注册用（若某天真能 commit，就有 UI）
+  // ────────────────────────────────────────────────────────────
+  // ★ 挂载策略（2026-11-20 定稿）
+  //   实测结论：Bot 的 Welcome/.bh-content 是 React 直接渲染的子树，
+  //   往里塞节点会被重渲染清掉；插件 require("react") 的 hooks 在该挂载点也不生效。
+  //   因此：host 挂在 document.body（React 永不触碰），用 rAF 跟随 .bh-message-content
+  //   的几何位置做浮层；数据由 SL_STATE 独立持有，UI 只负责画。
+  // ────────────────────────────────────────────────────────────
+  var SL_HOST_ID = "sourcelore-cards-host";
+  var _slObserver = null;
+  var _slTimer = null;
+  var _slAnchor = null, _slHost = null, _slRaf = 0;
+
+  function slIsBotSurface() {
+    var t = document.body ? (document.body.innerText || "") : "";
+    return t.indexOf("频道列表") >= 0 || (t.indexOf("Channels") >= 0 && t.indexOf("Messages") >= 0);
+  }
+
+  function slFindAnchor() {
+    var c = document.querySelector(".bh-message-content");
+    if (c) { var r = c.getBoundingClientRect(); if (r.width > 200 && r.height > 100) return c; }
+    var b = document.querySelector(".bh-dock-body");
+    if (b) { var rb = b.getBoundingClientRect(); if (rb.width > 200 && rb.height > 100) return b; }
+    return null;
+  }
+
+  function slFollow(anchor, host) {
+    _slAnchor = anchor; _slHost = host;
+    if (_slRaf) return;
+    var tick = function () {
+      _slRaf = requestAnimationFrame(tick);
+      var a = _slAnchor, h = _slHost;
+      if (!a || !h || !a.isConnected) { if (h) h.style.display = "none"; return; }
+      var r = a.getBoundingClientRect();
+      if (r.width < 100 || r.height < 100) { h.style.display = "none"; return; }
+      h.style.display = "flex";
+      h.style.left = Math.round(r.left + 8) + "px";
+      h.style.top = Math.round(r.top + 8) + "px";
+      h.style.width = Math.round(r.width - 16) + "px";
+      h.style.maxHeight = Math.round(r.height * 0.62) + "px";
+    };
+    _slRaf = requestAnimationFrame(tick);
+  }
+
+  function slInject() {
+    if (!slIsBotSurface()) return;
+    var existing = document.querySelectorAll("#" + SL_HOST_ID);
+    if (existing.length >= 1 && existing[0].isConnected) {
+      for (var q = 1; q < existing.length; q++) existing[q].remove();
+      return;
+    }
+    for (var d = 0; d < existing.length; d++) existing[d].remove();
+    var anchor = slFindAnchor();
+    if (!anchor) {
+      try { if (!window.__slNoAnchor) { window.__slNoAnchor = 1; console.log("[sourcelore] bot surface but no anchor"); } } catch (e) {}
+      return;
+    }
+    var host = document.createElement("div");
+    host.id = SL_HOST_ID;
+    host.style.cssText = [
+      "position:fixed", "overflow:auto", "z-index:2147483000",
+      "display:flex", "flex-direction:column",
+      "background:var(--bh-bg,#fff)", "box-shadow:0 2px 10px rgba(0,0,0,.12)",
+      "border:1px solid rgba(127,127,127,.25)", "border-radius:10px",
+      "box-sizing:border-box", "pointer-events:auto",
+    ].join(";");
+    document.body.appendChild(host);
+    slFollow(anchor, host);
+    try { slMount(host); } catch (e) {
+      try { console.log("[sourcelore] mount failed: " + String(e && e.stack || e)); } catch (e2) {}
+    }
+    try { console.log("[sourcelore] UI injected into Bot surface"); } catch (e) {}
+  }
+
+  function slWatch() {
+    if (_slObserver) return;
+    try {
+      window.__slDiag__ = {
+        build: BUILD,
+        inject: function () { try { slInject(); return "ok"; } catch (e) { return "ERR: " + String(e && e.stack || e); } },
+        isBot: function () { return slIsBotSurface(); },
+        anchor: function () { var a = slFindAnchor(); return a ? (a.tagName + "." + String(a.className).slice(0, 50) + " h=" + Math.round(a.getBoundingClientRect().height)) : "none"; },
+        host: function () { return !!document.getElementById(SL_HOST_ID); },
+        state: function () { return { status: SL_STATE.status, cards: SL_STATE.cards.length, err: SL_STATE.err }; },
+      };
+    } catch (e) {}
+    _slObserver = new MutationObserver(function () {
+      if (_slTimer) return;
+      _slTimer = setTimeout(function () {
+        _slTimer = null;
+        try { slInject(); } catch (e) {
+          try { console.log("[sourcelore] inject-throw: " + String(e && e.stack || e)); } catch (e2) {}
+        }
+      }, 400);
+    });
+    try { _slObserver.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    try { slInject(); } catch (e) {}
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      try { slInject(); } catch (e) {}
+      if (n > 120 || document.getElementById(SL_HOST_ID)) clearInterval(iv);
+    }, 1000);
+    try { console.log("[sourcelore] slWatch armed, build=" + BUILD); } catch (e) {}
+  }
+
   function SourcelorePanel() {
-    var h = react.createElement;
-    var st = react.useState({ status: "loading", cards: [], tabs: {} });
-    var s = st[0], set = st[1];
-    react.useEffect(function () { loadRepos(set); }, []);
-    return h(Panel, { h: h, state: s, set: set });
+    return react.createElement("div", {
+      "data-sourcelore-mount": "1",
+      style: { height: "100%", overflow: "auto" },
+      ref: function (el) { if (el) { try { slMount(el); } catch (e) {} } },
+    });
   }
 
   // ★ Bot 主页槽位：window.__bhHomeSlots__（由 @botharness/ui 的 BhHomeSlot 渲染）
@@ -575,6 +851,7 @@ window.__ModuleLoader__.load({
     if (!ctx || typeof ctx.get !== "function") {
       return;
     }
+    try { slWatch(); } catch (e) {}
     var done = false;
 
     function tryRegister(registry, viaLabel) {

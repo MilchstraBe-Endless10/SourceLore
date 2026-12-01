@@ -373,6 +373,10 @@ class FeishuSyncer:
     # ---------- 全量 ----------
     def run_full_sync(self) -> FeishuSyncResult:
         result = FeishuSyncResult()
+        # 身份索引每轮重建：上一轮新建的记录必须重新分页扫到
+        reset = getattr(self.adapter, "reset_identity_index", None)
+        if callable(reset):
+            reset()
         result.projects = self.sync_projects()
         result.snapshots = self.sync_snapshots()
         result.propositions = self.sync_propositions(result)

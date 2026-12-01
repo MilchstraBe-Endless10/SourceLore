@@ -153,6 +153,7 @@ summary: projects=6  snapshots=6  propositions=35  tasks=2  audit_rows=15
 ```
 tests/integrations/test_distribution_policy.py   Ran 22 tests  OK
 tests/integrations/test_dashboard_render.py      Ran 19 tests  OK
+tests/integrations/test_sync_pipeline_new_repo.py Ran 9 tests  OK   （端到端仿真，见 §8）
 ```
 
 修掉的一个真 bug：`DENY_SUPPORT_LEVEL` 原本写成大写枚举，而数据侧统一小写比对，
@@ -169,4 +170,50 @@ tests/integrations/test_dashboard_render.py      Ran 19 tests  OK
    但裁决层没给"充分"。看板把它作为待补证据的总量指标展示。
 4. 飞书侧那个空壳仪表盘 `blkMkynLN6LFl9Cz`（名字就叫「仪表盘」）**无法用 API 删除**
    （`DELETE /dashboards/{id}` → 404），只能界面手动删。
-5. 本地看板是静态快照，不自动跟随数据变化——需要 cron 定时重跑（见 ROADMAP P2）。
+5. 本地看板是静态快照，由每日 cron（`sourcelore-daily`，`30 7 * * *`）重跑刷新；
+   手动刷新：`python3 tools/knowledge_dashboard.py` 或 `sourcelore feishu dashboard`。
+
+---
+
+## 8. 端到端验收：新加一个 GitHub 项目，飞书会不会跟着长（2026-12-01）
+
+结论：**会，但只到「项目行」那一层**。链路上的三步是独立的，cron 只做最后一步投影：
+
+| 步骤 | 命令 | 谁做 | 飞书效果 |
+|---|---|---|---|
+| 1 采集 | `sourcelore analyze <url>` | 加项目的 AI | 项目知识总库 +1 行、项目版本与快照 +N 行 |
+| 2 语义生产 | `semantic-evidence` → `semantic-produce` | 研究的那个 AI | 技术语义知识库 +N 行（带档位） |
+| 3 投影 | `feishu sync` / 每日 07:30 cron | 程序 | 上面两类的实际写入 + 待办 + 审计 |
+
+只做第 1 步的项目，会以 **零命题** 出现在飞书里。现在每日摘要会把这种情况直接报出来：
+
+```
+⚠ 有 5 个仓库登记了但零语义命题（需 semantic-produce）：Tobi1chi/arch-grower、…
+命题覆盖：1/6 个仓库有语义命题 · 公开 0 / 组织内 33 / 不分发 2
+```
+
+仿真验证（`tests/integrations/test_sync_pipeline_new_repo.py`，内存假飞书、零网络）：
+新仓库 → 项目/快照/命题/待办/审计全部 `CREATED`，`SL_semantic_count` 回写正确；
+再跑一轮 → 全 `UPDATED`、记录数不变；表超过一页（120 条）→ 不重复。
+
+### 8.1 修掉的分页幂等坑（真问题）
+
+`upsert` 原先用 `list_records()` 取现存记录，而该接口**只返回第一页**（默认页大小）。
+35 条时侥幸没爆，一旦单表超过一页，后面的记录就看不见 → 每轮同步重复新建。
+同时它每条记录都重扫一遍表（O(n²) 读），一轮全量要 6–8 分钟。
+
+改法（`feishu_bitable_adapter.py`）：
+
+- 新增 `list_all_records()`：`page_size=500` + `page_token` 分页扫全表；
+- 新增 `_identity_index()`：每轮同步每表只扫一次，建 `{身份值: record_id}` 索引并缓存；
+  本轮新建的记录也即时入索引，避免同轮重复建；
+- `run_full_sync()` 开头调 `reset_identity_index()`，保证上一轮新建的这轮能扫到；
+- 匹配依据是 `fields[identity_field]` 的真实值（`unique_key` 只当幂等 token）。
+
+实测：一轮全量同步 **~6–8 分钟 → 135 秒**，写请求仍是 70、`errors=0`；
+4 轮同步后飞书侧仍为 6 项目 / 35 命题 / 命题 id 去重 35/35，无重复。
+
+### 8.2 审计日志增长
+
+`同步与操作日志` 是 append-only，每轮 +15 行（4 轮 = 60 行）。这是设计如此（可回溯每一次投影），
+但长期会涨到千行量级——若觉得吵，可加一个按 `SL_sync_id` 日期保留 N 天的清理步（未做）。
