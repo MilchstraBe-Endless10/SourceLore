@@ -222,6 +222,167 @@ def _cmd_status(args):
     })
 
 
+def _collect_props(reader) -> list[dict]:
+    props: list[dict] = []
+    for r in reader.list_repositories():
+        rid = str(r.get("repository_id") or "")
+        for p in reader.semantic_query(rid):
+            p.setdefault("repository_id", rid)
+            props.append(p)
+    return props
+
+
+def _cmd_policy_preview(args):
+    """离线预览三级分发策略会怎么判（零网络、零额度、不写正文）。"""
+    from integrations.feishu_sync import SourceLoreReader
+    import integrations.distribution_policy as POLICY
+    reader = SourceLoreReader(args.launcher or _default_launcher(),
+                              _resolve_data_root(getattr(args, "data_root", None)))
+    props = _collect_props(reader)
+    decisions = []
+    for p in props:
+        v = POLICY.classify(p)
+        decisions.append({
+            "proposition_id": p.get("proposition_id") or p.get("asset_id"),
+            "repository_id": p.get("repository_id"),
+            "source_category": p.get("source_category"),
+            "verification_status": p.get("verification_status"),
+            "distribution_allowed": bool(p.get("distribution_allowed")),
+            "copy_permitted": bool(p.get("copy_permitted")),
+            "tier": v["tier"], "tier_label": v["tier_label"],
+            "body": "ALLOW" if v["body_allowed"] else "DENY",
+            "reason": v["reason"],
+            "task": v["task_type"] or "",
+        })
+    return emit_ok({
+        "schema": "feishu-policy-preview/1",
+        "policy_version": POLICY.POLICY_VERSION,
+        "SAFE_LOCAL_ONLY": True,
+        "network_requests": 0,
+        "summary": POLICY.summarize(props),
+        "rules": POLICY.policy_table(),
+        "decisions": decisions,
+        "note": "档位由代码判定；人工只改 distribution_allowed / copy_permitted，不改档位。",
+    })
+
+
+def _cmd_dashboard(args):
+    """本地生成知识资产总览看板（自包含 HTML，零飞书 AI 额度）。"""
+    from integrations.feishu_sync import SourceLoreReader
+    import integrations.dashboard_render as DR
+    data_root = _resolve_data_root(getattr(args, "data_root", None))
+    reader = SourceLoreReader(args.launcher or _default_launcher(), data_root)
+    ad = None
+    state = None
+    if not getattr(args, "no_feishu_state", False):
+        try:
+            ad = _make_adapter()
+            state = ad.state
+        except Exception:
+            state = None
+    m = DR.collect_metrics(reader, feishu_state=state)
+    out = args.out or str(Path(data_root) / "派生视图" / "dashboard")
+    paths = DR.write_dashboard(m, out)
+    return emit_ok({
+        "schema": "feishu-dashboard/1",
+        "generated_at": m["generated_at"],
+        "kpi": m["kpi"],
+        "distribution": {"policy_version": m["distribution"]["policy_version"],
+                         "tiers": m["distribution"]["tiers"],
+                         "body_allowed": m["distribution"]["body_allowed"]},
+        "outputs": paths,
+        "html_size_bytes": Path(paths["html"]).stat().st_size,
+        "network_requests": (ad.write_requests if ad else 0),
+        "compliance_note": m["compliance_note"],
+    })
+
+
+def _iter_records(ad, app_token: str, table_id: str, page_size: int = 100,
+                  limit: int | None = None):
+    """分页读记录。adapter.list_records 只返回 items（无 page_token），所以走 _request。"""
+    pt, n = "", 0
+    while True:
+        params = {"page_size": min(page_size, 500)}
+        if pt:
+            params["page_token"] = pt
+        data = ad._request("GET", f"/bitable/v1/apps/{app_token}/tables/{table_id}/records",
+                           params=params)
+        for rec in data.get("items") or []:
+            yield rec
+            n += 1
+            if limit and n >= limit:
+                return
+        if not data.get("has_more"):
+            return
+        pt = data.get("page_token", "")
+
+
+def _cmd_audit(args):
+    """对账：本地策略期望 vs 飞书实际内容，加最近审计日志。"""
+    from integrations.feishu_sync import SourceLoreReader
+    import integrations.distribution_policy as POLICY
+    ad = _make_adapter()
+    if not ad.state.get("app_token"):
+        return emit_error(SkillError("尚未初始化飞书多维表格", code="FEISHU_NOT_INITIALIZED"))
+    reader = SourceLoreReader(args.launcher or _default_launcher(),
+                              _resolve_data_root(getattr(args, "data_root", None)))
+    props = _collect_props(reader)
+    local = {str(p.get("proposition_id") or p.get("asset_id")): POLICY.classify(p)
+             for p in props}
+    app = ad.state["app_token"]
+    tables = ad.state.get("tables", {})
+    remote: dict[str, dict] = {}
+    tid = tables.get("技术语义知识库")
+    if tid:
+        for rec in _iter_records(ad, app, tid):
+            f = rec.get("fields") or {}
+            pid = f.get("SL_proposition_id")
+            if isinstance(pid, dict):
+                pid = pid.get("text")
+            body = f.get("命题正文_受限")
+            if isinstance(body, dict):
+                body = body.get("text")
+            remote[str(pid)] = {
+                "tier": f.get("SL_distribution_tier"),
+                "source_category": f.get("SL_source_category"),
+                "distribution_allowed": bool(f.get("SL_distribution_allowed")),
+                "body_is_placeholder": (str(body or "").strip() == "NOT_SYNCED_DENY"),
+                "body_len": len(str(body or "")),
+            }
+    diffs = []
+    for pid, v in local.items():
+        r = remote.get(pid)
+        if r is None:
+            diffs.append({"proposition_id": pid, "issue": "MISSING_IN_FEISHU",
+                          "expected_tier": v["tier"]})
+            continue
+        if v["tier"] == POLICY.TIER_DENY and not r["body_is_placeholder"]:
+            diffs.append({"proposition_id": pid, "issue": "LEAK_DENY_BODY_PRESENT"})
+        if v["body_allowed"] and r["body_is_placeholder"]:
+            diffs.append({"proposition_id": pid, "issue": "ALLOWED_BUT_PLACEHOLDER"})
+        if r.get("tier") and r["tier"] != v["tier"]:
+            diffs.append({"proposition_id": pid, "issue": "TIER_MISMATCH",
+                          "local": v["tier"], "remote": r["tier"]})
+    log_rows = []
+    lid = tables.get("同步与操作日志")
+    if lid:
+        for rec in _iter_records(ad, app, lid, limit=20):
+            f = rec.get("fields") or {}
+            log_rows.append({k: v for k, v in f.items() if k.startswith("SL_")})
+    return emit_ok({
+        "schema": "feishu-audit/1",
+        "policy_version": POLICY.POLICY_VERSION,
+        "local_total": len(local),
+        "remote_total": len(remote),
+        "local_tiers": POLICY.summarize(props),
+        "diff_count": len(diffs),
+        "diffs": diffs[:60],
+        "recent_audit_log": log_rows[:20],
+        "network_requests": ad.write_requests,
+    })
+
+
+
 def _cmd_retry(args):
     ad = _make_adapter()
     if not ad.state.get("app_token"):
@@ -251,6 +412,17 @@ def add_feishu_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]):
     feishu_sub.add_parser("status", help="飞书初始化/同步状态")
     feishu_sub.add_parser("retry", help="重试上次失败的同步（简化为全量重试）")
 
+    fd = feishu_sub.add_parser("dashboard", help="本地生成知识资产总览看板（零飞书 AI 额度）")
+    fd.add_argument("--out", default=None, help="输出目录，缺省 <data_root>/派生视图/dashboard")
+    fd.add_argument("--launcher", default=None)
+    fd.add_argument("--no-feishu-state", action="store_true", help="纯本地，不读投影层状态")
+
+    fpv = feishu_sub.add_parser("policy-preview", help="离线预览三级分发策略判定（零网络）")
+    fpv.add_argument("--launcher", default=None)
+
+    fa = feishu_sub.add_parser("audit", help="对账：本地策略期望 vs 飞书实际 + 审计日志")
+    fa.add_argument("--launcher", default=None)
+
 
 def dispatch(cmd, args):
     """_dispatch 中 feishu 分支调用本函数。"""
@@ -268,6 +440,12 @@ def dispatch(cmd, args):
             return _cmd_status(args)
         if sub == "retry":
             return _cmd_retry(args)
+        if sub == "dashboard":
+            return _cmd_dashboard(args)
+        if sub == "policy-preview":
+            return _cmd_policy_preview(args)
+        if sub == "audit":
+            return _cmd_audit(args)
         return emit_error(SkillError(f"未知 feishu 子命令: {sub}", code="UNKNOWN_CMD"))
     except SkillError:
         raise

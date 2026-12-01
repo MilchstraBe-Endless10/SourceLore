@@ -10,6 +10,53 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+### EXT-FEISHU-03 distribution policy + local dashboard (development commit, not a released version)
+
+This is an **unreleased development change**. It does not touch `RELEASE_VERSION`
+(still `0.1.0-beta.3`), creates or moves no tag, and must not be presented as a
+published version.
+
+Motivation: the Feishu Base sidebar AI is tenant-quota metered (per token) and
+cannot be pointed at another model, and the OpenAPI offers no way to create
+dashboards or charts (`POST /bitable/v1/apps/{app}/dashboards` returns 404 for
+both tenant and user tokens; no chart scope exists in the permission list).
+Distribution decisions were also made one record at a time by hand in
+EXT-FEISHU-02, which is neither reproducible nor auditable.
+
+- Added `src/integrations/distribution_policy.py` (`distribution-policy/1`):
+  a pure, deterministic, fail-closed classifier that maps `source_category` /
+  `verification_status` / `support_level` to one of three tiers
+  (`public`, `org_internal`, `deny`), decides whether the restricted body may
+  travel, and derives follow-up tasks. Verified to reproduce the 33-allow /
+  2-deny outcome of the manual grant exactly.
+- Added `src/integrations/dashboard_render.py` and
+  `tools/knowledge_dashboard.py`: a stdlib-only, self-contained HTML + inline
+  SVG overview dashboard (KPIs, tier breakdown, authorization funnel, source
+  category donut, knowledge kind, per-repo counts, evidence histogram, policy
+  rules, reason breakdown, pending queue, deny-first proposition index) plus a
+  machine-readable metrics JSON. No CDN, no JS, no Feishu AI quota.
+- Added `tools/feishu_policy_migration.py`: creates the tier/reason fields on
+  技术语义知识库, the counter/version fields on 同步与操作日志, and a
+  `分发审计（deny 优先）` view; dry-run by default. Real API findings recorded:
+  view sorting only accepts `PATCH` (`PUT` returns 404), and
+  `adapter.list_records()` returns items without pagination tokens.
+- Extended `feishu_sync.py` to apply the policy per proposition, to sync the
+  generated 研究与维护任务 rows, and to write one audit row per operation per
+  repository. Unknown fields are pruned against the live schema so a sync
+  never fails just because the migration has not been applied yet.
+- Extended `feishu_cli.py` with `feishu policy-preview` (offline),
+  `feishu dashboard` (local render) and `feishu audit` (reconciles local
+  policy expectations against live Feishu records and reports drift).
+- Added `tests/integrations/test_distribution_policy.py` (22 tests) and
+  `tests/integrations/test_dashboard_render.py` (19 tests). The dashboard
+  tests assert the compliance invariant with sentinel strings: neither the
+  proposition body nor evidence file paths may appear in the HTML or in the
+  metrics JSON.
+- Fixed a real defect caught by those tests: `DENY_SUPPORT_LEVEL` held uppercase
+  enum values while comparison is lowercased, so an `UNSUPPORTED` proposition
+  was classified `public` instead of `deny`.
+- Recorded `progress/EXT-FEISHU-03-DISTRIBUTION-POLICY-AND-LOCAL-DASHBOARD.md`.
+
 ### P2-C graph-driven deep answer (development branch, not a released version)
 
 This is an **unreleased development change** on branch `dev/p2c-deep-answer`,
