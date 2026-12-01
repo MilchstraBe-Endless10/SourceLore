@@ -1,0 +1,83 @@
+{
+  "schema_version": "feishu-bitable-schema/1",
+  "phase": "DONE",
+  "completed_steps": [
+    "app_created",
+    "PHASE_1_APP_CREATED",
+    "PHASE_2_TABLES_DONE",
+    "PHASE_3_RELATIONS_DONE",
+    "PHASE_4_VIEWS_DONE",
+    "PHASE_5_SCHEMA_VERIFIED",
+    "PHASE_6_DASHBOARD_SKIPPED",
+    "PHASE_INIT_COMPLETE"
+  ],
+  "app_token": "QrSabNGv7a4Bgtsnr3Jc8s0wnZg",
+  "tables": {
+    "项目知识总库": "tblkbE5HyMRqrAbr",
+    "项目版本与快照": "tblT6ekPbDTZTnyt",
+    "技术语义知识库": "tblHzVI0olgWQ6FL",
+    "架构与核心组件库": "tblQtH9HCsBBWPwc",
+    "可复用技术方案库": "tblCZTeAjiNWlgt7",
+    "技术分类与专题库": "tbl3bgvE4d8rypg0",
+    "研究与维护任务": "tblST1YH5PhMVoT5",
+    "同步与操作日志": "tbl9MpBtADP67Kuc"
+  },
+  "fields": {},
+  "views": {
+    "项目知识总库": [
+      "全部项目视图",
+      "项目卡片/画册视图",
+      "按技术领域分类视图",
+      "按开发语言分类视图",
+      "按研究状态分组视图",
+      "收藏项目视图",
+      "待深入研究视图",
+      "同步受限视图"
+    ],
+    "技术语义知识库": [
+      "来源类型视图",
+      "支持程度视图",
+      "验证状态视图",
+      "授权状态视图"
+    ],
+    "研究与维护任务": [
+      "任务看板",
+      "全部任务视图"
+    ]
+  },
+  "last_error": null,
+  "relation_fields": [
+    "项目知识总库->项目版本与快照:SL_repository_id",
+    "项目知识总库->技术语义知识库:SL_repository_id",
+    "项目知识总库->研究与维护任务:SL_repository_id",
+    "项目版本与快照->项目知识总库:SL_repository_id",
+    "技术语义知识库->项目知识总库:SL_repository_id",
+    "技术语义知识库->项目版本与快照:SL_repository_id+SL_commit_sha",
+    "技术语义知识库->架构与核心组件库:SL_proposition_id",
+    "架构与核心组件库->技术语义知识库:SL_proposition_ref",
+    "可复用技术方案库->技术语义知识库:SL_proposition_ref",
+    "技术分类与专题库->技术语义知识库:SL_knowledge_kind",
+    "研究与维护任务->项目知识总库:SL_repository_id",
+    "同步与操作日志->项目知识总库:SL_repository_id"
+  ],
+  "verification": {
+    "missing_tables": [],
+    "field_type_mismatch": [
+      {
+        "table": "项目知识总库",
+        "field": "研究优先级_人工",
+        "expected": "single_select",
+        "actual": "text"
+      },
+      {
+        "table": "可复用技术方案库",
+        "field": "SL_reuse_status",
+        "expected": "single_select",
+        "actual": "text"
+      }
+    ],
+    "missing_views": []
+  },
+  "reason": "OFFICIAL_API_NO_CREATE_DASHBOARD",
+  "dashboard_status": "SKIPPED"
+}

@@ -378,7 +378,7 @@ class FeishuBitableAdapter:
         return data.get("field", {}).get("field_id") or data.get("field_id")
 
     # ---------- 视图 ----------
-    def create_view(self, app_token, table_id, view_name, view_type=1,
+    def create_view(self, app_token, table_id, view_name, view_type="grid",
                     idempotency_key=None):
         body = {"view_name": view_name, "view_type": view_type}
         data = self._request(

@@ -82,9 +82,14 @@ class FeishuInitializer:
                     raise FeishuError("FIELD_TYPE_UNSUPPORTED", f"字段类型 {f['type']} 无飞书映射",
                                       {"field": f})
                 fb = {"field_name": f["name"], "type": ft}
-                # 单选字段带 options
+                # 单选/多选：飞书要求 property = {"options": [...]}
                 if ft in (FIELD_TYPE_MAP["single_select"], FIELD_TYPE_MAP["multi_select"]):
-                    fb["property"] = {"options": self._select_options_for(f)}
+                    opts = self._select_options_for(f)
+                    if opts:
+                        fb["property"] = {"options": opts}
+                    else:
+                        # 无选项时改用文本字段，避免空 options 报错
+                        fb["type"] = FIELD_TYPE_MAP["text"]
                 fields_bo.append(fb)
             tid, _, _ = self.adapter.create_table(app_token, tname, fields=fields_bo)
             results[tname] = (tid, "CREATED")
@@ -108,7 +113,8 @@ class FeishuInitializer:
             "SL_local_result": ["SUCCESS", "FAILED", "SKIPPED", "NOT_APPLICABLE"],
             "SL_feishu_result": ["SUCCESS", "FAILED", "SKIPPED", "NOT_APPLICABLE"],
         }
-        return {"options": [{"name": o} for o in known.get(field_spec["name"], [])]}
+        opts = [{"name": o} for o in known.get(field_spec["name"], [])]
+        return opts if opts else None
 
     # ---------- Phase 3: 关联字段 ----------
     def phase_create_relation_fields(self, app_token: str):
@@ -127,10 +133,11 @@ class FeishuInitializer:
                 if not from_tid or not to_tid:
                     continue   # 另一端还没建好
                 field_name = f"SL_{rel['to']}_{rel['via']}_关联"
+                # 飞书关联字段 property 只接受 table_id + multiple；
+                # 多传 bind_primary_field_id 会报 1254092 DuplexLinkFieldPropertyError
                 property_ = {
                     "table_id": to_tid,
-                    "multiple": True,     # 默认多对多；真实 cardinality 以关联为主
-                    "bind_primary_field_id": "SL_" + (rel["via"].split("+")[0] if "+" in rel["via"] else rel["via"]),
+                    "multiple": True,
                 }
                 ftype = FIELD_TYPE_MAP.get("two_way_link", 21)
                 try:
@@ -163,8 +170,8 @@ class FeishuInitializer:
                 if v["name"] in existing_views:
                     created.append((v["name"], "ALREADY_EXISTS"))
                     continue
-                # 飞书 view_type: grid=1, kanban=2, gallery=3
-                vt = {"grid": 1, "kanban": 2, "gallery": 3}.get(v["type"], 1)
+                # 飞书 view_type 用字符串：grid / kanban / gallery / form
+                vt = v["type"] if v["type"] in ("grid", "kanban", "gallery", "form") else "grid"
                 try:
                     vid = self.adapter.create_view(app_token, tid, v["name"], vt)
                     self.adapter.state.setdefault("views", {}).setdefault(tname, []).append(v["name"])

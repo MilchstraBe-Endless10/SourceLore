@@ -97,6 +97,107 @@
     "G14_local_authority_untouched": "PASS",
     "G15_installation_regression": "PASS (126/127; 1 FAIL is pre-existing test_g8_real_library_readonly; verified with git stash)"
   },
+  "real_api_verification": {
+    "verified_at_real_feishu": true,
+    "app_id": "cli_ab842f1d82f89d17",
+    "published_version": "1.0.3",
+    "bitable_app_token": "QrSabNGv7a4Bgtsnr3Jc8s0wnZg",
+    "bitable_url": "https://hcnrt62b5vcc.feishu.cn/base/QrSabNGv7a4Bgtsnr3Jc8s0wnZg",
+    "readback": {
+      "business_tables": 8,
+      "total_tables_including_default": 9,
+      "total_fields": 97,
+      "total_views": 23,
+      "total_relation_fields": 29,
+      "total_records": 47,
+      "records_breakdown": {"projects": 6, "snapshots": 6, "propositions": 35},
+      "dashboards": 0
+    },
+    "contract_corrections": [
+      {
+        "id": "SCOPE_NAMING",
+        "a_stage_assumption": "bitable:table / bitable:field / bitable:record / bitable:view",
+        "actual": "base:table:* / base:field:* / base:record:* / base:view:read + base:view:write_only",
+        "evidence": "scope list is the only source of truth; guessed names are rejected"
+      },
+      {
+        "id": "SINGLE_SELECT_PROPERTY",
+        "a_stage_assumption": "property = {\"options\": [...]} 未区分嵌套",
+        "actual": "property 必须为 {\"options\":[{\"name\":...}]}；空 options 报 800074082",
+        "evidence": "real API code=1254001 WrongRequestBody then 800074082"
+      },
+      {
+        "id": "RELATION_PROPERTY",
+        "a_stage_assumption": "property 可带 bind_primary_field_id",
+        "actual": "只接受 {table_id, multiple}；多传报 1254092 DuplexLinkFieldPropertyError",
+        "evidence": "real API code=1254092"
+      },
+      {
+        "id": "VIEW_TYPE_STRING",
+        "a_stage_assumption": "view_type 用整数 1/2/3",
+        "actual": "必须是字符串 grid/kanban/gallery/form",
+        "evidence": "real API code=99992402 field validation failed"
+      },
+      {
+        "id": "IMPORT_PATH_SRC_ROOT",
+        "a_stage_assumption": "paths.ensure_import_path 只需加入各模块子目录",
+        "actual": "还需把 src/ 根目录加入 sys.path，否则 import integrations.xxx 失败",
+        "evidence": "installed launcher ModuleNotFoundError: No module named 'integrations'"
+      },
+      {
+        "id": "SCOPE_EFFECTIVENESS_REQUIRES_VERSION_PUBLISH",
+        "a_stage_assumption": "权限加入后立即生效",
+        "actual": "必须创建并发布新版本，tenant_access_token 才获得新权限",
+        "evidence": "view create still 99991672 before publish; code=0 after publishing 1.0.2"
+      }
+    ],
+    "dashboard_conclusion": {
+      "create_api_exists": false,
+      "endpoints_tried": [
+        "POST /bitable/v1/apps/{app_token}/dashboards",
+        "POST /bitable/v1/apps/{app_token}/dashboards (body: {dashboard:{...}})",
+        "POST /bitable/v1/apps/{app_token}/blocks",
+        "POST /bitable/v1/apps/{app_token}/dashboards/create"
+      ],
+      "all_returned": "HTTP 404",
+      "authoritative_evidence": [
+        "official doc page /bitable-v1/app-dashboard/create does not exist",
+        "official Python SDK AppDashboard class exposes only copy() and list()",
+        "official bitable-overview API list: dashboard = copy + list only"
+      ],
+      "available_dashboard_apis": ["GET /dashboards (list)", "POST /dashboards/{block_id}/copy"],
+      "permission_note": "base:dashboard:create exists in scope list but has no OpenAPI endpoint; it only affects console UI",
+      "ui_automation_blocked": "Bitable frontend is canvas-rendered; CDP DOM selectors and coordinate clicks cannot hit controls (0 XHR captured after clicking 新建)",
+      "viable_path": "user creates one empty dashboard in web UI, provides block_id, then copy API can automate duplicates"
+    },
+    "restricted_content_investigation": {
+      "question": "why are 35 proposition bodies NOT_SYNCED_DENY: tenant DLP rule or insufficient scope?",
+      "answer": "NEITHER. It is a LOCAL authorization policy in feishu_sync.py:225",
+      "proof_by_controlled_experiment": {
+        "action": "wrote Chinese technical text into 命题正文_受限 field of the same table via real API",
+        "payload_example": "__PROBE_中文技术文本测试__：这是一段自由文本...",
+        "result": "code=0 success, readback returned full text",
+        "conclusion": "Feishu does not block or filter content; no tenant DLP rule present"
+      },
+      "actual_local_state": {
+        "proposition_count": 35,
+        "copy_permitted_false": 35,
+        "distribution_allowed_false": 35,
+        "source_category": "documentation_self_report",
+        "support_level": "PARTIALLY_SUPPORTED",
+        "provenance": null,
+        "note": "inherited from historical SYNTHETIC_FIXTURE marking"
+      },
+      "no_switch_to_flip": "there is no Feishu-side toggle; the gate is the local two-condition check (distribution_allowed AND copy_permitted)",
+      "authorization_marking_unchanged": true,
+      "cleanup": "probe record deleted, table back to exactly 35 records"
+    },
+    "dirty_test_resources_removed": {
+      "deleted": ["GTLEbmIBaaypoisDQL2cdPGwnve", "CUl0bCCdtafw9RslR5OcY22Onye"],
+      "method": "DELETE /drive/v1/files/{token}?type=bitable with space:document:delete",
+      "verified_absent": "GET /bitable/v1/apps/{token} returns code=1002 for both"
+    }
+  },
   "regression_summary": {
     "total": 127, "pass": 126, "fail": 1,
     "failures": [{
