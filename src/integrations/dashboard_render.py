@@ -323,9 +323,14 @@ def svg_funnel(stages: list[tuple[str, int]], *, width: int = 460) -> str:
 
 # --------------------------------------------------------------------------- HTML
 _CSS = """
-:root{--bg:#0f1420;--card:#171d2b;--ink:#e8edf7;--mut:#9aa7bd;--line:#26304a;--accent:#4c8dff;
---radius:14px;--ok:#34c7a0;--warn:#f2b441;--bad:#e4655f}
-@media (prefers-color-scheme:light){:root{--bg:#f5f7fb;--card:#fff;--ink:#16202f;--mut:#5b6a80;--line:#dfe5ef}}
+/* 主题：优先用宿主（DeepAI 主题变量），单独开文件时退到本地深浅色 */
+:root{--fbg:#0f1420;--fcard:#171d2b;--fink:#e8edf7;--fmut:#9aa7bd;--fline:#26304a;
+      --accent:#4c8dff;--ok:#34c7a0;--warn:#f2b441;--bad:#e4655f;--radius:14px}
+@media (prefers-color-scheme:light){:root{--fbg:#f5f7fb;--fcard:#fff;--fink:#16202f;
+      --fmut:#5b6a80;--fline:#dfe5ef}}
+:root{--bg:var(--background,var(--fbg));--ink:var(--foreground,var(--fink));
+      --mut:var(--muted-foreground,var(--fmut));--card:var(--popover,var(--fcard));
+      --line:var(--border,var(--fline))}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
 font:15px/1.6 -apple-system,"Segoe UI","Noto Sans CJK SC","Source Han Sans SC",sans-serif}
