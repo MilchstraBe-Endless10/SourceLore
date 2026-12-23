@@ -90,6 +90,12 @@ class TestStandaloneZipBootstrap(unittest.TestCase):
             info = json.loads(z.read("sourcelore/RELEASE_INFO.json"))
         self.assertEqual(info["tag"], "v" + self.ver)
 
+    def test_website_workflow_and_runtime_are_packaged(self):
+        with zipfile.ZipFile(self.zip) as z:
+            self.assertIn("sourcelore/references/websites.md", z.namelist())
+            self.assertIn("sourcelore/_sourcelore_src/src/website/cli.py", z.namelist())
+            self.assertIn("web ingest", z.read("sourcelore/references/websites.md").decode("utf-8"))
+
     def test_no_local_assets_in_standalone_zip(self):
         # Test a disposable checkout with fake local files, never the operator's DB.
         with tempfile.TemporaryDirectory() as temp:

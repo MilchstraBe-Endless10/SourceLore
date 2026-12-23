@@ -1,0 +1,81 @@
+"""Offline, original static-document fixtures; no external services or real repository data."""
+import copy,json,pathlib,sys,tempfile,unittest
+from unittest.mock import patch
+ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src'/'skill_interface'))
+import paths
+paths.ensure_import_path()
+from website import knowledge,store
+from website.extract import extract
+from website.transport import Reader,_rules,allowed,canonical,doc_link
+from result import SkillError
+HOME="https://docs.example.org/"
+HTML="<html><head><title>Fixture</title></head><body><nav>ignored</nav><main><h1 id='formats'>Formats</h1><p>Fixture supports blue and green labels.</p><script>ignored-script</script><p>示例支持中文标题和内容。</p><a href='/faq'>FAQ</a></main></body></html>"
+class FixtureReader:
+    content=HTML
+    def __init__(self,seed):self.requests=0;self.bytes=0;self.closed=False
+    def page(self,url):
+        self.requests+=1
+        if url.endswith("missing"):raise SkillError("not found",code="HTTP_NOT_OK")
+        raw=self.content.encode();self.bytes+=len(raw)
+        return url,{"content-type":"text/html; charset=utf-8"},raw
+class Cases(unittest.TestCase):
+    def setUp(self):
+        self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.d=pathlib.Path(self.t.name)
+    def cap(self,extra=()):
+        got=store.capture(self.d,HOME,extra,0,True,reader_factory=FixtureReader)
+        return got["site_id"],got["snapshot_id"]
+    def test_static_html_not_executed_reference_position_unicode(self):
+        r=extract(HOME,HTML.encode());self.assertEqual(r["links"],[HOME+"faq"]);s=r["sections"][0]
+        self.assertNotIn("ignored",s["body"]);self.assertIn("中文",s["body"]);self.assertEqual(s["anchor"],"formats")
+        self.assertEqual(s["html_line"],1);self.assertGreater(s["html_column"],0);self.assertEqual(s["normalized_end"],len(s["body"]))
+        with self.assertRaises(SkillError):extract(HOME,b'<html><main><script>nothing visible</script></main></html>')
+        with self.assertRaises(SkillError):extract(HOME,HTML.replace('<title>',"<meta name='robots' content='noarchive'><title>").encode())
+    def test_plan_scope_robots_permission_and_readonly(self):
+        with self.assertRaises(SkillError):store.capture(self.d,HOME,[],0,False)
+        with self.assertRaises(SkillError):store.plan(HOME,["https://other.example.org/"],0)
+        self.assertIsNone(doc_link(HOME,"/samples.zip"));self.assertIsNone(doc_link(HOME,"/page?session=fixture"))
+        self.assertFalse(allowed("/private/one",_rules("User-agent: *\nDisallow: /private/*")))
+        self.assertTrue(allowed("/private/ok",_rules("User-agent: *\nDisallow: /private/*\nAllow: /private/ok$")))
+        with self.assertRaises(SkillError):_rules("User-agent: *\nContent-Signal: search=yes, ai-input=no")
+        self.assertEqual(store.plan(HOME,["/faq"],0)["network_requests"],0);self.assertFalse((self.d/"kb.db").exists())
+    def test_transport_stops_and_never_retries_blocked_origin(self):
+        r=Reader(HOME,sleep=lambda _:None)
+        with patch.object(r,"get",return_value=(200,{"content-type":"text/plain"},b"User-agent: *\nCrawl-delay: 50")) as get:
+            with self.assertRaises(SkillError):r.page(HOME)
+            with self.assertRaises(SkillError):r.page(HOME+"another")
+            self.assertEqual(get.call_count,1);self.assertIsNone(r.rules)
+        r=Reader(HOME,sleep=lambda _:None)
+        with patch.object(r,"get",side_effect=[(200,{"content-type":"text/plain"},b"User-agent: *\nDisallow: /private"),(302,{"location":"https://different.example.org/"},b"")]) as get:
+            with self.assertRaises(SkillError):r.page(HOME+"private")
+            self.assertEqual(get.call_count,1)
+            with self.assertRaises(SkillError):r.page(HOME)
+            self.assertEqual(get.call_count,2)
+    def test_unknown_writes_do_not_initialize_a_database(self):
+        with self.assertRaises(SkillError):store.derive(self.d,"no-site","no-snapshot")
+        self.assertFalse((self.d/"kb.db").exists())
+    def test_snapshot_idempotency_version_history_and_partial(self):
+        site,ver=self.cap();again,v2=self.cap();self.assertEqual((site,ver),(again,v2))
+        with patch.object(FixtureReader,"content",HTML.replace("blue","red")):_,v3=self.cap()
+        self.assertNotEqual(ver,v3)
+        with store.connect(self.d) as c:self.assertEqual(store.inspect(c,site,ver)["observations"],2)
+        x=store.capture(self.d,HOME,["/missing"],0,True,reader_factory=FixtureReader);self.assertFalse(x["ok"]);self.assertEqual(x["pages"],1)
+        with self.assertRaises(SkillError):store.audit(self.d,site,ver)
+    def test_semantic_dry_write_read_isolation_and_corruption(self):
+        site,ver=self.cap();idx=store.derive(self.d,site,ver);self.assertGreater(idx["sections"],0)
+        with store.connect(self.d) as c:
+            pk=knowledge.evidence(c,site,ver,"blue",5);self.assertEqual(knowledge.evidence(c,site,ver,"中文",5)["state"],"TEXT_EVIDENCE")
+            self.assertFalse(knowledge.evidence(c,site,ver,"meaninglessxyz",5)["evidence"])
+        task=dict(query="blue",limit=5,packet_id=pk["packet_id"],section_id=pk["evidence"][0]["section_id"],quote="blue and green labels",kind="capability")
+        with self.assertRaises(SkillError):knowledge.produce(self.d,site,ver,[{**task,"quote":"red labels"}],True)
+        with self.assertRaises(SkillError):knowledge.produce(self.d,site,ver,[task],False,"wrong")
+        dry=knowledge.produce(self.d,site,ver,[task],True);self.assertEqual(dry["wrote_assets"],0)
+        j=knowledge.produce(self.d,site,ver,[task],False,dry["batch_id"]);self.assertEqual(j["wrote_assets"],1)
+        self.assertEqual(knowledge.produce(self.d,site,ver,[task],False,dry["batch_id"])["wrote_assets"],0)
+        self.assertEqual(store.audit(self.d,site,ver)["verified_claims"],1)
+        with store.connect(self.d) as c:
+            a=knowledge.answer(c,site,ver,"blue",5);self.assertFalse(a["runtime_verified"]);self.assertEqual(a["answers"][0]["claim_id"],j["claim_ids"][0])
+            with self.assertRaises(SkillError):knowledge.claims(c,"web-other",ver)
+            with self.assertRaises(SkillError):knowledge.claims(c,site,"ws-other",j["claim_ids"][0])
+        f=next((store.bodies(self.d)/"blobs").glob("*.bin"));f.write_bytes(b"synthetic damage")
+        with self.assertRaises(SkillError):store.audit(self.d,site,ver)
+if __name__=="__main__":unittest.main()

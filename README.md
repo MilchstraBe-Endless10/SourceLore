@@ -11,6 +11,10 @@ SourceLore turns a public GitHub repository into a **versioned, queryable knowle
 
 This repository contains **source code, documentation and tests only**. The knowledge database, captured content bytes, third-party snapshots and local caches are kept outside the repository and are excluded by `.gitignore`.
 
+## Public website knowledge
+
+The Skill also accepts explicitly authorized public, static HTTPS documentation. Use the separate `web` entry point, not GitHub `analyze`: plan, capture representative pages, verify SHA-256 snapshots, derive and locate evidence, dry-run and persist cited claims, and query/audit offline. Website snapshots are not Git commits; website statements are not runtime tests. See the [website workflow](skill/sourcelore/references/websites.md).
+
 ## Why SourceLore
 
 One-shot LLM summaries of a repository are not reproducible, cannot be re-queried, and cannot show where a conclusion came from. SourceLore is built around a different idea:

@@ -23,7 +23,7 @@ from feishu_cli import add_feishu_parser as _add_feishu, dispatch as _feishu_dis
 def build_parser():
     p = argparse.ArgumentParser(
         prog="sourcelore",
-        description="SourceLore GitHub 知识库 Skill（只读知识，不做模型推断）")
+        description="SourceLore 仓库与公开网站知识库 Skill（按来源和版本核验证据）")
     p.add_argument("--data-root", default=None,
                    help="知识库数据根目录（默认 $SOURCELORE_DATA_ROOT 或 ~/.sourcelore）")
     p.add_argument("--version", action="store_true", help="显示 Skill 版本")
@@ -151,6 +151,8 @@ def build_parser():
     sq.add_argument("--kind", default=None, help="按知识分类过滤")
     sq.add_argument("--id", default=None, help="按 proposition_id 精确读取")
 
+    from website.cli import register as register_web
+    register_web(sub)
     return p
 
 
@@ -232,6 +234,9 @@ def _query_with_supplement(main_result, *, repository_id, commit_sha, data_root,
 
 def _dispatch(cmd, args):
     root = args.data_root
+    if cmd == "web":
+        from website.cli import run
+        return emit_ok(run(args, root))
 
     if cmd == "status":
         import status as S

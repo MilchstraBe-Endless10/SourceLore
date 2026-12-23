@@ -10,6 +10,13 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+## [0.1.0-beta.6] — 2026-12-24 (source candidate; no Tag or GitHub Release)
+
+- New public static website source in the official Skill. Website IDs and immutable SHA-256 snapshots are separate from repository IDs, commits and Git objects. Website assets live locally in their own tables and CAS namespace; existing repository assets are not rewritten.
+- Bounded, explicit same-origin HTTPS document collection, robots and retention policy, page/byte/request budgets, structured partial results. No scripts, private origins, login, binary downloads or credential handling.
+- Offline passage derivation and precise citations; packet-bound dry-run and idempotent semantic production, offline query/answer, version diff and integrity auditing. Website evidence is documentary only. External projection is denied.
+- Updated Skill routing, installable workflow instructions and synthetic regression tests. No user knowledge, snapshots, actual target pages or secrets are included.
+
 ## [0.1.0-beta.5] — 2026-12-24 (source candidate; no Tag or GitHub Release)
 
 - The GitHub rate-limit preflight now uses the same process-scoped credential as metadata and blob requests. Denied or missing/malformed quota responses still stop the batch. `--no-token` explicitly suppresses environment credentials along the entire path; no rotation, quota override, or credential persistence.
