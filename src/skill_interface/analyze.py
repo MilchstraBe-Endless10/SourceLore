@@ -135,7 +135,7 @@ def analyze(*, url, ref=None, data_root=None, max_requests=40,
     # ★ GITHUB_TOKEN 只从进程环境读；GitHubClient 内部已支持 token 参数，
     #   这里不新建 Client、不打印 token。use_token=False 时强制无认证。
     _tok = os.environ.get("GITHUB_TOKEN") if use_token else None
-    client = GitHubClient(token=_tok or None, limits={
+    client = GitHubClient(token=_tok if use_token else "", limits={
         "max_requests": int(max_requests),
         # ★ 不重试：限流的 retry_after 通常以千秒计，重试只会多烧一次配额
         #    并让用户干等。限流信息由上层如实回报，由用户决定何时重试。

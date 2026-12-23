@@ -39,8 +39,16 @@ def make_content_asset_id(*, logical_identity, content_sha256):
 
 def make_logical_identity(*, repository_id, commit_sha, file_path, git_blob_oid):
     """★ 同一 blob 在多路径/多 Commit/多仓库 → 各自独立身份。"""
-    return (f"SL-BLOB-{repository_id}::{commit_sha[:12]}::"
-            f"{_safe_path_token(file_path)}::{git_blob_oid[:12]}")
+    legacy = (f"SL-BLOB-{repository_id}::{commit_sha[:12]}::"
+              f"{_safe_path_token(file_path)}::{git_blob_oid[:12]}")
+    if legacy.isascii() and len(legacy) <= 128:
+        return legacy
+    # Preserve the actual Git path in the authoritative payload; keep the
+    # opaque index identity valid even for Unicode and long nested paths.
+    import hashlib, json
+    identity = json.dumps([str(repository_id), str(commit_sha), str(file_path), str(git_blob_oid)],
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return "SL-BLOB2-" + hashlib.sha256(identity).hexdigest()
 
 
 def ingest_captured_blob(store, *, data_root, repository_id, commit_sha,

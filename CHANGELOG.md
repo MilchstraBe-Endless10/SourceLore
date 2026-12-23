@@ -10,6 +10,14 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+## [0.1.0-beta.5] — 2026-12-24 (source candidate; no Tag or GitHub Release)
+
+- The GitHub rate-limit preflight now uses the same process-scoped credential as metadata and blob requests. Denied or missing/malformed quota responses still stop the batch. `--no-token` explicitly suppresses environment credentials along the entire path; no rotation, quota override, or credential persistence.
+- CJK and long path-derived blob identities now use a deterministic ASCII fallback bound to repository, full commit, exact path and Git OID. Existing valid legacy IDs remain unchanged; no history rewrite, corpus migration or data upload.
+- Explicit `analyze --include-content` returns a non-zero status when the preflight blocks capture, any selected file is missing/denied, or reuse fails the CAS integrity check. Snapshot and successfully written paths remain queryable; status-only, plan and metadata-only requests are not failed by this new gate.
+- Skill instructions describe authenticated collection, partial outcomes and offline evidence verification. This change does not release upstream data, widen permissions, or add GitLab support.
+- Validation: all 127 test files selected by the release workflow passed in local isolated runs. The candidate Skill ZIP was verified, installed in a clean location and checked with the actual launcher; all 5 installed-CLI tests passed. No GitHub Actions result or live third-party traffic is implied.
+
 ## [0.1.0-beta.4] — 2026-12-23 (source candidate; no Tag or GitHub Release)
 
 ### Fixed / 修复内容
