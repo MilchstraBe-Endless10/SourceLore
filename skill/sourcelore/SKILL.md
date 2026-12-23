@@ -1,7 +1,7 @@
 ---
 name: sourcelore
 description: >
-  GitHub 知识库工具：采集公开仓库的固定 Commit、生成可回查的路径观察事实与证据裁决，
+  GitHub 仓库和公开文档网站的本地知识库工具。给出公开网站 URL 要求建立知识库时，读取 references/websites.md，走正式 web 工作流；网站快照不是 Git Commit。仓库功能：采集公开仓库的固定 Commit、生成可回查的路径观察事实与证据裁决，
   并按需查询、生成知识卡片。用法是先调用 scripts/sourcelore.py 执行真实 CLI，
   再由 CLI 的结构化 JSON 来回答；不得由模型自行编造仓库分析结果。
   触发词：SourceLore、分析 GitHub 仓库、为仓库建知识库、查询仓库知识、查 Commit 知识、
@@ -9,18 +9,15 @@ description: >
   不适用：需要模型推理/总结的开放式提问、私有仓库、需要修改远程仓库的操作。
 ---
 
-# SourceLore · GitHub 知识库 Skill
+# SourceLore · 仓库与公开网站知识库 Skill
 
 ## 这是什么
 
-SourceLore 是一个**本地知识库工具**，不是模型服务。它做的事只有一件：
+SourceLore 将 GitHub 仓库证据固定到 Commit，将公开网站文档固定到网站快照；两种来源均在本地持久化、查询，均不得被升级为未经验证的运行时结论。仓库保留原有命令和知识资产。
 
-> 采集一个公开 GitHub 仓库的**固定 Commit**，把"某个路径是否存在"这类可验证命题
-> 登记为 Fact，用既有的 verification 规则给出 supported / refuted / insufficient_evidence
-> 裁决，并保留全部证据引用与限制。
+## 用户给的是网站 URL
 
-**它不做的事**：不推断项目功能是否实现、不判断文档是否完善、不做代码质量评价、
-不替你做开放式总结。凡超出"路径观察"范围的问题，它只会回答"现有知识库证据不足"。
+不是 GitHub 仓库、而是公开官网或文档站时，不要改用仓库地址冒充线上证据，也不要重做对方的网站。按 [完整网站接入工作流](references/websites.md) 执行：选择范围 → `web ingest` → `web evidence` → 审核并 dry-run → `web produce` → `web claims/query/answer/audit` → 离线投影检查。一般建议先完成 1 次真实闭环；网站自述、产品源码和运行验收必须分开。
 
 ## GitHub 正文接入与验收（beta.5）
 
