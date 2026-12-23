@@ -150,6 +150,46 @@ def _base_section(*, repository_id, commit_sha, path, meta, kind, heading,
     }
 
 
+
+def _block_sections(lines, offsets, start, end, *, repository_id, commit_sha,
+                    path, meta, kind, heading, level, seq):
+    """Emit exact UTF-8 byte ranges and physical line numbers for every chunk.
+
+    Preserve the previous ID for its former surviving (last) chunk. Others carry
+    their byte start, also distinguishing hard splits in one very long line.
+    """
+    raw = "\n".join(lines[start:end])
+    body = raw.strip("\n")
+    if not body.strip():
+        return []
+    chunks = _split_long(body)
+    legacy_id = _stable_id(repository_id, commit_sha, path, heading, start + 1,
+                           (meta or {}).get("digest"))
+    result = []
+    cursor, pos, line = 0, offsets[start], start + 1
+    for n, part in enumerate(chunks):
+        at = raw.find(part, cursor)
+        if at < 0:
+            raise ValueError("derived chunk not found in source block")
+        gap = raw[cursor:at]
+        pos += len(gap.encode("utf-8"))
+        line += gap.count("\n")
+        size = len(part.encode("utf-8"))
+        newlines = part.count("\n")
+        sec = _base_section(repository_id=repository_id, commit_sha=commit_sha,
+                path=path, meta=meta, kind=kind, heading=heading, heading_level=level,
+                line_start=line, line_end=max(line, line + newlines - int(part.endswith("\n"))),
+                byte_start=pos, byte_end=pos+size, body=part, seq=seq+n)
+        if n == len(chunks) - 1:
+            sec["section_id"] = legacy_id
+        else:
+            token = f"{legacy_id}:chunk:{pos}"
+            sec["section_id"] = "SL-SEC-" + hashlib.sha256(token.encode()).hexdigest()[:24]
+        result.append(sec)
+        cursor, pos, line = at + len(part), pos + size, line + newlines
+    return result
+
+
 def derive_markdown_sections(*, repository_id, commit_sha, path, text, meta,
                              kind=KIND_MARKDOWN):
     """按 Markdown 标题层级切分。
@@ -170,19 +210,9 @@ def derive_markdown_sections(*, repository_id, commit_sha, path, text, meta,
         # end_idx 为 exclusive；把 [cur_start, end_idx) 切成一个或多个片段
         if end_idx <= cur_start:
             return
-        raw_lines = lines[cur_start:end_idx]
-        body = "\n".join(raw_lines).strip("\n")
-        if not body.strip():
-            return
-        bs = offs[cur_start]
-        be = offs[end_idx] - 1 if end_idx < len(offs) else offs[-1]
-        for part in _split_long(body):
-            sections.append(_base_section(
-                repository_id=repository_id, commit_sha=commit_sha, path=path,
-                meta=meta, kind=kind, heading=cur_heading,
-                heading_level=cur_level, line_start=cur_start + 1,
-                line_end=end_idx, byte_start=bs, byte_end=be, body=part,
-                seq=len(sections)))
+        sections.extend(_block_sections(lines, offs, cur_start, end_idx,
+                repository_id=repository_id, commit_sha=commit_sha, path=path, meta=meta,
+                kind=kind, heading=cur_heading, level=cur_level, seq=len(sections)))
 
     for i, raw in enumerate(lines):
         line = raw.rstrip()
@@ -230,13 +260,9 @@ def derive_plain_sections(*, repository_id, commit_sha, path, text, meta, kind):
 
     sections = []
     for start, end, body in blocks:
-        bs, be = offs[start], (offs[end] - 1 if end < len(offs) else offs[-1])
-        for part in _split_long(body):
-            sections.append(_base_section(
-                repository_id=repository_id, commit_sha=commit_sha, path=path,
-                meta=meta, kind=kind, heading=None, heading_level=0,
-                line_start=start + 1, line_end=end, byte_start=bs, byte_end=be,
-                body=part, seq=len(sections)))
+        sections.extend(_block_sections(lines, offs, start, end,
+                repository_id=repository_id, commit_sha=commit_sha, path=path, meta=meta,
+                kind=kind, heading=None, level=0, seq=len(sections)))
         if len(sections) >= MAX_SECTIONS_PER_FILE:
             break
     return sections[:MAX_SECTIONS_PER_FILE]

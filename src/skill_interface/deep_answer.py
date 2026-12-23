@@ -273,6 +273,16 @@ def deep_answer(*, repository_id, question, data_root, commit_sha=None,
             result["query_status"] = "ENTITY_AMBIGUOUS"
         elif not resolved and intent != "general":
             result["query_status"] = "ENTITY_NOT_LOCATED"
+            # A general dependency question is not itself a graph entity.
+            # Answer only from an actual persisted matching proposition; keep
+            # graph failure explicit for queries naming a particular entity.
+            props = (result.get("semantic_knowledge") or {}).get("propositions") or []
+            if (intent == "forward_dependency" and not _entity_from_question(question)
+                    and any(p.get("knowledge_kind") == "dependency" and p.get("evidence")
+                            for p in props)):
+                result["query_status"] = "ANSWERED_TEXT_ONLY"
+                result["graph_query_status"] = "ENTITY_NOT_LOCATED"
+                result["limitations"].append("依赖回答来自持久化文字证据；未定位具体图实体。")
         elif result["graph_paths"]:
             result["query_status"] = "ANSWERED_WITH_GRAPH_PATHS"
         elif result["graph_results"]:

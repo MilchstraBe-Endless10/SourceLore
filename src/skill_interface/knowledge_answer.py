@@ -397,12 +397,31 @@ def answer(*, repository_id, question, data_root, store=None, commit_sha=None):
                         if _run[_i:_i + 2] in _text:
                             _score += 1
                 return _score
-            _props = sorted(_props, key=lambda p: -_rel(p))
-            semantic_meta = {
-                "queried": True,
-                "count": int(_sem.get("count") or 0),
-                "propositions": _props,
+            # Rank exact subjects before broad intent matches. Never fill with
+            # unrelated records merely because the same repository owns them.
+            _q = str(question or "").lower().strip(" ?？。")
+            _intent_kinds = {
+                "architecture": ("架构", "介绍", "概览", "定位"),
+                "dependency": ("依赖", "dependency", "dependencies"),
+                "core_module": ("重要模块", "核心模块", "挂载"),
+                "install_configuration": ("安装", "配置"),
+                "design_rationale": ("设计", "取舍"),
+                "limitation": ("限制", "局限"),
+                "build_and_test": ("测试", "构建"),
+                "api_surface": ("接口", "api"),
             }
+            def _score(p):
+                subject = str(p.get("subject") or "").lower()
+                if subject and (subject == _q or subject in _q):
+                    return 1000
+                hints = _intent_kinds.get(p.get("knowledge_kind"), ())
+                return (20 if any(h in _q for h in hints) else 0) + _rel(p)
+            _n_available = len(_props)
+            _ranked = sorted(((_score(p), i, p) for i, p in enumerate(_props)),
+                             key=lambda item: (-item[0], item[1]))
+            _props = [p for score, _, p in _ranked if score >= max(1, _ranked[0][0] // 2)][:5]
+            semantic_meta = {"queried": True, "count": len(_props),
+                             "available_count": _n_available, "propositions": _props}
             _sem_blocks = [{
                 "kind": "semantic_proposition",
                 "proposition_id": p.get("proposition_id"),

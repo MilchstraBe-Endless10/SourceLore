@@ -127,7 +127,7 @@ def rebuild_section_index(store, *, repository_id, commit_sha, sections) -> dict
             refs = s.get("refs") or []
             try:
                 store.conn.execute(
-                    f"""INSERT OR REPLACE INTO {TABLE}(
+                    f"""INSERT INTO {TABLE}(
                         section_id, repository_id, commit_sha, file_path, heading,
                         body, content_kind, source_category, content_asset_id,
                         content_sha256, git_blob_oid, line_start, line_end,
@@ -147,7 +147,12 @@ def rebuild_section_index(store, *, repository_id, commit_sha, sections) -> dict
                      json.dumps(refs, ensure_ascii=False, sort_keys=True)))
                 written += 1
             except Exception as e:
-                errors.append(f"{s.get('section_id')}: {type(e).__name__}: {e}")
+                raise ValueError(f"{s.get('section_id')}: {type(e).__name__}: {e}") from e
+        count = store.conn.execute(
+            f"SELECT count(*) FROM {TABLE} WHERE repository_id=? AND commit_sha=?",
+            (rid, cs)).fetchone()[0]
+        if count != written:
+            raise ValueError(f"incomplete section index: wrote {written}, present {count}")
         store.conn.execute("COMMIT")
     except Exception as e:
         try:

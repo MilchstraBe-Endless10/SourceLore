@@ -17,7 +17,7 @@ for _p in ("content", "content_persistence", "source_analysis", "storage",
     if _sp not in sys.path:
         sys.path.insert(0, _sp)
 
-SOURCE_SUFFIXES = (".js", ".jsx", ".ts", ".tsx", ".py")
+SOURCE_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".py")
 
 
 def _tree_paths_from_snapshot(store, repository_id, commit_sha):
@@ -72,7 +72,7 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
     captured = []
     for r in (content_report.get("results") or []):
         if r.get("status") in ("CAPTURED_VERIFIED", "ALREADY_CAPTURED",
-                              "CONTENT_CAPTURED_VERIFIED") or r.get("reused"):
+                              "CONTENT_CAPTURED_VERIFIED", "CONTENT_AVAILABLE_VERIFIED") or r.get("reused"):
             captured.append(r["file_path"])
     if paths:
         captured = [p for p in captured if p in set(paths)]

@@ -100,6 +100,7 @@ def build_parser():
 
     d = sub.add_parser("derive", help="生成仓库派生视图与项目知识文档（离线，不联网）")
     d.add_argument("repository_id", nargs="?", help="仓库 ID；省略则处理全部仓库")
+    d.add_argument("--commit", default=None, help="仅派生该固定提交")
 
     k = sub.add_parser("answer", help="面向用户的知识问答（内容优先，只读零网络）")
     k.add_argument("repository_id")
@@ -325,7 +326,10 @@ def _dispatch(cmd, args):
                 dry_run=status_only,
                 existing_budget=_shared_budget)
             out["budget_preflight"] = _budget["preflight"]
-            if not _budget["preflight"].get("can_begin") and not status_only:
+            # An offline budget forbids HTTP, not verification of previously captured CAS.
+            local_cas_only = (bool(getattr(args, "offline", False))
+                              and _budget["preflight"].get("block_reason") == "OFFLINE_NO_REQUESTS")
+            if not _budget["preflight"].get("can_begin") and not (status_only or local_cas_only):
                 # 预检不过 → 不采集，但已完成资产仍可查询
                 out["content"] = {
                     "results": [], "network_requests": 0,
@@ -439,8 +443,13 @@ def _dispatch(cmd, args):
         from paths import DEFAULT_DATA_ROOT as _DDR2
         _root = root or _DDR2
         if args.repository_id:
-            _one = DR.derive_one(repository_id=args.repository_id, data_root=_root)
+            _one = DR.derive_one(repository_id=args.repository_id, data_root=_root,
+                                 commit_sha=getattr(args, "commit", None))
+            if not _one.get("ok"):
+                raise SkillError("派生或完整性检查未通过", code="DERIVE_FAILED", detail=_one)
             return emit_ok(_one)
+        if getattr(args, "commit", None):
+            raise SkillError("--commit 需要同时提供仓库 ID", code="REPOSITORY_ID_REQUIRED")
         _all = DR.derive_all(data_root=_root)
         return emit_ok({"ok": all(x.get("ok") for x in _all), "results": _all})
 
@@ -524,7 +533,8 @@ def _dispatch(cmd, args):
         st = _KS(str(_dbp(root)), create=False)
         try:
             if getattr(args, "id", None):
-                return emit_ok(SS.find_by_id(st, args.id))
+                return emit_ok(SS.find_by_id(st, args.id, repository_id=args.repository_id,
+                                             commit_sha=getattr(args, "commit", None)))
             return emit_ok(SS.load_propositions(
                 st, repository_id=args.repository_id,
                 commit_sha=getattr(args, "commit", None),

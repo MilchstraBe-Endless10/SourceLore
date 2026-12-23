@@ -119,10 +119,44 @@ def _cmd_init(args):
                     "traceback_tail": tb.strip().splitlines()[-3:]}))
 
 
+
+def _preview_scope(reader, args):
+    """Restrict local projection reads to a repo/commit; never change permission flags."""
+    rid = getattr(args, "repository_id", None)
+    sha = getattr(args, "commit", None)
+    if sha and not rid:
+        raise SkillError("--commit 需要 --repository-id", code="REPOSITORY_ID_REQUIRED")
+    if not rid:
+        return reader
+    rid = str(rid)
+    class Scoped:
+        def list_repositories(self):
+            rows = [r for r in reader.list_repositories() if str(r.get("repository_id")) == rid]
+            if sha:
+                rows = [dict(r, commits=[sha]) for r in rows if sha in (r.get("commits") or [])]
+            if not rows:
+                raise SkillError("目标仓或固定提交未登记", code="SNAPSHOT_NOT_FOUND")
+            return rows
+        def semantic_query(self, key):
+            if str(key) != rid:
+                raise SkillError("超出指定仓", code="REPOSITORY_SCOPE_MISMATCH")
+            if not sha:
+                return reader.semantic_query(rid)
+            out = reader._run("semantic-query", rid, "--commit", sha, timeout=60)
+            if not out.get("ok"):
+                raise SkillError("正式本地查询失败", code="LOCAL_READ_FAILED")
+            rows = out.get("propositions") or []
+            if any(str(r.get("repository_id")) != rid or r.get("commit_sha") != sha for r in rows):
+                raise SkillError("命题归属和指定范围不符", code="REPOSITORY_SCOPE_MISMATCH")
+            return rows
+    return Scoped()
+
+
 def _cmd_sync_preview(args):
     from integrations.feishu_sync import SourceLoreReader
     launcher = args.launcher or _default_launcher()
     reader = SourceLoreReader(launcher, _resolve_data_root(getattr(args, "data_root", None)))
+    reader = _preview_scope(reader, args)
     repos = reader.list_repositories()
     proj_preview, snap_preview, prop_preview = [], [], []
     total_dist_deny, total_copy_deny = 0, 0
@@ -238,6 +272,7 @@ def _cmd_policy_preview(args):
     import integrations.distribution_policy as POLICY
     reader = SourceLoreReader(args.launcher or _default_launcher(),
                               _resolve_data_root(getattr(args, "data_root", None)))
+    reader = _preview_scope(reader, args)
     props = _collect_props(reader)
     decisions = []
     for p in props:
@@ -322,6 +357,10 @@ def _cmd_audit(args):
     from integrations.feishu_sync import SourceLoreReader
     import integrations.distribution_policy as POLICY
     ad = _make_adapter()
+    cfg = ad.check_config()
+    if not cfg.get("ok"):
+        return emit_error(SkillError("飞书凭据或空间授权缺失，未访问远端",
+                                     code=cfg.get("reason") or "CONFIG_MISSING"))
     if not ad.state.get("app_token"):
         return emit_error(SkillError("尚未初始化飞书多维表格", code="FEISHU_NOT_INITIALIZED"))
     reader = SourceLoreReader(args.launcher or _default_launcher(),
@@ -404,6 +443,8 @@ def add_feishu_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]):
 
     fp = feishu_sub.add_parser("sync-preview", help="只读预览：将同步哪些项目/快照/命题（不发网络）")
     fp.add_argument("--launcher", default=None)
+    fp.add_argument("--repository-id")
+    fp.add_argument("--commit")
 
     fs = feishu_sub.add_parser("sync", help="执行飞书同步（全量或单项目）")
     fs.add_argument("--repository-id", default=None, help="仅同步指定仓库；缺省全量")
@@ -419,6 +460,8 @@ def add_feishu_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]):
 
     fpv = feishu_sub.add_parser("policy-preview", help="离线预览三级分发策略判定（零网络）")
     fpv.add_argument("--launcher", default=None)
+    fpv.add_argument("--repository-id")
+    fpv.add_argument("--commit")
 
     fa = feishu_sub.add_parser("audit", help="对账：本地策略期望 vs 飞书实际 + 审计日志")
     fa.add_argument("--launcher", default=None)

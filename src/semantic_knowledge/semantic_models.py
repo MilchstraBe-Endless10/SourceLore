@@ -62,14 +62,23 @@ SRC_SOURCE_OBSERVATION = "source_observation"       # 源码结构观察
 SRC_RUNTIME_INFERENCE = "runtime_inference"         # 运行时推断（本工具不做）
 SRC_UNVERIFIED = "unverified"                       # 无证据
 
+# Distinguish evidence material from verified declarations / AST observations.
+# Neither conservative category is on the external distribution allowlist.
+SRC_CODE_TEXT_ONLY = "code_text_only"
+SRC_CONFIG_TEXT_ONLY = "config_text_only"
+_MATERIAL = {"source_literal": SRC_CODE_TEXT_ONLY,
+             "config_declaration": SRC_CONFIG_TEXT_ONLY}
+
 SOURCE_CATEGORIES = frozenset({
     SRC_DOC_SELF_REPORT, SRC_SOURCE_DECLARATION,
     SRC_SOURCE_OBSERVATION, SRC_RUNTIME_INFERENCE, SRC_UNVERIFIED,
+    SRC_CODE_TEXT_ONLY, SRC_CONFIG_TEXT_ONLY,
 })
 
 # 来源可信度：只降不升。文档自述不得升级为源码事实。
 _SOURCE_RANK = {
     SRC_UNVERIFIED: 0,
+    SRC_CODE_TEXT_ONLY: 0.5, SRC_CONFIG_TEXT_ONLY: 0.5,
     SRC_RUNTIME_INFERENCE: 1,
     SRC_DOC_SELF_REPORT: 2,
     SRC_SOURCE_OBSERVATION: 3,
@@ -79,7 +88,7 @@ _SOURCE_RANK = {
 
 def effective_source_category(*categories: Optional[str]) -> str:
     """取所有来源里**最低**的类别，绝不向上升级。"""
-    cats = [c for c in categories if c]
+    cats = [_MATERIAL.get(c, c) for c in categories if c]
     if not cats:
         return SRC_UNVERIFIED
     unknown = [c for c in cats if c not in _SOURCE_RANK]

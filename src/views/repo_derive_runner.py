@@ -268,7 +268,7 @@ def derive_one(*, repository_id, data_root, store=None, logger=None,
                                   "error": f"{type(e).__name__}: {e}"}
 
         return {
-            "ok": True,
+            "ok": bool(section_index_meta.get("ok")),
             "section_index": section_index_meta,
             "repository_id": str(repository_id),
             "commit_sha": commit_sha,

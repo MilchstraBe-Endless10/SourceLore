@@ -71,6 +71,11 @@ def _cap_support_level(support_level, knowledge_kind, source_category,
     """确定性封顶：文档自述不得冒充源码事实；无完整证据不得直接支持。"""
     if not evidence_complete:
         return SM.S_NOT_SUPPORTED
+    if source_category == SM.SRC_UNVERIFIED:
+        return SM.S_NOT_SUPPORTED
+    if (source_category in (SM.SRC_CODE_TEXT_ONLY, SM.SRC_CONFIG_TEXT_ONLY)
+            and support_level == SM.S_DIRECTLY_SUPPORTED):
+        return SM.S_PARTIALLY_SUPPORTED
     if (source_category == SM.SRC_DOC_SELF_REPORT
             and knowledge_kind in _SOURCE_FACT_KINDS
             and support_level == SM.S_DIRECTLY_SUPPORTED):

@@ -189,14 +189,20 @@ def load_propositions(store, *, repository_id, commit_sha=None,
             "count": len(out)}
 
 
-def find_by_id(store, proposition_id: str) -> dict:
-    """按 proposition_id 读当前指针命中（只读）。"""
+def find_by_id(store, proposition_id: str, *, repository_id, commit_sha=None) -> dict:
+    """Read a current semantic proposition within the requested repository/version."""
+    if not repository_id:
+        return {"ok": False, "error": "REPOSITORY_ID_REQUIRED"}
+    sql = ("SELECT a.payload_json FROM current_view cv "
+           "JOIN assets a ON a.asset_id=cv.current_asset_id "
+           "WHERE cv.logical_identity=? AND cv.repository_id=? AND a.repository_id=? "
+           "AND a.asset_type=? AND json_extract(a.payload_json,'$.repository_id')=?")
+    params = [proposition_id, str(repository_id), str(repository_id), ASSET_TYPE, str(repository_id)]
+    if commit_sha is not None:
+        sql += " AND json_extract(a.payload_json,'$.commit_sha')=?"
+        params.append(str(commit_sha))
     try:
-        row = store.conn.execute(
-            "SELECT a.payload_json FROM current_view cv "
-            "JOIN assets a ON a.asset_id=cv.current_asset_id "
-            "WHERE cv.logical_identity=? LIMIT 1",
-            (proposition_id,)).fetchone()
+        row = store.conn.execute(sql + " LIMIT 1", params).fetchone()
     except Exception as e:
         return {"ok": False, "error": str(e)}
     if not row:
