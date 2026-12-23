@@ -10,6 +10,26 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+## [0.1.0-beta.4] — 2026-12-23 (source candidate; no Tag or GitHub Release)
+
+### Fixed / 修复内容
+
+- 固定提交检索：`derive --commit` 精确选择一个已登记的仓库版本；按 ID 查询语义命题时同时校验仓库、提交、资产类型和当前版本指针，避免串仓或误读历史版本。
+- 长正文切分：不同片段使用不同 ID，保留原有最后一段的 ID；按 UTF-8 字节区间和物理行号定位。索引写入失败会回滚并向上报告，不再把少写报作成功。
+- 离线正文：显式离线模式可复用本仓本提交已验证的 CAS，不为缺失正文发起网络请求；补上 `.mjs` 类型识别。符号解析仍需可用的可选解析器。
+- 证据与问答：源码字面和配置字面命题最多标为部分支持，不冒充运行验证；问题相关检索不再无条件返回所有命题，纯文本结果与已解析图实体分开标注。
+- 飞书本地预览：可按仓库和提交过滤；配置缺失与只读预览均不等于远端同步成功。没有因此调整复制或分发许可。
+- 安装与打包：源码、独立 ZIP 安装器与 CLI 从同一个版本源取值；版本缺失时安装拒绝继续。独立包只纳入第一方运行时代码、列明的 Skill 文件及发行元数据，不包含本地知识资产。
+
+**说明：** 这次更新的是程序。没有变更数据库 Schema，没有随版本迁移或发布历史知识；
+旧索引不会仅因升级而自动重建。
+
+**本地验证：** 按仓库 Release 工作流相同的文件选择，在无外网、无实际知识库的隔离环境运行 126 个测试文件，退出码均为 0（该工作流本来排除的 6 个文件不计入）；安装器专项 12 项通过。ZIP 的校验和、版本对应和 189 个文件条目的分发边界均已核对。这不是 GitHub Actions 运行结果。
+
+下方记录的是较早的开发节点，文中“beta.3”是当时的版本。
+
+### Earlier unreleased development notes
+
 ### EXT-FEISHU-03 distribution policy + local dashboard (development commit, not a released version)
 
 This is an **unreleased development change**. It does not touch `RELEASE_VERSION`

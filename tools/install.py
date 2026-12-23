@@ -27,7 +27,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-VERSION_FALLBACK = "0.1.0-beta.3"
+PACKAGED_VERSION = None  # filled from version.py by build_release.py in the ZIP only
 MARKER = ".sourcelore-install.json"          # owner marker written at install root
 LEGACY_MARKER = ".sourcelore-skill.json"     # legacy marker from f2p5a_install.py
 REQUIRED_SKILL_FILES = ["SKILL.md", "scripts/sourcelore.py"]
@@ -106,6 +106,8 @@ def verify_source(root: Path) -> tuple[bool, str]:
     missing += [p for p in REQUIRED_PROJECT_FILES if not (proj_root / p).is_file()]
     if missing:
         return False, "missing: " + ", ".join(missing)
+    if not read_version_from_checkout(root):
+        return False, "missing RELEASE_VERSION in source"
     return True, "ok"
 
 
@@ -237,6 +239,9 @@ def _copy_source_into(source_root: Path, dest: Path) -> None:
     if not layout:
         raise RuntimeError("unrecognized source layout")
     skill_src, proj_root = layout
+    installed_version = read_version_from_checkout(source_root)
+    if not installed_version:
+        raise ValueError("missing RELEASE_VERSION in source")
     if dest.exists():
         shutil.rmtree(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -255,7 +260,6 @@ def _copy_source_into(source_root: Path, dest: Path) -> None:
     # The launcher locates the project root via a legacy marker (or by walking
     # upward for src/). Point project_root at the bundled src so a ZIP install
     # keeps working after the original checkout/temp dir is deleted.
-    installed_version = read_version_from_checkout(source_root) or VERSION_FALLBACK
     marker_data = {
         "project": "SourceLore",
         "install_mode": "self_contained",
@@ -358,7 +362,7 @@ def cmd_update(args) -> int:
     ok, why = verify_source(source_root)
     if not ok:
         return emit({"ok": False, "error": "invalid new version source", "detail": why})
-    new_ver = read_version_from_checkout(source_root) or VERSION_FALLBACK
+    new_ver = read_version_from_checkout(source_root)
 
     dest = Path(args.skill_dir).expanduser() if args.skill_dir else default_skill_dest()
     if dest.exists() and not is_owned(dest):
@@ -460,7 +464,12 @@ def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.version:
-        detected = read_version_from_checkout(_self_source_dir()) or VERSION_FALLBACK
+        here = _self_source_dir()
+        detected = read_version_from_checkout(here) or PACKAGED_VERSION
+        if not detected and here.name == "tools":
+            detected = read_version_from_checkout(here.parent)
+        if not detected:
+            return emit({"ok": False, "error": "source version unavailable"})
         return emit({"ok": True, "installer_version": detected})
     if args.cmd == "install":
         return cmd_install(args)

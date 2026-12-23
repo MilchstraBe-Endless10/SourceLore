@@ -40,26 +40,28 @@ def build(out_dir: Path) -> dict:
     with tempfile.TemporaryDirectory(prefix="sl-release-") as td:
         stage = Path(td) / "sourcelore"
         stage.mkdir()
-        # Skill instruction set
+        # Only ship reviewed Skill documents and the launcher, not unrelated local files.
         skill_src = ROOT / "skill" / "sourcelore"
-        for item in skill_src.iterdir():
-            if item.name in (".sourcelore-install.json", ".sourcelore-skill.json"):
-                continue
-            if item.is_dir():
-                (stage / item.name).mkdir(parents=True, exist_ok=True)
-                for f in item.rglob("*"):
-                    if f.is_file():
-                        rel = f.relative_to(skill_src)
-                        dst = stage / rel
-                        dst.parent.mkdir(parents=True, exist_ok=True)
-                        dst.write_bytes(f.read_bytes())
-            elif item.is_file():
-                (stage / item.name).write_bytes(item.read_bytes())
+        for rel in ("SKILL.md", "scripts/sourcelore.py", "references/commands.md",
+                    "references/content-qa.md", "references/intake-verified-offline.md",
+                    "references/knowledge-schema.md", "references/safety.md"):
+            src = skill_src / rel
+            if src.resolve() != ROOT.resolve() / "skill" / "sourcelore" / rel:
+                raise RuntimeError(f"not a regular release path: {rel}")
+            dst = stage / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(src.read_bytes())
         # Self-contained installer: a ZIP-only user can bootstrap without a clone.
         installer = ROOT / "tools" / "install.py"
         if not installer.is_file():
             raise RuntimeError("tools/install.py missing; cannot build standalone ZIP")
-        (stage / "install.py").write_bytes(installer.read_bytes())
+        marker = b"PACKAGED_VERSION = None  # filled from version.py"
+        template = installer.read_bytes()
+        if template.count(marker) != 1:
+            raise RuntimeError("missing or ambiguous installer version placeholder")
+        packaged_installer = template.replace(
+            marker, b"PACKAGED_VERSION = " + repr(version).encode("ascii") + b"  # filled from version.py")
+        (stage / "install.py").write_bytes(packaged_installer)
         # Legal documents required in every standalone release (MIT license + notices).
         for legal in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             p = ROOT / legal
@@ -69,7 +71,9 @@ def build(out_dir: Path) -> dict:
         # Self-contained program source (all of src/)
         bundle = stage / "_sourcelore_src" / "src"
         bundle.parent.mkdir(parents=True, exist_ok=True)
-        for f in (ROOT / "src").rglob("*"):
+        for f in (ROOT / "src").rglob("*.py"):
+            if f.is_symlink() or f.resolve() != ROOT.resolve() / f.relative_to(ROOT):
+                raise RuntimeError("symlink in runtime release source")
             if f.is_file() and "__pycache__" not in f.parts:
                 rel = f.relative_to(ROOT / "src")
                 dst = bundle / rel
@@ -83,7 +87,7 @@ def build(out_dir: Path) -> dict:
             "install_mode": "self_contained",
             "project_root": "_sourcelore_src",
             "installer": "install.py",
-            "installer_sha256": hashlib.sha256(installer.read_bytes()).hexdigest(),
+            "installer_sha256": hashlib.sha256(packaged_installer).hexdigest(),
             "contains_user_data": False,
         }
         (stage / "RELEASE_INFO.json").write_text(

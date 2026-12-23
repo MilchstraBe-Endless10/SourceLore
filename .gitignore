@@ -3,6 +3,13 @@ knowledge/
 cache/
 upstreams/
 
+# Authoritative local data and projections are not software releases.
+SourceLore_Data/
+kb.db
+kb.db-*
+blobs/
+派生视图/
+
 # ── 项目级 Skill 安装副本（由源码 skills/ 安装生成） ──
 /.dsh/skills/
 

@@ -56,3 +56,9 @@ a reproducible migration and a fail-stop condition. See
   remain under the runtime `distribution_allowed=false` policy.
 - The user's own knowledge database and generated documents.
 - Per-machine local paths and agent-host markers (never committed).
+
+## Maintenance: software and knowledge data are separate
+
+For a software update or bug fix, push first-party code, relevant tests, the version bump and the actual fix notes together in a traceable GitHub change. Increment the prerelease counter while the project is in beta. Local corpus maintenance alone does not bump the software version. Record the previous defect, corrected behavior, limitations and publication status in the changelog. Verify the source, CLI, installer and staged ZIP versions, archive contents and checksums. A branch bump without a tag and a GitHub Release is not a published release.
+
+Database files, captured blobs, evidence, propositions, generated views, credentials and machine-specific paths stay local; do not commit or include them in release archives.

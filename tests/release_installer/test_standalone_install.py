@@ -82,6 +82,53 @@ class TestStandaloneZipBootstrap(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertEqual(js(r)["installer_version"], self.ver)
 
+    def test_checkout_and_embedded_versions_match(self):
+        r = run([PY, str(INSTALLER), "--version"])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertEqual(js(r)["installer_version"], self.ver)
+        with zipfile.ZipFile(self.zip) as z:
+            info = json.loads(z.read("sourcelore/RELEASE_INFO.json"))
+        self.assertEqual(info["tag"], "v" + self.ver)
+
+    def test_no_local_assets_in_standalone_zip(self):
+        # Test a disposable checkout with fake local files, never the operator's DB.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "checkout"
+            root.mkdir()
+            for name in ("tools", "skill", "src"):
+                shutil.copytree(ROOT / name, root / name)
+            for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+                shutil.copyfile(ROOT / name, root / name)
+            sentinel = b"TEST-LOCAL-ASSET-SENTINEL-NOT-FOR-RELEASE"
+            paths = ("SourceLore_Data/kb.db", "src/kb.db-wal",
+                     "src/tool.py.bak", "skill/sourcelore/references/not-a-release-note.md",
+                     "skill/sourcelore/blobs/test.bin", "skill/sourcelore/.sourcelore-install.json")
+            for name in paths:
+                f = root / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(sentinel)
+            out = Path(temp) / "out"
+            r = run([PY, str(root / "tools/build_release.py"), "--out", str(out)])
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            with zipfile.ZipFile(next(out.glob("*.zip"))) as z:
+                for member in z.namelist():
+                    self.assertNotIn(sentinel, z.read(member), member)
+
+    def test_invalid_source_version_leaves_destination_alone(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "checkout"
+            for name in ("skill/sourcelore/SKILL.md", "skill/sourcelore/scripts/sourcelore.py",
+                         "src/skill_interface/cli.py", "src/skill_interface/version.py"):
+                f = root / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text("# no release version declared", encoding="utf-8")
+            dest = Path(temp) / "installed"
+            for cmd in ("install", "update"):
+                r = run([PY, str(INSTALLER), cmd, "--source", str(root), "--skill-dir", str(dest)])
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("RELEASE_VERSION", js(r)["detail"])
+                self.assertFalse(dest.exists())
+
     def test_zip_only_bootstrap_and_delete_zip(self):
         base = self.tmp / "case_bootstrap"
         skill = base / "skills" / "sourcelore"
