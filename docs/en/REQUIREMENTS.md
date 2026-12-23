@@ -78,6 +78,8 @@ Storage boundaries are stated truthfully: Layers A / B / C reside in the same `k
 4. Make queries and Q&A offline by default, zero-network, and non-writing; constrain collection with both a request budget and authorization gates.
 5. Under limited API quota and unresolved legal gates, label items truthfully as `PARTIAL` / `BLOCKED` / `NOT_VERIFIED`, never presenting unfinished work as complete.
 
+**Scope decision (2026-12-23):** Embedded cards and visual queries in DeepSeek Bot are no longer developed or required for project acceptance. The existing CLI `card` format and its historical tests do not imply further Bot UI work. This does not change `query`, `answer`, Obsidian export, or the Feishu projection.
+
 ### 4.3 Users and Scenarios
 
 | Role | Typical scenario | Primary commands |
@@ -299,6 +301,7 @@ Storage boundaries are stated truthfully: Layers A / B / C reside in the same `k
 - **Source or test path**: `src/views/repo_derive_runner.py`, `repo_graph_derivation.py`, `repo_card_projection.py`, `knowledge_view_assembler.py`; `tests/views/test_knowledge_view.py`, `tests/views/test_multiversion.py`, `tests/product_multirepo/test_plan_consistency.py`.
 
 #### SL-FR-020 Knowledge Cards
+- **Scope**: This item documents the existing CLI output contract; it does not require a DeepSeek Bot UI.
 - **Description**: Generate different cards according to evidence-chain integrity; internal previews must never be presented as formal publications.
 - **Input**: `card --repository-id <id> [--claim-id --verification-id --content-fact-id --content-claim-id --commit --path --code --vault]`.
 - **Processing**: Content card kinds `README_CONTENT_CARD` / `MANIFEST_CONTENT_CARD` / `CONTENT_FACT_DETAIL` / `CONTENT_EVIDENCE_ERROR`; an incomplete evidence chain yields only a diagnostic card, never a full-credit card; large raw text is not echoed by default; `distribution_allowed=false` and `copy_permitted=false` are always displayed; HTML output uses safe rendering.

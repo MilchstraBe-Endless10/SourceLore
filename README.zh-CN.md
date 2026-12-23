@@ -33,10 +33,12 @@ SourceLore 把一个公开 GitHub 仓库变成**版本化、可查询的知识�
 | 静态模块关系入库（P2-A：在线/本地/离线共享管线、诚实状态、幂等补全） | 已实现（完整图谱仍限于已采集源码） |
 | 项目知识文档（`derive`） | 已实现 |
 | 自然语言问答（`answer`，六类意图） | 已实现 |
-| 知识卡片、Obsidian 导出 | 已实现 |
+| CLI `card` 输出、Obsidian 导出 | 已实现 |
 | P0 可信性规则（身份、证据准入、视图隔离） | 已实现 |
 | 递归子目录采集 / 完整调用图 / 运行时分析 | 规划中，或受 API 预算阻断 |
 | 公开分发 | 阻断（`distribution_allowed=false`，仅内部预览） |
+
+DeepSeek Bot 内嵌卡片和 Bot 可视化查询已退出开发与验收范围。此前的[卡片验收记录](progress/BOT-CARD-SOLVED-2026-11-20.md)保留作历史参考；查询仓库知识仍使用 `query` 和 `answer`。
 
 状态采用需求文档中的 `IMPLEMENTED` / `PARTIAL` / `PLANNED` / `BLOCKED` / `NOT_VERIFIED` 词汇。逐项状态与源码依据见 [需求规格](docs/zh-CN/REQUIREMENTS.md)。
 
