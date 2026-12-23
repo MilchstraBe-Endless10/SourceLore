@@ -324,7 +324,7 @@ def _dispatch(cmd, args):
                 reserve=getattr(args, "reserve_requests", None),
                 offline=bool(getattr(args, "offline", False)) or status_only,
                 dry_run=status_only,
-                existing_budget=_shared_budget)
+                existing_budget=_shared_budget, use_token=not getattr(args, "no_token", False))
             out["budget_preflight"] = _budget["preflight"]
             # An offline budget forbids HTTP, not verification of previously captured CAS.
             local_cas_only = (bool(getattr(args, "offline", False))
@@ -342,7 +342,7 @@ def _dispatch(cmd, args):
                     paths=args.content_path, owner=owner, repo=repo,
                     license_known=getattr(args, "license_known", False),
                     offline=bool(getattr(args, "offline", False)) or status_only,
-                    dry_run=status_only,
+                    dry_run=status_only, use_token=not getattr(args, "no_token", False),
                     budget=_budget["budget"])
             # ★ B3/D5：把全流程同一预算的最终消耗暴露出来供验收
             if isinstance(out.get("content"), dict):
@@ -374,6 +374,9 @@ def _dispatch(cmd, args):
             except Exception as e:
                 out["knowledge_extraction"] = {
                     "ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+        if getattr(args, "include_content", False):
+            # Registration alone must never report success for requested capture.
+            CC.require_complete_capture(out, args.content_path)
         return emit_ok(out)
 
 
@@ -626,7 +629,7 @@ if __name__ == "__main__":
 
 def _preflight_budget(*, root, repository_id, commit_sha, content_paths,
                       request_limit, reserve, offline, dry_run,
-                      existing_budget=None):
+                      existing_budget=None, use_token=True):
     """★ F2-P6F：统一预算预检。
 
     正式 CLI 的远程采集必须经过这里：
@@ -683,7 +686,9 @@ def _preflight_budget(*, root, repository_id, commit_sha, content_paths,
     try:
         import acceptance_execution_coordinator as EC
         coord = EC.Coordinator(budget=budget)
-        boot = coord.bootstrap_rate_limit()
+        import os
+        token = os.environ.get("GITHUB_TOKEN") if use_token else None
+        boot = coord.bootstrap_rate_limit(token=token)
         observed = boot.get("observed_remaining")
         pre = ARP.preflight(plan=plan, observed_remaining=observed,
                             observed_reset_at=boot.get("reset_at"),

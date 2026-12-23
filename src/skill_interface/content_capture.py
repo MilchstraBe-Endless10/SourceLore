@@ -119,7 +119,7 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
         client = None
         if not dry_run:
             _tok = __import__("os").environ.get("GITHUB_TOKEN") if use_token else None
-            client = GitHubClient(token=_tok or None, limits={
+            client = GitHubClient(token=_tok if use_token else "", limits={
                 "max_requests": max_requests, "max_retries": 0,
                 "max_retry_after": 0, "request_timeout": 20})
 
@@ -141,11 +141,12 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
                                            file_path=fp)
             if _have is not None and \
                     (_have.get("completeness_status") or "").upper() == "COMPLETE":
-                report["results"].append({
-                    "file_path": fp, "status": "ALREADY_CAPTURED",
-                    "content_asset_id": _have.get("content_asset_id"),
-                    "reused": True, "network_requests": 0})
-                report["reused_paths"] = report.get("reused_paths", 0) + 1
+                checked = _status_only(store, data_root, repository_id, commit_sha, fp)
+                if checked["status"] == "CONTENT_AVAILABLE_VERIFIED":
+                    checked.update(status="ALREADY_CAPTURED", reused=True, network_requests=0)
+                    report["reused_paths"] = report.get("reused_paths", 0) + 1
+                # Keep integrity failures visible; don't silently replace existing assets.
+                report["results"].append(checked)
                 continue
 
             otype = entry.get("type") or "blob"
@@ -320,3 +321,26 @@ def _status_only(store, data_root, repository_id, commit_sha, file_path):
             "content_asset_id": got.get("content_asset_id"),
             "git_blob_oid": got.get("git_blob_oid"),
             "byte_length": got.get("byte_length")}
+
+
+def require_complete_capture(output, requested_paths):
+    """Only an explicit capture command requires every selected path to succeed."""
+    from result import SkillError
+    cap = output.get("content") or {}
+    rows = cap.get("results") or []
+    ok_status = {"CAPTURED_VERIFIED", "ALREADY_CAPTURED", "CONTENT_AVAILABLE_VERIFIED"}
+    completed = {r["file_path"] for r in rows if r.get("status") in ok_status and r.get("content_asset_id")}
+    missing = sorted(set(requested_paths or ()) - completed)
+    failed = [r for r in rows if r.get("file_path") not in completed or r.get("status") not in ok_status]
+    if (cap.get("ok") is True and not cap.get("blocked_by_preflight") and completed
+            and not cap.get("blocked_paths") and not missing and not failed):
+        return
+    blocked = bool(cap.get("blocked_by_preflight"))
+    raise SkillError("快照登记不等于正文采集完成；已保存的数据保留，不自动重试。",
+                     code="CONTENT_PREFLIGHT_BLOCKED" if blocked else "CONTENT_CAPTURE_INCOMPLETE",
+                     exit_code=3, detail={
+                         "repository_id": output.get("repository_id"), "commit_sha": output.get("commit_sha"),
+                         "snapshot_asset_id": output.get("snapshot_asset_id"),
+                         "budget_preflight": output.get("budget_preflight"), "content": cap,
+                         "completed_paths": sorted(completed), "missing_requested_paths": missing,
+                     })

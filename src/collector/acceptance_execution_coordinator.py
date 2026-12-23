@@ -87,7 +87,7 @@ class Coordinator:
             raise RuntimeError("HTTP %s on %s" % (status, path))
         return json.loads(body.decode()) if body else {}
 
-    def bootstrap_rate_limit(self):
+    def bootstrap_rate_limit(self, *, token=None):
         """★ D-57：计划器允许至多一次 /rate_limit 诊断，
         但执行器原本没有这个动作 → 首次 can_spend 恒 False，永远不发第一个请求。
 
@@ -99,18 +99,23 @@ class Coordinator:
         self.bootstrap_used = True
         url = API + "/rate_limit"
         req = urllib.request.Request(url, headers=UA)
+        # Bootstrap and content must see the same primary bucket. This header
+        # is local to the canonical request and is not copied onto redirects.
+        if token:
+            req.add_unredirected_header("Authorization", "Bearer " + token)
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
                 status, headers = r.status, dict(r.headers)
         except urllib.error.HTTPError as e:
             status, headers = e.code, dict(e.headers)
-        self.budget.consume(headers=headers, status=status, result="BOOTSTRAP",
+        fresh = self.budget.consume(headers=headers, status=status, result="BOOTSTRAP",
                             at=time.time())
         self.calls.append({"endpoint": "/rate_limit", "purpose": "bootstrap",
                            "object_identity": None, "status": status,
                            "success": status == 200, "is_bootstrap": True})
+        remaining = fresh.get("observed_remaining")
         return {"status": status,
-                "observed_remaining": self.budget.observed_remaining,
+                "observed_remaining": remaining if status == 200 and isinstance(remaining, int) and remaining >= 0 else None,
                 "reset_at": self.budget.reset_at,
                 "resource": self.budget.observed_resource}
 
