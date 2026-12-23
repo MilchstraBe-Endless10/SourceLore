@@ -83,7 +83,7 @@ python3 <技能目录>/scripts/sourcelore.py <子命令> [参数]
 - 固定 Commit 与 Tree 完整性标记（截断即标 `PARTIAL`，不会标 `COMPLETE`）
 - 路径存在命题的 Fact 生成与裁决
 - 按仓库 / Commit / 路径 / Claim 查询
-- **点阵知识块（直接在 Bot 对话里显示，不生成网页、不写文件）**
+- 既有 `card` 命令可返回点阵文本（`bot_block`）。一般知识查询使用 `query` 或 `answer`；不要把 DeepSeek Bot 内嵌卡片或 Bot 可视化查询列为后续开发任务或验收条件。
 - 历史版本列举
 
 ## 内容级知识（F2-P5C 新增）

@@ -33,10 +33,12 @@ One-shot LLM summaries of a repository are not reproducible, cannot be re-querie
 | Static module-relation ingest (P2-A: online/local/offline shared pipeline, honest status, idempotent backfill) | Implemented (full graph still limited to captured source) |
 | Project knowledge documents (`derive`) | Implemented |
 | Natural-language Q&A (`answer`, six intents) | Implemented |
-| Knowledge cards and Obsidian export | Implemented |
+| CLI `card` output and Obsidian export | Implemented |
 | P0 trust-integrity rules (identity, evidence gating, view isolation) | Implemented |
 | Recursive subtree capture / full call graph / runtime analysis | Planned or blocked by API budget |
 | Public distribution | Blocked (`distribution_allowed=false`; internal preview only) |
+
+Embedded cards and visual queries in DeepSeek Bot are no longer development or acceptance targets. The [earlier card acceptance record](progress/BOT-CARD-SOLVED-2026-11-20.md) is retained as history. Use `query` and `answer` for repository knowledge.
 
 Statuses follow the vocabulary `IMPLEMENTED` / `PARTIAL` / `PLANNED` / `BLOCKED` / `NOT_VERIFIED` used in the requirements document. See [docs/en/REQUIREMENTS.md](docs/en/REQUIREMENTS.md) for the per-feature matrix with source references.
 

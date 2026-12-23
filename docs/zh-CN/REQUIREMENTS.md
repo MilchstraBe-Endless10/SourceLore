@@ -78,6 +78,8 @@ flowchart LR
 4. 查询与问答默认离线、零网络、不写库；采集受请求预算与授权门禁双重约束。
 5. 在受限 API 配额和未闭环的法律门禁下，如实标注 `PARTIAL` / `BLOCKED` / `NOT_VERIFIED`，不将未完成项表述为已完成。
 
+**范围说明（2026-12-23）**：DeepSeek Bot 内嵌卡片和 Bot 可视化查询不再继续开发，也不作为项目验收条件。既有 CLI `card` 格式及其历史测试不代表要继续建设 Bot 界面；`query`、`answer`、Obsidian 导出与飞书投影不受此决定影响。
+
 ### 4.3 用户与场景
 
 | 用户角色 | 典型场景 | 主要使用命令 |
@@ -299,6 +301,7 @@ flowchart LR
 - **对应源码或测试路径**：`src/views/repo_derive_runner.py`、`repo_graph_derivation.py`、`repo_card_projection.py`、`knowledge_view_assembler.py`；`tests/views/test_knowledge_view.py`、`tests/views/test_multiversion.py`、`tests/product_multirepo/test_plan_consistency.py`。
 
 #### SL-FR-020 知识卡片
+- **范围**：本条描述已有 CLI 输出契约，不要求交付 DeepSeek Bot 界面。
 - **需求描述**：按证据链完整性生成不同卡片，内部预览不可冒充正式发布。
 - **输入**：`card --repository-id <id> [--claim-id --verification-id --content-fact-id --content-claim-id --commit --path --code --vault]`。
 - **处理逻辑**：内容卡类型 `README_CONTENT_CARD` / `MANIFEST_CONTENT_CARD` / `CONTENT_FACT_DETAIL` / `CONTENT_EVIDENCE_ERROR`；证据链不完整只出诊断卡，绝不出满分卡；默认不回显大段原文；`distribution_allowed=false` 与 `copy_permitted=false` 恒显示；HTML 输出经安全渲染。
