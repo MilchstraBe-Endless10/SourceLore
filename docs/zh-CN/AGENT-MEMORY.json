@@ -11,12 +11,13 @@
     "skill/sourcelore/SKILL.md",
     "skill/sourcelore/references/release-and-finalization.md",
     "skill/sourcelore/references/product-acceptance.md",
+    "skill/sourcelore/references/sync-and-refresh.md",
     "docs/zh-CN/VERSIONING.md",
     "docs/zh-CN/RELEASE-PROCESS.md",
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.12",
+    "source_version": "0.1.0-beta.14",
     "latest_release": "v0.1.0-beta.7",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -25,23 +26,27 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "4a70acb24bdbda41f7c2be78c9f7351039b66551",
+    "last_audited_main_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
-    "current_release_tag": "v0.1.0-beta.9",
-    "current_release_commit": "dc04e38378591b71955224017c902c6395be179d",
-    "audit_base_commit": "dc04e38378591b71955224017c902c6395be179d",
+    "current_release_tag": "v0.1.0-beta.13",
+    "current_release_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
+    "audit_base_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
     "current_ref": "main",
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta12 发布前基线；main_commit 仍不静态缓存，当前 main 必须实时回读。",
-    "beta10_release": "待发布（GitHub IncompleteRead 传输修复）",
+    "last_audited_note": "beta13 已完成 CI/merge/Tag/Release/资产/安装器/远程验收；beta14 用于同步历史台账和 ComfyArt 接入证据，发布后需再次实时回读 main/tag。",
+    "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
-    "beta11_release": "待发布（网站 chunked transport 修复）",
+    "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
     "beta11_is_prerelease": true,
-    "beta12_release": "待发布（GitHub urllib/curl HTTP2 fallback）",
-    "beta12_is_prerelease": true
+    "beta12_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12",
+    "beta12_is_prerelease": true,
+    "beta13_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13",
+    "beta13_is_prerelease": true,
+    "comfyart_github_intake": "repo 1417980343 @ 405be7cef79921e84d852fe871d7a2c9267dbdf4; 17/17 MDX verified, 116/116 sections, 7 semantic propositions; beta13 inspect COMPLETE/590 entries; offline answer network=0/writes=0.",
+    "comfyart_website_snapshot": "site web-cca2e5c3b818b2cac163a0867e0d5c9a; snapshot ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd; selected_pages_only (1 page/6 sections/3 claims); direct /zh pages blocked by no-store/noindex."
   },
   "version_history": [
     {
@@ -91,18 +96,23 @@
     },
     {
       "version": "0.1.0-beta.10",
-      "kind": "release_candidate",
-      "summary": "将 GitHub 客户端的 http.client.IncompleteRead 分类为有限可重试 NETWORK_ERROR，增加离线回归测试；用于恢复在 Python urllib 传输中断时的正式 GitHub intake。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复 GitHub IncompleteRead 的有限重试和回归测试。Tag/Release、ZIP/SHA256、安装器和远程验收均已通过。"
     },
     {
       "version": "0.1.0-beta.11",
-      "kind": "release_candidate",
-      "summary": "修复公开网站 chunked 文档响应在 Connection: close 下被截断的问题，保持 retention/no-store/noindex/robots 门禁并增加离线测试。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复公开网站 chunked 文档响应在 Connection: close 下被截断的问题，保留 retention 门禁；Tag/Release、ZIP/SHA256、安装器和远程验收均已通过。"
     },
     {
       "version": "0.1.0-beta.12",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；增加同一 api.github.com 请求的受限 curl/HTTP2 fallback，沿用 token、预算和响应校验；Tag/Release、ZIP/SHA256、安装器和远程验收均已通过。"
+    },
+    {
+      "version": "0.1.0-beta.14",
       "kind": "release_candidate",
-      "summary": "在 IncompleteRead 重试基础上增加同一 api.github.com 请求的 curl/HTTP2 fallback，保持 token、请求预算和响应校验，恢复正式 GitHub intake。"
+      "summary": "同步 beta10-beta13 的实际发布台账、ComfyArt GitHub/网站接入证据和最终验收字段；不上传 SourceLore_Data、CAS 或第三方正文。"
     }
   ],
   "required_rules": [
@@ -118,7 +128,8 @@
     "不得使用 DeepSeek Harness。",
     "每次版本更新必须同步 VERSION-LEDGER.md 与 AGENT-MEMORY.json，并在发布前回读两者与 main/version.py 一致。",
     "每次开始和发布前必须从 GitHub 回读 origin/main 与目标 Tag；记忆文件中的 last_audited_main_commit 不是实时指针。",
-    "网站任务必须维护 selected_pages、blocked_pages、not_selected_pages、retryable_pages 和 coverage_state；一页索引不得被报告为完整网站。no-store/noindex/private 等硬阻塞不得脚本绕过，只有保留策略改变或明确授权后才可新建受控 snapshot。"
+    "网站任务必须维护 selected_pages、blocked_pages、not_selected_pages、retryable_pages 和 coverage_state；一页索引不得被报告为完整网站。no-store/noindex/private 等硬阻塞不得脚本绕过，只有保留策略改变或明确授权后才可新建受控 snapshot。",
+    "上游更新必须按 sync-and-refresh 协议建立新 Commit/snapshot 版本：保留旧证据、生成 diff、只采集新增/变更、重新 derive/semantic/query/audit；不得自动把新内容混入旧命题。"
   ],
   "reports_and_logs": {
     "version_source": "src/skill_interface/version.py",
@@ -155,7 +166,8 @@
     ],
     "version_ledger": "docs/zh-CN/VERSION-LEDGER.md",
     "main_pointer_note": "last_audited_main_commit 仅为带时间的审计基线；实时 main 必须通过 GitHub/ git ls-remote 回读。",
-    "website_intake_ledger": "docs/zh-CN/WEBSITE-INTAKE-LEDGER.md"
+    "website_intake_ledger": "docs/zh-CN/WEBSITE-INTAKE-LEDGER.md",
+    "sync_protocol": "skill/sourcelore/references/sync-and-refresh.md"
   },
   "handoff_contract": {
     "before_work": [
@@ -211,5 +223,6 @@
       "coverage_state"
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
-  }
+  },
+  "source_version": "0.1.0-beta.14"
 }

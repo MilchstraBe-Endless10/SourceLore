@@ -17,6 +17,19 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.14] — 2026-12-24（发布后版本台账与上游同步协议）
+
+### 修复与优化
+
+- 将 beta.10–beta.13 的实际 main、CI、Tag、Release、ZIP/SHA256、RELEASE_INFO 和安装器状态写回 `AGENT-MEMORY.json`、`VERSION-LEDGER.md` 与本日志，消除“已发布却仍标候选”的 stale 台账。
+- 新增并打包 `skill/sourcelore/references/sync-and-refresh.md`：定义 GitHub default branch 更新检测、旧/新 Commit diff、只采集新增/变更文件、不可变历史 snapshot、重新 derive/semantic/query/audit，以及网站 site/snapshot 更新与 retention 阻塞流程。
+- 将上游同步协议加入 Skill、AGENT-HANDOFF 和代理记忆的强制读取顺序；明确禁止把新内容自动混入旧命题、覆盖历史证据或绕过 no-store/noindex。
+- 记录 ComfyArt GitHub 17 个 MDX 的固定 Commit 接入和官网 `selected_pages_only` 快照状态；SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不上传。
+
+### 发布状态
+
+- beta.14 当前为发布候选；必须完成 CI、合并 main、Tag、Release、资产 SHA256/RELEASE_INFO、安装器和远程回读后，才能报告已发布。
+
 ## [0.1.0-beta.13] — 2026-12-24（递归 GitHub 树覆盖判定修复）
 
 ### 修复与优化
@@ -36,7 +49,12 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ### 发布状态
 
-- beta.13 当前为发布候选；必须完成 CI、合并 main、Tag、Release、资产 SHA256/RELEASE_INFO、安装器和远程回读后，才能报告已发布。
+- PR #23 已通过 CI `51567817215`，合并 main：`484589d3b5c3fb409c7e0c67cb63a0755de46ffe`。
+- Tag/Release workflow `51568223277` 已成功；Release `draft=false`、`prerelease=true`。
+- ZIP 608,367 B，SHA-256 `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13
+- ComfyArt 复验：固定 repo `1417980343@405be7cef79921e84d852fe871d7a2c9267dbdf4`，tree COMPLETE/590 entries，17/17 MDX、116/116 sections、7 semantic propositions；fresh `answer` network=0/writes=0。
+
 
 ## [0.1.0-beta.12] — 2026-12-24（GitHub urllib/curl HTTP2 fallback）
 
@@ -56,7 +74,9 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ### 发布状态
 
-- beta.12 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+- main/Tag：`6545cb2f68fa5368211cfefb3bfdbbc8da303707`；Release `draft=false`、`prerelease=true`，CI/Release/远程验收已通过。
+- ZIP 607,970 B，SHA-256 `3839a9db07d95371c686c118177e14c7db0321d429a44278c08229cf11cb9e9b`；`RELEASE_INFO.json`、`SHA256SUMS.txt` 和安装器已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12
 
 ## [0.1.0-beta.11] — 2026-12-24（公开网站 chunked transport 修复）
 
@@ -77,7 +97,9 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ### 发布状态
 
-- beta.11 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+- main/Tag：`4a70acb24bdbda41f7c2be78c9f7351039b66551`；Release `draft=false`、`prerelease=true`，CI/Release/远程验收已通过。
+- ZIP 607,111 B，SHA-256 `b4b511cdec5b14a14bb4e6a82924fef95cc061e13872ee6fc6a868f9f0c0ca3c`；`RELEASE_INFO.json`、`SHA256SUMS.txt` 和安装器已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11
 
 ## [0.1.0-beta.10] — 2026-12-24（GitHub 传输不完整读取修复）
 
@@ -98,7 +120,9 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ### 发布状态
 
-- beta.10 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+- main/Tag：`26f2ea475147588bd30b70f80867a9ca84d52bdd`；Release `draft=false`、`prerelease=true`，CI/Release/远程验收已通过。
+- ZIP 606,922 B，SHA-256 `73d37c91756bb6ea7d84e2e36749767f7aead0b5eb0f508aa88137cdc147abdb`；`RELEASE_INFO.json`、`SHA256SUMS.txt` 和安装器已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10
 
 ## [0.1.0-beta.9] — 2026-12-24（代理记忆、版本台账与发布闭环）
 

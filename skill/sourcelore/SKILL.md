@@ -17,9 +17,10 @@ description: >
 2. `docs/zh-CN/AGENT-HANDOFF.md`
 3. `skill/sourcelore/references/release-and-finalization.md`
 4. `skill/sourcelore/references/product-acceptance.md`
-5. `docs/zh-CN/VERSIONING.md`
-6. `docs/zh-CN/RELEASE-PROCESS.md`
-7. `CHANGELOG.md`
+5. `skill/sourcelore/references/sync-and-refresh.md`
+6. `docs/zh-CN/VERSIONING.md`
+7. `docs/zh-CN/RELEASE-PROCESS.md`
+8. `CHANGELOG.md`
 
 代理不得依赖当前对话记忆。必须按交接协议报告当前 main commit、源码版本、Latest Release、来源类型、分支、测试、CI、合并、Tag、Release、资产校验和剩余限制。用户要求发布时，必须持续完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。知识数据库、CAS、第三方快照和凭据不进入 GitHub。不得使用 DeepSeek Harness。
 
@@ -471,6 +472,9 @@ query <rid> --commit <sha> --type relation [--path P] [--module SPEC]
 30. **真实宿主生产语义知识按 `semantic-evidence` → `semantic-produce` → `semantic-query` 走，先看证据包再落库**：`semantic-evidence <rid> --commit <sha> --question "<主题>"` 只读导出按身份/Commit/主题隔离的证据包（每条带稳定下标、`packet_id` 指纹、`section_id`/Blob OID/内容哈希/字节区间、Fact 引用）；受限证据（`copy_permitted=false`/`distribution_allowed=false`/`SYNTHETIC_FIXTURE`）默认只出定位不出正文，授权只降不升。宿主模型只能按 `evidence_indices` 引用证据、不得自造引用；落库用 `semantic-produce ... --tasks-file <json> [--packet-id <id>]`，`--packet-id` 回传证据包指纹做防错校验（错仓库/错版本/错主题/证据内容变化即拒绝）。不下发 `evidence_indices` 就越界丢弃，不注入宿主 client 则 `HOST_MODEL_NOT_CONFIGURED`。
 
 31. **实测语义生产两步流程的下标/绑定/封顶坑（2026-11-30 Obscura 1209343409）**：(a) `semantic-produce` 内部固定 `limit_per_question=5`，故 `semantic-evidence` **必须用 `--limit 5`**，否则下标与重算 packet_id 都不对齐；(b) 正文在证据项的 `excerpt` 字段，默认受限来源为 `""`/`UNAUTHORIZED_SOURCE`，要读正文判断命题必须加 `--include-restricted`（不改 packet_id）；(c) `--question` 文本须与 tasks-file 中 `question` **逐字相同**、`--packet-id` 取该 question 的证据包，否则 `PACKET_BINDING_MISMATCH`；(d) 命中历史 `SYNTHETIC_FIXTURE` / `copy_permitted=false` 时全部封顶 `PARTIALLY_SUPPORTED`+`insufficient_evidence`+`distribution_allowed=false`，这是历史误标原样继承、不是 bug，不得放宽来源；(e) 召回 0 条的主题整题 `NO_EVIDENCE` 跳过，无 evidence_indices 的推断命题会被丢弃，不能凭空落库；(f) 落库后必须用全新进程 `semantic-query` 回读，并重跑 produce 验证 `IDEMPOTENT_ALREADY_PRESENT`，才算真正持久化（dry-run 的 `DRY_RUN` 状态不算）。
+
+32. **上游更新同步必须走 `references/sync-and-refresh.md`**：先检测 default branch HEAD 或网站新 snapshot，再建立不可变新版本；保留旧证据，按 diff 只采集新增/变更，重新 derive、semantic-evidence→produce、query/answer/audit；不得覆盖历史或自动把新内容混入旧命题。
+
 
 
 ### 固定提交接入：离线与验收门禁
