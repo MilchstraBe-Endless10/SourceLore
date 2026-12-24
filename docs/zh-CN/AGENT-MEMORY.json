@@ -26,7 +26,7 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "b4e70c2fa9aca53d9f0fb588e954ffb6773b4116",
+    "last_audited_main_commit": "64dc1ae54c6a1c3cf037e3abe656e19980be8349",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.15",
@@ -36,7 +36,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta15 已切换为 GitHub Latest（非预发布）；PR #27 更新自动化并通过 CI，现有 beta15 Release 资产已回读。main 之后若有文档提交仍须实时回读。",
+    "last_audited_note": "beta16 已发布预发布版并完成 CI、Release、资产/安装器/远程验收；beta15 仍是 GitHub Latest。beta16 修复通用依赖/技术栈问答路由，main 之后的文档提交须继续实时回读。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -48,7 +48,9 @@
     "comfyart_github_intake": "repo 1417980343 @ 405be7cef79921e84d852fe871d7a2c9267dbdf4; 17/17 MDX verified, 116/116 sections, 7 semantic propositions; beta13 inspect COMPLETE/590 entries; offline answer network=0/writes=0.",
     "comfyart_website_snapshot": "site web-cca2e5c3b818b2cac163a0867e0d5c9a; snapshot ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd; selected_pages_only (1 page/6 sections/3 claims); direct /zh pages blocked by no-store/noindex.",
     "beta14_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14",
-    "beta14_is_prerelease": true
+    "beta14_is_prerelease": true,
+    "beta16_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16",
+    "beta16_is_prerelease": true
   },
   "version_history": [
     {
@@ -120,6 +122,11 @@
       "version": "0.1.0-beta.15",
       "kind": "published_latest",
       "summary": "已发布并切换为 GitHub Latest；PR #26/CI/Release 资产验收通过，PR #27 更新自动化使 beta15 成为非预发布 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.16",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复有证据的通用依赖/技术栈和安装环境问答误报 ENTITY_NOT_LOCATED；保留 graph_query_status=ENTITY_NOT_LOCATED，不伪造图关系；PR #31/#32、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
     }
   ],
   "required_rules": [

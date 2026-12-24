@@ -23,6 +23,7 @@
 | [v0.1.0-beta.13](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13) | [484589d3](https://github.com/MilchstraBe-Endless10/SourceLore/commit/484589d3b5c3fb409c7e0c67cb63a0755de46ffe) | prerelease | 608,367 B | 2026-12-24 |
 | [v0.1.0-beta.14](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14) | [83b989e9](https://github.com/MilchstraBe-Endless10/SourceLore/commit/83b989e9c192b4262a3779828ce85161ddfd2682) | prerelease | 610,784 B | 2026-12-24 |
 | [v0.1.0-beta.15](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15) | [fb4c8cfc](https://github.com/MilchstraBe-Endless10/SourceLore/commit/fb4c8cfcd42a9a322b7aae631408dc6db0ca1803) | **正式 Latest** | 610,782 B | 2026-12-24 |
+| [v0.1.0-beta.16](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16) | [64dc1ae5](https://github.com/MilchstraBe-Endless10/SourceLore/commit/64dc1ae54c6a1c3cf037e3abe656e19980be8349) | prerelease | 611,910 B | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
@@ -77,6 +78,17 @@
 - 明确最新网站 snapshot 为 1 页/2526 bytes/6 sections/3 claims，覆盖 `SELECTED_PAGES_ONLY`；17 个 no-store/noindex 正文页仍 blocked。
 - 修正 `WEBSITE-INTAKE-LEDGER.md` 与 `WEBSITE-COVERAGE-LOG.md` 的历史 stale 表述；不上传网站正文、CAS 或 SourceLore_Data。
 - 当前为发布候选，必须完成 CI→merge main→Tag→Release→资产/安装器/远程回读后才能标记已发布。
+
+### v0.1.0-beta.16：依赖问答路由修复（已发布预发布版）
+
+- 修复 `answer` 对通用依赖/技术栈问句的路由：有证据的 `architecture` 命题不再误报 `ENTITY_NOT_LOCATED`，而返回 `ANSWERED_TEXT_ONLY`；图查询仍明确为 `ENTITY_NOT_LOCATED`，不伪造图关系。
+- 安装依赖/运行环境问句可复用有证据的 `install_configuration` 命题；未知文件/符号不会被项目级文字兜底。
+- PR #31（源码修复）与 PR #32（beta16 版本发布）均已合并；beta16 CI、Release workflow 和远程验收通过。
+- main/Tag 解引用提交：`64dc1ae54c6a1c3cf037e3abe656e19980be8349`；Release 为 `draft=false`、`prerelease=true`。GitHub Latest 仍是 beta15。
+- ZIP：611,910 B；SHA-256：`b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6`。
+- CI：PR #32 `51595750308`；Release workflow `51596176229`；`release_acceptance.py remote` 返回 `ok=true`，安装器和 `doctor` 均通过。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16
+- 本版本不上传 `SourceLore_Data`、`kb.db`、CAS、第三方正文、命题或凭据。
 
 ## 2. 每个版本做了什么
 
@@ -311,6 +323,7 @@
 | beta.13 | `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b` | 均存在，远程验收通过 | 已回读 |
 | beta.14 | `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5` | 均存在，远程验收通过 | 已回读 |
 | beta.15 | `ee75b20739838fdeb8d4915dbcdafee15316af560cbd2ac67d8eeb07cec78047` | 均存在，Latest 回读通过 | 已回读 |
+| beta.16 | `b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6` | 均存在，远程验收通过；保持 prerelease | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：

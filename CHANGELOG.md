@@ -31,6 +31,13 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 - beta16 默认保持预发布；`v0.1.0-beta.15` 仍是 GitHub Latest，除非另有明确授权切换 Latest。
 
+### 发布状态
+
+- PR #31（源码修复）与 PR #32（版本发布）均已合并；Tag `v0.1.0-beta.16` 指向 main `64dc1ae54c6a1c3cf037e3abe656e19980be8349`。
+- PR #32 CI `51595750308`、Release workflow `51596176229` 全部通过；`release_acceptance.py remote` 返回 `ok=true`。
+- Release：<https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16>，`draft=false`、`prerelease=true`；GitHub Latest 保持 beta15。
+- ZIP：611,910 B；SHA-256：`b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6`；`RELEASE_INFO.json`、`SHA256SUMS.txt`、安装器和 `doctor` 均已回读。
+
 ## [0.1.0-beta.14] — 2026-12-24（发布后版本台账与上游同步协议）
 
 ### 修复与优化
