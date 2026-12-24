@@ -6,21 +6,21 @@
 
 ## 1. 当前记录：ComfyArt（已核验，部分可用）
 
-### 1.1 身份和范围
+### 1.1 最新快照身份和范围
 
 | 字段 | 实际值 |
 |---|---|
 | 网站入口 | `https://comfyart.org/zh` |
-| Site ID | `web-e3173da5a379038558fadb9edad13bd7` |
-| Snapshot ID | `ws-06903b8358b4a9996ed12ce5ed83e46413e96505a16a8c92e03a19e57e79d90a` |
-| 实际可保存来源 | `https://comfyart.org/_llms/zh.txt` |
-| 来源类型 | `text/plain`，公开中文索引 |
-| 站点/快照状态 | 计划成功；选定页面已持久化；不是 GitHub Commit |
-| 覆盖结论 | `selected_pages_only`，**部分可用**，不是完整官网覆盖 |
-| 本地权威位置 | SourceLore_Data 的 `web_*` 表、website CAS、FTS 和 claims |
+| 最新 Site ID | `web-cca2e5c3b818b2cac163a0867e0d5c9a` |
+| 最新 Snapshot ID | `ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd` |
+| 实际可保存来源 | `https://comfyart.org/_llms/zh.md` |
+| 表示类型 | `text/markdown; charset=utf-8` |
+| 快照状态 | 选定页面已持久化；不是 GitHub Commit |
+| 覆盖结论 | `selected_pages_only`，部分可用，不是完整官网覆盖 |
+| 历史快照 | 旧 `web-e317.../ws-06903...` 的 `/_llms/zh.txt` 保留，不与最新 claims 混算 |
 | GitHub/Release 上传 | 没有上传网页正文、CAS 或知识库数据 |
 
-### 1.2 覆盖率和证据
+### 1.2 最新快照覆盖率和证据
 
 | 项目 | 实际结果 |
 |---|---:|
@@ -28,35 +28,31 @@
 | 原始字节 | 2526 bytes |
 | SHA-256 | `3b51a68f55148b8cc58cadef6a571e8c9a9547080e9cbd37303d2c809427d371` |
 | 派生 sections | 6 |
-| 正式 claims | 5 |
+| 正式 claims | 3 |
 | claim 来源等级 | `website_self_report` |
-| claim 支持方式 | `direct_text_only` |
 | 运行时验证 | `not_runtime_tested` |
 | byte/reference errors | 0 |
-| 离线 query/answer | 通过 |
+| 离线 inspect/query/answer/audit | 通过 |
 | 离线网络请求/资产写入 | 0 / 0 |
-| Feishu 正文分发 | `body_allowed=0`、`body_denied=5` |
 | Feishu 真实同步 | `sync_performed=false`，凭据缺失 |
 
-5 条命题只能表达“该网站文档记录了什么”，不能表达产品已经安装、MCP 已运行、功能已通过测试或产品安全。
+### 1.3 历史快照（保留）
 
-### 1.3 未捕获页面和阻塞原因
+| Site/Snapshot | 入口表示 | 字节/SHA | sections | claims | 状态 |
+|---|---|---|---:|---:|---|
+| `web-e317.../ws-06903...` | `/_llms/zh.txt`，text/plain | 2526 / 同一 SHA-256 | 6 | 5 | 历史保留 |
+| `web-cca2.../ws-ce019...` | `/_llms/zh.md`，text/markdown | 2526 / 同一 SHA-256 | 6 | 3 | 当前选定页 |
 
-- `/zh` HTML：站点返回 `cache-control: no-store/no-cache/must-revalidate`，正式 transport 返回 `PAGE_RETENTION_DENIED`。
-- `/zh.md`：`text/markdown`，同时带 `no-store` 和 `x-robots-tag: noindex`，拒绝保存。
+### 1.4 未捕获页面和阻塞原因
+
+- `/zh` HTML：`cache-control: no-store/no-cache/must-revalidate`，正式 transport 返回 `PAGE_RETENTION_DENIED`。
+- `/zh.md`：`text/markdown`，带 `no-store` 和 `x-robots-tag: noindex`，拒绝保存。
 - `/zh/*.md`：索引列出 17 个中文 Markdown 页面，但这些页面因 `no-store/noindex` 未捕获。
-- `/llms.txt` 与 `/_llms/zh.txt` 是 `text/plain`；前者/后者只有在实际 retention 允许时才能进入文本管线。
-- 适配已经支持保留策略允许的 `text/markdown` 和 `text/plain`，但仍硬拒绝 `no-store`、`private`、`noindex`、`noarchive`、`noai`、`ai-input=no` 等限制。
-- robots 的 `Content-Signal: ai-input=yes` 不能覆盖站点明确的 `no-store/noindex`。
+- `/_llms/zh.md` 是公开的一页索引表示，不是 17 页正文；不能以索引链接数替代正文覆盖率。
+- robots 的 `Content-Signal: ai-input=yes` 不能覆盖明确的 `no-store/noindex`。
 - 不得使用代理、改写响应头、浏览器绕过、伪造 HTML 或把未捕获页面写成“已覆盖”。
 
-**合法继续条件：**
-
-1. 站点提供允许本地证据保留的静态 HTML/Markdown/TXT 端点；或
-2. 站点所有者提供明确、可验证的授权，并由 SourceLore 按授权范围重新评估 retention；或
-3. 只使用新的、实际允许保存的公开表示重新建立 snapshot。
-
-在满足条件前，当前结论必须保持“部分可用”，不能宣称完整覆盖，也不能自动进入下一个网站的验收结论。
+**合法继续条件：**站点提供允许本地证据保留的新静态 HTML/Markdown/TXT 表示，或站点所有者提供明确授权并重新通过 retention 检查后，才可创建新的受控 snapshot。
 
 ## 2. 每次网站接入的固定闭环
 

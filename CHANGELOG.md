@@ -33,6 +33,28 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - ZIP 610,784 B，SHA-256 `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14；ZIP 已包含 `references/sync-and-refresh.md`。
 
+## [0.1.0-beta.15] — 2026-12-24（ComfyArt 网站 snapshot 台账纠偏）
+
+### 修复与优化
+
+- 修正网站台账把历史 `/_llms/zh.txt` snapshot 当作唯一当前快照的问题。
+- 明确区分历史 `web-e317.../ws-06903...`（5 claims）与最新 `web-cca2.../ws-ce019...`（3 claims）；均为 1 页、2526 bytes、6 sections，最新状态为 `SELECTED_PAGES_ONLY`。
+- 明确 17 个 `/zh/*.md` 页面因 `no-store/noindex` 仍 blocked，不把 `/_llms/zh.md` 的索引链接数当作正文覆盖率。
+- 只修正文档台账和版本记录，不上传网站正文、CAS、SourceLore_Data、凭据或用户工作树。
+
+### 变更文件
+
+- `docs/zh-CN/WEBSITE-INTAKE-LEDGER.md`
+- `docs/zh-CN/WEBSITE-COVERAGE-LOG.md`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `src/skill_interface/version.py`
+- `CHANGELOG.md`
+
+### 发布状态
+
+- beta.15 当前为发布候选；必须完成 CI、合并 main、Tag、Release、资产 SHA256/RELEASE_INFO、安装器和远程回读后才能报告已发布。
+
 ## [0.1.0-beta.13] — 2026-12-24（递归 GitHub 树覆盖判定修复）
 
 ### 修复与优化

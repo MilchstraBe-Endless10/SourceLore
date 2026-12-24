@@ -117,19 +117,38 @@ claim_of_done:
 
 ## 5. ComfyArt 当前交接基线
 
-以下是本次已验证的事实，供后续代理接续，不是完整网站声明：
+以下是当前 SourceLore_Data 中已验证的事实，必须区分历史快照与最新快照；两者都不是完整官网覆盖：
+
+### 5.1 最新公开表示快照
 
 - canonical URL：`https://comfyart.org/zh`
+- site：`web-cca2e5c3b818b2cac163a0867e0d5c9a`
+- snapshot：`ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd`
+- 公开入口：`https://comfyart.org/_llms/zh.md`
+- 表示：`text/markdown; charset=utf-8`，2526 bytes，SHA-256 `3b51a68f55148b8cc58cadef6a571e8c9a9547080e9cbd37303d2c809427d371`
+- 已捕获：1 页、6 sections、3 claims；`web audit` verified_pages=1、verified_sections=6、verified_claims=3、byte/reference errors=0
+- claims 仅是 `website_self_report` / 文档文本证据，`runtime_verified=false`；`copy_permitted=false`、`distribution_allowed=false`
+- 离线新进程 `web inspect/query/answer/audit` 已验证 network=0、writes=0
+- 覆盖：`SELECTED_PAGES_ONLY`，不是完整官网接入
+
+### 5.2 历史公开表示快照（保留，不覆盖）
+
 - site：`web-e3173da5a379038558fadb9edad13bd7`
 - snapshot：`ws-06903b8358b4a9996ed12ce5ed83e46413e96505a16a8c92e03a19e57e79d90a`
-- 公开入口：`https://comfyart.org/_llms/zh.txt`
-- 已捕获：1 个 `text/plain` 索引页、2526 bytes、6 sections、5 claims
-- 证据/命题：均为 `website_self_report`、`direct_text_only`、`not_runtime_tested`；`copy_permitted=false`、`distribution_allowed=false`
-- 已验证：新进程 `web inspect/query/answer/claims/audit/show-section`，network=0、writes=0、byte/reference errors=0
-- blocked：`/zh` HTML 和 17 个 `/zh/*.md` 页面，原因包含 `no-store/noindex`
-- coverage：`SELECTED_PAGES_ONLY`，不能说完整官网接入，不能说产品运行时已验证
-- Feishu：凭据缺失；只做本地 policy/sync preview，未同步
-- 下一步：只有在站点公开提供允许保留的表示，或获得明确授权并重新通过 retention 检查时，才可创建新的受控 snapshot；不能用旧 snapshot 覆盖阻塞页。
+- 入口：`https://comfyart.org/_llms/zh.txt`
+- 同为 2526 bytes、同一 SHA-256，但表示为 `text/plain; charset=utf-8`
+- 6 sections、5 claims；保留为历史快照，不应与最新 Markdown snapshot 的 3 claims 混算
+
+### 5.3 阻塞页面与网站边界
+
+- `/zh` HTML：`cache-control: no-store/no-cache/must-revalidate`，正式管线返回 `PAGE_RETENTION_DENIED`
+- `/zh.md`：`text/markdown`，带 `no-store` 与 `x-robots-tag: noindex`，拒绝保存
+- `/zh/*.md`：索引列出 17 个中文 Markdown 页面，但因 `no-store/noindex` 未捕获
+- `/_llms/zh.md` 是一页公开索引表示，不是 17 个页面正文；不能把索引链接数量当作正文覆盖率
+- robots 的 `Content-Signal: ai-input=yes` 不能覆盖明确的 `no-store/noindex`
+- 不得使用代理、改写响应头、浏览器绕过、伪造 HTML 或把未捕获页面写成已覆盖
+
+**合法继续条件：**只有站点提供允许保留的新静态表示，或站点所有者提供可验证授权并重新通过 retention 检查，才可创建新的受控 snapshot。旧 snapshot 和 claims 必须保留，不能覆盖或自动混入新版本。
 
 ## 6. 网站 A–F 完成判据
 
