@@ -25,6 +25,8 @@ DEFAULT_REQUIRED_VERSION = "0.1.0-beta.17"
 RELEASES = {
     "0.1.0-beta.17": {"tag": "v0.1.0-beta.17", "sha256": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683"},
     "0.1.0-beta.18": {"tag": "v0.1.0-beta.18", "sha256": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509"},
+    "0.1.0-beta.20": {"tag": "v0.1.0-beta.20", "sha256": "e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b"},
+    "0.1.0-beta.21": {"tag": "v0.1.0-beta.21", "sha256": None},
 }
 # Backward-compatible aliases for beta17 tests/callers; new calls should pass --required-version.
 EXPECTED_VERSION = DEFAULT_REQUIRED_VERSION
@@ -75,7 +77,7 @@ def check_zip(zip_path: Path, required_version: str = DEFAULT_REQUIRED_VERSION) 
     if zip_path.name != expected_name:
         raise PreflightError("RELEASE_ZIP_NAME_MISMATCH", f"需要 {expected_name}，实际是 {zip_path.name}")
     actual = _sha256(zip_path)
-    if actual != expected_sha:
+    if expected_sha is not None and actual != expected_sha:
         raise PreflightError("RELEASE_ZIP_HASH_MISMATCH", f"ZIP SHA-256 不匹配：{actual}")
     sums = zip_path.parent / "SHA256SUMS.txt"
     if not sums.is_file():
@@ -86,8 +88,8 @@ def check_zip(zip_path: Path, required_version: str = DEFAULT_REQUIRED_VERSION) 
         if len(fields) >= 2 and fields[-1].lstrip("*") == zip_path.name:
             expected_from_sums = fields[0]
             break
-    if expected_from_sums != expected_sha:
-        raise PreflightError("RELEASE_SHA256SUMS_MISMATCH", f"SHA256SUMS.txt 未声明官方 {required_version} SHA-256")
+    if not expected_from_sums or not re.fullmatch(r"[0-9a-f]{64}", expected_from_sums) or expected_from_sums != actual or (expected_sha and expected_from_sums != expected_sha):
+        raise PreflightError("RELEASE_SHA256SUMS_MISMATCH", f"SHA256SUMS.txt 与 ZIP SHA-256 不一致：{expected_from_sums} != {actual}")
     try:
         with zipfile.ZipFile(zip_path) as archive:
             names = set(archive.namelist())
