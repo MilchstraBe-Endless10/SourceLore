@@ -17,62 +17,54 @@
 | [v0.1.0-beta.7](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7) | [1ea3848a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/1ea3848a8381c3939d146ea46f41249fe0d2c3b4) | **正式 Latest** | 603,401 B | 2026-12-24 |
 | [v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8) | [aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de) | prerelease | 606,330 B | 2026-12-24 |
 | [v0.1.0-beta.9](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9) | [dc04e383](https://github.com/MilchstraBe-Endless10/SourceLore/commit/dc04e38378591b71955224017c902c6395be179d) | prerelease | 606,721 B | 2026-12-24 |
-| v0.1.0-beta.10 | 待 beta10 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
+| [v0.1.0-beta.10](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10) | [26f2ea47](https://github.com/MilchstraBe-Endless10/SourceLore/commit/26f2ea475147588bd30b70f80867a9ca84d52bdd) | prerelease | 606,922 B | 2026-12-24 |
+| [v0.1.0-beta.11](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11) | [4a70acb2](https://github.com/MilchstraBe-Endless10/SourceLore/commit/4a70acb24bdbda41f7c2be78c9f7351039b66551) | prerelease | 607,111 B | 2026-12-24 |
+| [v0.1.0-beta.12](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12) | [6545cb2f](https://github.com/MilchstraBe-Endless10/SourceLore/commit/6545cb2f68fa5368211cfefb3bfdbbc8da303707) | prerelease | 607,970 B | 2026-12-24 |
+| [v0.1.0-beta.13](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13) | [484589d3](https://github.com/MilchstraBe-Endless10/SourceLore/commit/484589d3b5c3fb409c7e0c67cb63a0755de46ffe) | prerelease | 608,367 B | 2026-12-24 |
+| v0.1.0-beta.14 | 待 beta14 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
 所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8、beta.9 均为预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 或 beta.9 缺失。
 
-### v0.1.0-beta.10：GitHub 传输不完整读取修复（发布候选）
+### v0.1.0-beta.10：GitHub 传输不完整读取修复（已发布预发布版）
 
-**修复与优化**
+- 修复 `http.client.IncompleteRead` 的有限重试分类和离线回归测试；不改变 GitHub 请求预算、限流门禁、固定 Commit 或授权策略。
+- main/Tag 解引用提交：`26f2ea475147588bd30b70f80867a9ca84d52bdd`。
+- CI、Release、远程验收均通过；Release 为 `draft=false`、`prerelease=true`。
+- ZIP：606,922 B；SHA-256：`73d37c91756bb6ea7d84e2e36749767f7aead0b5eb0f508aa88137cdc147abdb`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10
 
-- 捕获 `http.client.IncompleteRead` 并分类为有限可重试的 `NETWORK_ERROR`，不把截断响应误报为空仓库。
-- 增加离线回归测试，验证首个不完整响应会按现有退避重试，成功响应继续完成身份/Tree/正文采集。
-- 不改变 GitHub 请求预算、限流门禁、固定 Commit 身份和授权策略。
+### v0.1.0-beta.11：公开网站 chunked transport 修复（已发布预发布版）
 
-**关键改动位置**
+- 修复公开网站 chunked 文档响应在 `Connection: close` 下被截断的问题；保留 retention/no-store/noindex/robots 门禁。
+- main/Tag 解引用提交：`4a70acb24bdbda41f7c2be78c9f7351039b66551`。
+- CI、Release、远程验收均通过；Release 为 `draft=false`、`prerelease=true`。
+- ZIP：607,111 B；SHA-256：`b4b511cdec5b14a14bb4e6a82924fef95cc061e13872ee6fc6a868f9f0c0ca3c`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11
 
-- `src/collector/github_client.py`
-- `tests/collector/test_github_client.py`
-- `src/skill_interface/version.py`
-- `docs/zh-CN/AGENT-MEMORY.json`
-- `CHANGELOG.md`
+### v0.1.0-beta.12：GitHub urllib/curl HTTP2 fallback（已发布预发布版）
 
-**发布状态**
+- 在同一 `api.github.com` 请求上增加受限 `curl --http2 --compressed` fallback，沿用 token、请求预算、限流门禁和响应校验；不下载整仓库。
+- main/Tag 解引用提交：`6545cb2f68fa5368211cfefb3bfdbbc8da303707`。
+- CI、Release、远程验收均通过；Release 为 `draft=false`、`prerelease=true`。
+- ZIP：607,970 B；SHA-256：`3839a9db07d95371c686c118177e14c7db0321d429a44278c08229cf11cb9e9b`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12
 
-- 当前源码候选版本：`0.1.0-beta.10`。
-- beta.10 尚未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/远程验收，不得报告已发布。
+### v0.1.0-beta.13：递归 GitHub 树覆盖判定修复（已发布预发布版）
 
-### v0.1.0-beta.11：公开网站 chunked transport 修复（发布候选）
+- 修复递归 Trees API 的完整路径在覆盖视图中被误判为 `ROOT_ONLY`；新增 590 条目回归测试，真正根层快照仍保持 `ROOT_ONLY`。
+- main/Tag 解引用提交：`484589d3b5c3fb409c7e0c67cb63a0755de46ffe`。
+- PR #23，CI `51567817215`；Release workflow `51568223277`；CI/Release/远程验收全通过。
+- Release 为 `draft=false`、`prerelease=true`；ZIP：608,367 B；SHA-256：`bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b`。
+- 安装器隔离验证：`--version=0.1.0-beta.13`、`doctor ok=true/healthy=true`；Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13
+- ComfyArt 复验（repo `1417980343` @ `405be7cef79921e84d852fe871d7a2c9267dbdf4`）：tree COMPLETE/590 entries，17/17 MDX、116/116 sections、7 semantic propositions；fresh `answer` network=0/writes=0。
 
-**修复与优化**
+### v0.1.0-beta.14：发布后台账同步（发布候选）
 
-- 不再向公开文档站点主动发送 `Connection: close`，保留默认 keep-alive，避免 chunked 文档响应被截断。
-- retention/no-store/noindex/robots/Content-Signal 和字节预算门禁不变；该修复不扩大可持久化页面范围。
-- 新增离线 transport 回归测试。
-
-**关键改动位置**
-
-- `src/website/transport.py`
-- `tests/website/test_website_pipeline.py`
-- `src/skill_interface/version.py`
-- `CHANGELOG.md`
-
-**发布状态**
-
-- 当前源码候选版本：`0.1.0-beta.11`。
-- beta.11 尚未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/远程验收，不得报告已发布。
-
-### v0.1.0-beta.12：GitHub urllib/curl HTTP2 fallback（发布候选）
-
-- IncompleteRead 后在同一 api.github.com 请求上使用受限 curl/HTTP2 fallback；沿用 token、预算、限流和 JSON 响应校验。
-- 增加离线回归测试；不下载整个仓库、不手写数据库。
-
-**发布状态**
-
-- 当前源码候选版本：`0.1.0-beta.12`。
-- beta.12 尚未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/远程验收，不得报告已发布。
+- 同步 beta10-beta13 的实际 CI、main、Tag、Release、ZIP/SHA256/RELEASE_INFO/安装器证据。
+- 记录 ComfyArt GitHub 固定 Commit 接入和官网 selected_pages_only 快照；不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+- 当前为发布候选；必须完成 CI→merge main→Tag→Release→资产/安装器/远程回读后，才能标记已发布。
 
 ## 2. 每个版本做了什么
 
@@ -301,9 +293,11 @@
 | beta.7 | `78cc6686908f9eff7c7ca47f2fc30f4c9d4fff8127859c96935dac43d5737f90` | 均存在 | 已回读 |
 | beta.8 | `dc5c6393b9f5325ed7dca782de180df119ce7e12b89bf08f62eaf1c35b074d85` | 均存在 | 已回读 |
 | beta.9 | `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa` | 均存在（Release API 回读；远程验收 ok=true） | 已回读 |
-| beta.10 | 待发布 | 待发布 | 候选 |
-| beta.11 | 待发布 | 待发布 | 候选 || v0.1.0-beta.11 | 待 beta11 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
-| beta.12 | 待发布 | 待发布 | 候选 || v0.1.0-beta.12 | 待 beta12 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
+| beta.10 | `73d37c91756bb6ea7d84e2e36749767f7aead0b5eb0f508aa88137cdc147abdb` | 均存在，远程验收通过 | 已回读 |
+| beta.11 | `b4b511cdec5b14a14bb4e6a82924fef95cc061e13872ee6fc6a868f9f0c0ca3c` | 均存在，远程验收通过 | 已回读 |
+| beta.12 | `3839a9db07d95371c686c118177e14c7db0321d429a44278c08229cf11cb9e9b` | 均存在，远程验收通过 | 已回读 |
+| beta.13 | `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b` | 均存在，远程验收通过 | 已回读 |
+| beta.14 | 待发布 | 待发布 | 候选 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
