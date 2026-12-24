@@ -15,7 +15,7 @@ SourceLore 把一个公开 GitHub 仓库变成**版本化、可查询的知识�
 
 ## 公开文档网站知识
 
-除了 GitHub 仓库，还可把明确授权的公开静态 HTTPS 官网与文档按网页快照入库。使用独立 `web` 入口：选页、定版采集、全文派生、证据包、语义命题 dry-run 和生产、离线回查与验收。网页快照不是 Git Commit，官网表述不是实机验证。参见[网站接入完整流程](skill/sourcelore/references/websites.md)。
+除了 GitHub 仓库，还可把明确授权的公开静态 HTTPS 官网与文档按网页快照入库。使用独立 `web` 入口：选页、定版采集、全文派生、证据包、语义命题 dry-run 和生产、离线回查与验收。网页快照不是 Git Commit，官网表述不是实机验证。参见[网站接入完整流程](skill/sourcelore/references/websites.md)和[网站覆盖率/阻塞/授权日志](docs/zh-CN/WEBSITE-COVERAGE-LOG.md)。
 
 ## 为什么需要 SourceLore
 
@@ -183,6 +183,7 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 | [路线图](docs/zh-CN/ROADMAP.md) | [Roadmap](docs/en/ROADMAP.md) |
 | [版本发布闭环](docs/zh-CN/RELEASE-PROCESS.md) | — |
 | [版本台账](docs/zh-CN/VERSION-LEDGER.md) | — |
+| [网站覆盖率/阻塞/授权日志](docs/zh-CN/WEBSITE-COVERAGE-LOG.md) | — |
 
 第三方来源与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第一方代码采用 MIT 许可证；已采集的第三方知识输出与你的数据库不在该许可证范围内，仍受运行时 `distribution_allowed=false` 策略约束。
 
