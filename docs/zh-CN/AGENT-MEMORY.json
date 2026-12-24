@@ -28,7 +28,10 @@
     "last_audited_at": "2026-12-24T00:00:00Z",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.8",
-    "current_release_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de"
+    "current_release_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de",
+    "audit_base_commit": "d69691e9b991498b61cb639fe634434c4045e8e8",
+    "current_ref": "main",
+    "must_reread_remote_main": true
   },
   "version_history": [
     {
