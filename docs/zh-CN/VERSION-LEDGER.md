@@ -18,6 +18,8 @@
 | [v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8) | [aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de) | prerelease | 606,330 B | 2026-12-24 |
 | [v0.1.0-beta.9](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9) | [dc04e383](https://github.com/MilchstraBe-Endless10/SourceLore/commit/dc04e38378591b71955224017c902c6395be179d) | prerelease | 606,721 B | 2026-12-24 |
 
+当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
+
 所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8、beta.9 均为预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 或 beta.9 缺失。
 
 ## 2. 每个版本做了什么
