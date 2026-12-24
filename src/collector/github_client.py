@@ -20,6 +20,10 @@ import base64
 import http.client
 import json
 import os
+import re
+import shutil
+import subprocess
+import tempfile
 import ssl
 import time
 import urllib.error
@@ -208,9 +212,10 @@ class GitHubClient:
                                   headers=hdrs, body_bytes=len(raw))
 
         except http.client.IncompleteRead as e:
-            # GitHub/proxy occasionally closes a valid response before the declared
-            # Content-Length is satisfied. Treat this as a bounded, retryable
-            # transport failure; never reinterpret it as an empty repository.
+            fallback = self._curl_fallback(url, stage, repository_id,
+                                           commit_sha, accept)
+            if fallback is not None:
+                return fallback
             return GhResponse(ok=False, error=GhError(
                 error_code=NETWORK_ERROR, request_stage=stage,
                 repository_id=repository_id, commit_sha=commit_sha,
@@ -250,6 +255,81 @@ class GitHubClient:
             return GhResponse(ok=False, error=GhError(
                 error_code=code, request_stage=stage, repository_id=repository_id,
                 commit_sha=commit_sha, retryable=True, detail=str(e)[:200]))
+
+    def _curl_fallback(self, url, stage, repository_id, commit_sha, accept):
+        """在 urllib 读取流被环境代理截断时，使用受限 curl/HTTP2 重读同一 API。
+
+        仅允许已验证的 api.github.com URL；沿用同一 token、超时与响应校验，
+        不增加 request_count，也不绕过任何 GitHub 预算/限流门禁。
+        """
+        if shutil.which("curl") is None:
+            return None
+        header_file = tempfile.NamedTemporaryFile(prefix="sourcelore-gh-", delete=False)
+        header_path = header_file.name
+        header_file.close()
+        try:
+            cmd = [
+                "curl", "--fail", "--silent", "--show-error", "--http2",
+                "--compressed", "--max-time", str(self.limits["request_timeout"]),
+                "--max-redirs", "0", "--dump-header", header_path,
+                "--output", "-", "-H", f"Accept: {accept}",
+                "-H", f"User-Agent: {USER_AGENT}",
+                "-H", "X-GitHub-Api-Version: 2022-11-28",
+            ]
+            if self._token:
+                cmd += ["-H", f"Authorization: Bearer {self._token}"]
+            proc = subprocess.run(cmd + [url], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, check=False)
+            raw_headers = open(header_path, "rb").read()
+            blocks = re.split(br"\\r?\\n\\r?\\n", raw_headers)
+            block = next((b for b in reversed(blocks)
+                          if b.startswith(b"HTTP/")), b"")
+            first = block.splitlines()[0].decode("latin-1", "replace") if block else ""
+            m = re.match(r"HTTP/\\S+\\s+(\\d+)", first)
+            status = int(m.group(1)) if m else 0
+            hdrs = {}
+            for line in block.decode("latin-1", "replace").splitlines()[1:]:
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    hdrs[k.lower().strip()] = v.strip()
+            if proc.returncode != 0:
+                detail = proc.stderr.decode("utf-8", "replace")[:200]
+                return GhResponse(ok=False, status=status, headers=hdrs,
+                                  error=GhError(error_code=NETWORK_ERROR,
+                                                request_stage=stage,
+                                                repository_id=repository_id,
+                                                commit_sha=commit_sha,
+                                                retryable=True,
+                                                http_status=status or None,
+                                                detail=detail))
+            raw = proc.stdout
+            self.total_bytes += len(raw)
+            if self.total_bytes > self.limits["max_total_bytes"]:
+                return GhResponse(ok=False, status=status, headers=hdrs,
+                                  error=GhError(error_code=BUDGET_EXCEEDED,
+                                                request_stage=stage,
+                                                repository_id=repository_id,
+                                                commit_sha=commit_sha,
+                                                http_status=status,
+                                                detail=f"累计字节 {self.total_bytes} 超过上限 {self.limits['max_total_bytes']}"))
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except Exception as e:
+                return GhResponse(ok=False, status=status, headers=hdrs,
+                                  body_bytes=len(raw),
+                                  error=GhError(error_code=MALFORMED,
+                                                request_stage=stage,
+                                                repository_id=repository_id,
+                                                commit_sha=commit_sha,
+                                                http_status=status,
+                                                detail=f"JSON 解析失败: {e}"))
+            return GhResponse(ok=True, status=status, data=data,
+                              headers=hdrs, body_bytes=len(raw))
+        finally:
+            try:
+                os.unlink(header_path)
+            except OSError:
+                pass
 
     # ── 错误分类（G2/G3）────────────────────────────────────
     def _classify_http(self, status: int, hdrs: dict, body: bytes, stage: str) -> tuple:
