@@ -95,7 +95,14 @@ class Reader:
         self.requests+=1
         c=PublicTLS(p.hostname,timeout=12,context=ssl.create_default_context())
         try:
-            c.request("GET",p.path or "/",headers={"User-Agent":UA+"/1.0 (user-directed; no training)","Accept":accept,"Accept-Encoding":"identity","Connection":"close"})
+            # Keep HTTP/1.1 connections reusable. Some public CDN endpoints
+            # send chunked bodies and truncate the stream when the client
+            # explicitly asks for `Connection: close`; http.client then raises
+            # IncompleteRead even though the same public response is complete
+            # with the default keep-alive behavior. The response is still
+            # bounded by the existing byte budget and the socket is closed in
+            # `finally` below.
+            c.request("GET",p.path or "/",headers={"User-Agent":UA+"/1.0 (user-directed; no training)","Accept":accept,"Accept-Encoding":"identity"})
             r=c.getresponse();hs={k.lower():v for k,v in r.getheaders() if k.lower() in {"content-type","content-length","location","content-encoding","cache-control","x-robots-tag","etag","last-modified","retry-after","content-signal","content-signals"}}
             for k in ("x-robots-tag","cache-control","content-signal","content-signals"):
                 vals=r.headers.get_all(k,[])

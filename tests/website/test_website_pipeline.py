@@ -43,6 +43,28 @@ class Cases(unittest.TestCase):
         self.assertEqual(h["content-type"].split(";",1)[0],"text/plain")
         self.assertEqual(body,raw)
 
+    def test_transport_keeps_chunked_public_documents_readable(self):
+        raw=b"# Public document\n\nThis response is complete.\n"
+        seen={}
+        class Response:
+            status=200
+            headers=None
+            def getheaders(self):
+                return [("content-type", "text/plain; charset=utf-8"),
+                        ("cache-control", "public")]
+            def read(self, limit): return raw
+        Response.headers=type("Headers", (), {"get_all": lambda self, key, default: []})()
+        class Connection:
+            def __init__(self, *args, **kwargs): pass
+            def request(self, method, path, headers): seen.update(headers)
+            def getresponse(self): return Response()
+            def close(self): pass
+        with patch("website.transport.PublicTLS", Connection):
+            r=Reader(HOME, sleep=lambda _:None);r.rules=[]
+            _,_,body=r.document(HOME+"llms.txt")
+        self.assertEqual(body,raw)
+        self.assertNotIn("Connection", seen)
+
     def test_static_html_not_executed_reference_position_unicode(self):
         r=extract(HOME,HTML.encode());self.assertEqual(r["links"],[HOME+"faq"]);s=r["sections"][0]
         self.assertNotIn("ignored",s["body"]);self.assertIn("中文",s["body"]);self.assertEqual(s["anchor"],"formats")
