@@ -195,9 +195,10 @@ def verify_remote(repo: str, tag: str, token: str) -> dict:
     # Owner-approved visible Latest releases are explicit exceptions to the
     # default beta/rc/alpha prerelease policy. Keep this list synchronized
     # with .github/workflows/release.yml and the version ledger.
-    latest_tags = {"v0.1.0-beta.7", "v0.1.0-beta.15"}
-    latest_expected = tag in latest_tags
-    prerelease_expected = not latest_expected and bool(re.search(r"-(beta|rc|alpha)\.", tag))
+    non_prerelease_tags = {"v0.1.0-beta.7", "v0.1.0-beta.15"}
+    current_latest_tag = "v0.1.0-beta.15"
+    latest_expected = tag == current_latest_tag
+    prerelease_expected = tag not in non_prerelease_tags and bool(re.search(r"-(beta|rc|alpha)\.", tag))
     if release.get("prerelease") is not prerelease_expected:
         fail(f"prerelease policy mismatch: {release.get('prerelease')!r} != {prerelease_expected!r}")
     assets = {asset.get("name"): asset for asset in release.get("assets", []) if isinstance(asset, dict)}
