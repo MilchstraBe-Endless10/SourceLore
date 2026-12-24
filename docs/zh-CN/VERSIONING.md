@@ -3,7 +3,7 @@
 SourceLore 遵循 [语义化版本 2.0.0](https://semver.org/spec/v2.0.0.html)。
 
 唯一权威版本常量是 `src/skill_interface/version.py` 中的 `RELEASE_VERSION`。
-当前源码发行候选版本为 `0.1.0-beta.9`；`v0.1.0-beta.7` 仍是已发布且非预发布的当前 Latest，
+当前源码发行版本为 `0.1.0-beta.15`；`v0.1.0-beta.15` 已按用户授权切换为非预发布的当前 Latest，
 beta.8 已发布但保持预发布状态。源码版本与 Latest Release 不一定相同，必须分别从 GitHub 回读。
 所有对外版本展示面都必须读取该模块：CLI `--version`、`status`、安装器元数据、
 更新/卸载、发行打包、CHANGELOG、Git Tag 与 GitHub Release 标题。任何文件都不得

@@ -18,7 +18,7 @@
   ],
   "current_state": {
     "source_version": "0.1.0-beta.15",
-    "latest_release": "v0.1.0-beta.7",
+    "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
     "beta8_is_prerelease": true,
@@ -26,17 +26,17 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
+    "last_audited_main_commit": "b4e70c2fa9aca53d9f0fb588e954ffb6773b4116",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
-    "current_release_tag": "v0.1.0-beta.14",
-    "current_release_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
+    "current_release_tag": "v0.1.0-beta.15",
+    "current_release_commit": "fb4c8cfcd42a9a322b7aae631408dc6db0ca1803",
     "audit_base_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
     "current_ref": "main",
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta14 已发布；beta15 修正 ComfyArt 网站 snapshot 台账，发布前需从 GitHub 实时回读 main/tag。",
+    "last_audited_note": "beta15 已切换为 GitHub Latest（非预发布）；PR #27 更新自动化并通过 CI，现有 beta15 Release 资产已回读。main 之后若有文档提交仍须实时回读。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -118,8 +118,8 @@
     },
     {
       "version": "0.1.0-beta.15",
-      "kind": "release_candidate",
-      "summary": "修正 ComfyArt 网站历史/最新 snapshot 台账，明确 _llms/zh.txt 与 _llms/zh.md 的身份、claims 差异和 selected_pages_only 覆盖，保留历史快照。"
+      "kind": "published_latest",
+      "summary": "已发布并切换为 GitHub Latest；PR #26/CI/Release 资产验收通过，PR #27 更新自动化使 beta15 成为非预发布 Latest。"
     }
   ],
   "required_rules": [
