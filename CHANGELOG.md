@@ -10,7 +10,7 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
-## [0.1.0-beta.7] — 2026-12-24（已发布预览版）
+## [0.1.0-beta.7] — 2026-12-24（当前 Latest 发行版）
 
 ### 变更
 
