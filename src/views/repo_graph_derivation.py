@@ -494,7 +494,11 @@ def derive_repo_graph(*, repository_id, commit_sha, tree_entries,
     cov = (tree_coverage or [{}])[0] if tree_coverage else {}
     completeness = cov.get("completeness_status")
     if completeness == "COMPLETE":
-        max_depth = max((n.get("depth", 0) for n in tree_nodes), default=0)
+        # TreeCollector 的递归 API 可能保留历史 entry.depth=0；节点 path
+        # 才是稳定的层级事实。以两者最大值计算，避免把递归全树误报 ROOT_ONLY。
+        max_depth = max((max(int(n.get("depth") or 0),
+                             _norm_path(n.get("path")).count("/"))
+                         for n in tree_nodes), default=0)
         if max_depth == 0 and len(tree_nodes) > 0:
             # ★ 如实报告：COMPLETE 但只有根层，说明子树未展开
             completeness = "ROOT_ONLY"

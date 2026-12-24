@@ -17,6 +17,27 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.13] — 2026-12-24（递归 GitHub 树覆盖判定修复）
+
+### 修复与优化
+
+- 修复递归 GitHub Trees API 返回的完整路径在派生覆盖视图中被误判为 `ROOT_ONLY` 的问题。
+- `tree_scope` 现在使用条目的完整 `path` 深度区分真正的根层快照与未截断的递归全树；`repo_graph_derivation` 同样以路径深度作为稳定事实，并兼容历史 `depth=0` 条目。
+- 增加 590 条目递归树回归测试，同时保留真正根层快照应为 `ROOT_ONLY` 的门禁。
+- 不改变固定 Commit、请求预算、限流门禁、授权限制或 `SourceLore_Data` 私有数据边界。
+
+### 变更文件
+
+- `src/trust/tree_scope.py`
+- `src/views/repo_graph_derivation.py`
+- `tests/trust/test_recursive_tree_scope.py`
+- `src/skill_interface/version.py`
+- `CHANGELOG.md`
+
+### 发布状态
+
+- beta.13 当前为发布候选；必须完成 CI、合并 main、Tag、Release、资产 SHA256/RELEASE_INFO、安装器和远程回读后，才能报告已发布。
+
 ## [0.1.0-beta.12] — 2026-12-24（GitHub urllib/curl HTTP2 fallback）
 
 ### 修复与优化
