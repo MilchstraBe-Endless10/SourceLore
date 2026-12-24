@@ -26,6 +26,10 @@
 | [v0.1.0-beta.16](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16) | [64dc1ae5](https://github.com/MilchstraBe-Endless10/SourceLore/commit/64dc1ae54c6a1c3cf037e3abe656e19980be8349) | prerelease | 611,910 B | 2026-12-24 |
 | [v0.1.0-beta.17](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17) | [5ce9d41c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/5ce9d41c800e08843c693f53ef2a493c7c08afd5) | prerelease | 612,584 B | 2026-12-24 |
 
+## 新仓库接入强制门禁（当前源码规则）
+
+每个新仓库在正式 intake 前必须执行 `tools/intake_preflight.py` 并读取 `skill/sourcelore/references/intake-preflight.md`。门禁校验已验证的 beta17 clean install、官方 ZIP/`doctor`、固定 `repository_id + commit_sha`、干净工作树和全新的 `SOURCELORE_DATA_ROOT`；旧 `kb.db`、dirty/behind 工作树、旧 Beta 回退及跨库语义复用都会被拒绝。门禁通过后才允许正式 `analyze → capture → derive → semantic → query/answer/audit`。该规则的 beta18 发布状态需以 GitHub Tag/Release 实际回读为准，不能提前写成已发布版本。
+
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
 所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16、beta17 均为预发布版，不抢占 Latest。

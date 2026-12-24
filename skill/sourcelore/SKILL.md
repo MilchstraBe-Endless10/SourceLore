@@ -9,6 +9,10 @@ description: >
   不适用：需要模型推理/总结的开放式提问、私有仓库、需要修改远程仓库的操作。
 ---
 
+## 新仓库强制前置门禁
+
+在任何新 GitHub 仓库接入前，必须先运行 checkout 的 `tools/intake_preflight.py`（安装态为 `scripts/intake_preflight.py`），并阅读 `references/intake-preflight.md`。门禁强制 beta17 clean install、ZIP/doctor 校验、干净工作树和全新的 `SOURCELORE_DATA_ROOT`；拒绝 dirty/behind 工作树、旧 `kb.db`、旧 Beta 回退及仓库/Commit 不完整身份。通过后才可运行正式 CLI。
+
 ## 强制持久交接协议（每次任务开始前必读）
 
 在执行任何 SourceLore 代码、Skill、GitHub 仓库、公开网站、版本或发布任务前，必须先读取：

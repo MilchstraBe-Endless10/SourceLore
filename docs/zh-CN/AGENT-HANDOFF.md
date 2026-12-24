@@ -9,14 +9,15 @@
 1. `docs/zh-CN/AGENT-MEMORY.json`
 2. 本文件 `docs/zh-CN/AGENT-HANDOFF.md`
 3. `docs/zh-CN/WEBSITE-INTAKE-LEDGER.md`（网站任务必读）
-4. `skill/sourcelore/SKILL.md`
-5. `skill/sourcelore/references/release-and-finalization.md`
-6. `skill/sourcelore/references/product-acceptance.md`
-7. `skill/sourcelore/references/sync-and-refresh.md`
-8. `docs/zh-CN/VERSIONING.md`
-9. `docs/zh-CN/RELEASE-PROCESS.md`
-10. `docs/zh-CN/VERSION-LEDGER.md`
-11. `CHANGELOG.md`
+4. `skill/sourcelore/references/intake-preflight.md`
+5. `skill/sourcelore/SKILL.md`
+6. `skill/sourcelore/references/release-and-finalization.md`
+7. `skill/sourcelore/references/product-acceptance.md`
+8. `skill/sourcelore/references/sync-and-refresh.md`
+9. `docs/zh-CN/VERSIONING.md`
+10. `docs/zh-CN/RELEASE-PROCESS.md`
+11. `docs/zh-CN/VERSION-LEDGER.md`
+12. `CHANGELOG.md`
 
 读取完成后，必须先从 GitHub 回读 `origin/main`（推荐 `git ls-remote origin main` 或 GitHub API），再在交接报告中写出：实时 main commit、源码版本、Latest Release、目标来源类型（GitHub 或 website）和本次任务的分支。`AGENT-MEMORY.json` 的 `last_audited_main_commit` 只是带时间的审计基线，不是实时指针。
 
@@ -49,6 +50,15 @@
 网站最终报告必须附 A–F：真实 site/snapshot、每页 CAS/hash、derive/FTS、evidence→produce claims、跨进程离线复用和覆盖状态。若有 blocked/not-selected 页面，必须列出它们以及重新尝试条件。no-store/noindex/private/noai 等硬限制不可通过脚本、代理、改头或伪造 content type 绕过；脚本只能执行正式 CLI 和记录公开响应。
 
 ## 3. 每次任务的可执行检查单
+
+### A0. 新仓库不可绕过的 preflight
+
+- [ ] 使用已验证的 beta17 clean install 与官方 ZIP（SHA-256 `3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683`）。
+- [ ] 运行 `python tools/intake_preflight.py`；`doctor` 必须 `ok=true`、`healthy=true`，CLI 必须 `0.1.0-beta.17`。
+- [ ] 不使用 dirty/behind 的 SourceLore checkout；显式 `--worktree` 失败即停止。
+- [ ] 为每个新仓库指定全新、空的 `SOURCELORE_DATA_ROOT`；已有 `kb.db` 或旧资产必须被拒绝。
+- [ ] 门禁 manifest 必须记录来源类型、canonical URL/site URL（GitHub 还要 repository_id + 固定 Commit）、CLI 版本、ZIP hash、data root；网站不得伪造 GitHub 字段。
+- [ ] 后续所有 capture/derive/semantic/query/answer 同时按 repository_id + commit_sha 过滤；不得自动降级到旧 Beta 或旧数据库。
 
 ### A. 开始前
 

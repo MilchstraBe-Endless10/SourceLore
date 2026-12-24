@@ -8,6 +8,21 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.18] — 2026-12-24（新仓库 beta17 强制前置门禁）
+
+### 修复与优化
+
+- 新增 `tools/intake_preflight.py`：接入新仓库前强制校验 beta17 CLI、官方 ZIP SHA-256、安装目录 `doctor` 健康状态、固定 repository ID/Commit、数据根环境和工作树状态。
+- dirty 或落后 `origin/main` 的 SourceLore 工作树、旧 `kb.db`/非空数据根、错误版本、错误 ZIP 或缺失固定 Commit 均返回明确非零错误并停止；不自动降级到旧 Beta 或旧数据库。
+- 通过后为每个新仓库生成独立 `.sourcelore-intake-preflight.json`，正式 CLI 才能在该空数据根创建新的 `kb.db`。
+- 强制记录 `repository_id + commit_sha` 双重过滤要求，避免跨仓库复用 Fact、Claim、Semantic Proposition 或正文索引。
+
+### 验证与数据边界
+
+- 新增 3 个门禁回归测试：beta17 clean install 通过、dirty worktree 拒绝、已有数据根拒绝。
+- 门禁本身 `network_requests=0`、`wrote_assets=0`；不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+- beta18 默认保持 prerelease；beta15 继续是 GitHub Latest，除非另有明确授权切换 Latest。
+
 ## [0.1.0-beta.17] — 2026-12-24（递归树快照与正文采集修复）
 
 ### 修复与优化
