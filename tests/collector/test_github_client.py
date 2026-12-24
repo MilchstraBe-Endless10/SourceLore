@@ -4,8 +4,9 @@
 
 **全部离线**：使用 fake_gh 夹具。真实网络测试在 test_real_github.py 分开跑。
 """
-import base64, hashlib, json, os, sys, tempfile, shutil, unittest
+import base64, hashlib, json, os, sys, tempfile, shutil, unittest, http.client
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 COLL = ROOT / "src" / "collector"
@@ -279,6 +280,36 @@ class TestErrorClassification(unittest.TestCase):
         self.assertFalse(r.ok)
         self.assertEqual(calls["n"], 3, "1 次首试 + 2 次重试 = 3，不得无界")
         self.assertEqual(r.error.error_code, G.SERVER_ERROR)
+
+    def test_incomplete_read_retries_as_network_error(self):
+        """不完整 HTTP body 必须作为可重试传输错误，而非空仓库。"""
+        class _Response:
+            status = 200
+            headers = {"content-type": "application/json"}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"id": 1}'
+
+        responses = [http.client.IncompleteRead(b"partial", 10), _Response()]
+
+        def _urlopen(*args, **kwargs):
+            item = responses.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        c = G.GitHubClient(max_retries=1)
+        c._sleep = lambda _seconds: None
+        with mock.patch.object(G.urllib.request, "urlopen", side_effect=_urlopen):
+            r = c.repo("o", "r")
+        self.assertTrue(r.ok)
+        self.assertEqual(c.request_count, 2)
 
     def test_t15_non_retryable_not_retried(self):
         calls = {"n": 0}
