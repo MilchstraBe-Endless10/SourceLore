@@ -16,7 +16,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.11",
+    "source_version": "0.1.0-beta.12",
     "latest_release": "v0.1.0-beta.7",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -25,7 +25,7 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "3c871c23b39fdcc9feb20a37801827b24d259a58",
+    "last_audited_main_commit": "4a70acb24bdbda41f7c2be78c9f7351039b66551",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.9",
@@ -35,11 +35,13 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta11 发布前基线；main_commit 仍不静态缓存，当前 main 必须实时回读。",
+    "last_audited_note": "beta12 发布前基线；main_commit 仍不静态缓存，当前 main 必须实时回读。",
     "beta10_release": "待发布（GitHub IncompleteRead 传输修复）",
     "beta10_is_prerelease": true,
     "beta11_release": "待发布（网站 chunked transport 修复）",
-    "beta11_is_prerelease": true
+    "beta11_is_prerelease": true,
+    "beta12_release": "待发布（GitHub urllib/curl HTTP2 fallback）",
+    "beta12_is_prerelease": true
   },
   "version_history": [
     {
@@ -96,6 +98,11 @@
       "version": "0.1.0-beta.11",
       "kind": "release_candidate",
       "summary": "修复公开网站 chunked 文档响应在 Connection: close 下被截断的问题，保持 retention/no-store/noindex/robots 门禁并增加离线测试。"
+    },
+    {
+      "version": "0.1.0-beta.12",
+      "kind": "release_candidate",
+      "summary": "在 IncompleteRead 重试基础上增加同一 api.github.com 请求的 curl/HTTP2 fallback，保持 token、请求预算和响应校验，恢复正式 GitHub intake。"
     }
   ],
   "required_rules": [
