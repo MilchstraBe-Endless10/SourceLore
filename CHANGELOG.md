@@ -21,6 +21,12 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 使用固定 OpenBot 提交 `b29e8270b5d17aec1e4470f0977bd5f287a53302` 的真实离线数据库复测：`运行时架构与 Host/Client/Plugin 边界是什么？` 现在返回 `ANSWERED_TEXT_ONLY`，`resolved_entities=[]`，网络请求和资产写入仍为 0。
 - 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
 
+### 发布闭环
+
+- PR #42 已通过 CI `51622568010`，合并 main：`41f98d2cbe4bcb942d3287d3d2259c6fdc963f64`。
+- Release workflow `51622977652`、隔离安装、`SHA256SUMS.txt`/`RELEASE_INFO.json` 和远程验收均通过。Release 为 `draft=false`、`prerelease=true`；GitHub Latest 仍为 beta15。
+- ZIP：620,626 B；SHA-256：`e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b`；Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20。
+
 ## [0.1.0-beta.19] — 2026-12-24（preflight 版本显式选择）
 
 ### 修复与优化

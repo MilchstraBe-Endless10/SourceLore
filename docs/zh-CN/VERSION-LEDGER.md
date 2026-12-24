@@ -27,7 +27,7 @@
 | [v0.1.0-beta.17](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17) | [5ce9d41c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/5ce9d41c800e08843c693f53ef2a493c7c08afd5) | prerelease | 612,584 B | 2026-12-24 |
 | [v0.1.0-beta.18](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.18) | [4111e8ea](https://github.com/MilchstraBe-Endless10/SourceLore/commit/4111e8ea2838a417c1e796ba9777bce9836adf08) | prerelease | 619,853 B | 2026-12-24 |
 | [v0.1.0-beta.19](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.19) | [7c53519a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/7c53519a912021f0e72aa1a4a268600b31e7e2d9) | prerelease | 620,315 B | 2026-12-24 |
-| **v0.1.0-beta.20** | 待合并/发布 | prerelease | 待生成 | 2026-12-25 |
+| [v0.1.0-beta.20](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20) | [41f98d2c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/41f98d2cbe4bcb942d3287d3d2259c6fdc963f64) | prerelease | 620,626 B | 2026-12-24 |
 
 ## 新仓库接入强制门禁（当前源码规则）
 
@@ -99,11 +99,14 @@
 - 远程 `release_acceptance.py remote`：`ok=true`、`latest=false`、`prerelease=true`；默认 `/releases/latest` 仍为 beta15。
 - 不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 
-### v0.1.0-beta.20：通用架构问句图实体路由修复（待发布）
+### v0.1.0-beta.20：通用架构问句图实体路由修复（已发布预发布版）
 
 - 修复通用架构问句把 `Host`、`Client`、`Plugin` 等普通术语误当作源码图实体，导致有文字证据的回答错误返回 `ENTITY_AMBIGUOUS`。
 - 只有符号、正向/反向依赖和多跳路径问句进入图实体解析；未知文件/歧义端点仍保持原安全门禁。
 - 回归测试覆盖重复 `Client` 路径；OpenBot 固定提交真实离线问答现返回 `ANSWERED_TEXT_ONLY`，网络/写入仍为 0。
+- PR #42 已通过 CI `51622568010`（合并后 main CI `51622880457`），squash 合并 main：`41f98d2cbe4bcb942d3287d3d2259c6fdc963f64`。
+- Release workflow `51622977652` 成功；Release `draft=false`、`prerelease=true`；ZIP 620,626 B，SHA-256 `e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和远程验收均通过。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20；GitHub Latest 仍为 beta15。
 - 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
 ### v0.1.0-beta.19：preflight 显式版本选择（已发布预发布版）
@@ -363,6 +366,9 @@
 | beta.15 | `ee75b20739838fdeb8d4915dbcdafee15316af560cbd2ac67d8eeb07cec78047` | 均存在，Latest 回读通过 | 已回读 |
 | beta.16 | `b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 | beta.17 | `3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
+| beta.18 | `7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
+| beta.19 | `20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
+| beta.20 | `e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
