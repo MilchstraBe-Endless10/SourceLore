@@ -68,7 +68,10 @@ jobs:
         with:
           generate_release_notes: true
           # 所有 beta/rc/alpha Tag 一律发布为 Pre-release，避免误标为正式版。
-          prerelease: ${{ contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') || contains(github.ref_name, '-alpha.') }}
+          # beta.7 is the owner-approved visible latest release; later beta/rc/alpha
+          # tags remain prereleases unless a release policy change explicitly says otherwise.
+          prerelease: ${{ github.ref_name != 'v0.1.0-beta.7' && (contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') || contains(github.ref_name, '-alpha.')) }}
+          make_latest: ${{ github.ref_name == 'v0.1.0-beta.7' }}
           files: |
             dist/*.zip
             dist/SHA256SUMS.txt
