@@ -2,7 +2,7 @@
   "schema": "sourcelore-agent-memory/1",
   "language": "zh-CN",
   "purpose": "所有执行 SourceLore 代码、Skill、网站/GitHub 接入、版本发布或验收的代理，开始前必须读取本文件和 AGENT-HANDOFF.md；本文件只记录第一方流程事实，不包含 SourceLore_Data、CAS 正文、凭据或用户本地路径。",
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "read_order": [
     "docs/zh-CN/AGENT-MEMORY.json",
     "docs/zh-CN/AGENT-HANDOFF.md",
@@ -18,7 +18,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.19",
+    "source_version": "0.1.0-beta.20",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -37,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta19 在 beta18 tree-budget 修复之上增加 preflight 显式 --required-version：默认 beta17，需要 beta18 修复时必须明确选择；禁止旧 Beta 自动回退与版本冒充。",
+    "last_audited_note": "beta20 修复通用架构问句将 Host/Client/Plugin 等普通术语误路由为源码图实体；只有明确图查询意图才解析实体，具体依赖/符号歧义安全门禁保留。beta19 的 preflight 显式 --required-version 仍用于新库版本门禁。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -76,7 +76,8 @@
       "script_installed": "scripts/intake_preflight.py (same implementation as tools/intake_preflight.py in checkout)",
       "approved_versions": {
         "0.1.0-beta.17": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683",
-        "0.1.0-beta.18": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509"
+        "0.1.0-beta.18": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509",
+        "0.1.0-beta.19": "20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc"
       },
       "default_required_version": "0.1.0-beta.17"
     }
@@ -159,18 +160,23 @@
     },
     {
       "version": "0.1.0-beta.19",
-      "kind": "pending_prerelease",
-      "summary": "preflight 新增显式 --required-version；默认 beta17，beta18 只能由明确选择使用，按 SHA/RELEASE_INFO/doctor/CLI 逐版本校验，禁止版本冒充和旧 Beta 回退。待发布闭环完成后补实际 Tag/Release。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；新增 intake_preflight.py 的显式 --required-version，默认 beta17，需要 beta18 时必须明确选择，禁止版本冒充和旧 Beta 自动回退。"
     },
     {
       "version": "0.1.0-beta.18",
-      "kind": "pending_prerelease",
-      "summary": "新增新仓库 beta17 强制前置门禁：校验 clean install、官方 ZIP/doctor、固定 repository_id/Commit、全新 SOURCELORE_DATA_ROOT 和双重身份过滤；dirty/behind 工作树、旧数据库及旧 Beta 回退均拒绝。待发布闭环完成后补 Tag/Release/资产回读。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复大仓库 tree fetch 预算并加入新仓库 clean install、fresh DATA_ROOT、固定 repository/commit 的正式前置门禁。"
     },
     {
       "version": "0.1.0-beta.17",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复大仓库完整树上限与 current_view 快照选择，PR #37、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.20",
+      "kind": "pending_prerelease",
+      "summary": "修复通用架构问句中的普通 Host/Client/Plugin 术语误触发源码图实体歧义；只在明确图查询意图时解析实体。待发布闭环完成后补实际 Tag/Release。"
     }
   ],
   "required_rules": [
@@ -282,5 +288,5 @@
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
   },
-  "source_version": "0.1.0-beta.17"
+  "source_version": "0.1.0-beta.20"
 }
