@@ -17,6 +17,27 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.10] — 2026-12-24（GitHub 传输不完整读取修复）
+
+### 修复与优化
+
+- 捕获 Python `http.client.IncompleteRead`，将 GitHub 响应正文提前结束分类为可重试的 `NETWORK_ERROR`，使用现有有限退避，不改变请求预算、限流门禁或身份校验。
+- 增加离线回归测试，验证不完整响应会重试并在成功响应后继续，不会伪装成空仓库或绕过限流。
+- 保持 SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不进入 GitHub 或 Release ZIP。
+
+### 变更文件
+
+- `src/collector/github_client.py`
+- `tests/collector/test_github_client.py`
+- `src/skill_interface/version.py`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `CHANGELOG.md`
+
+### 发布状态
+
+- beta.10 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+
 ## [0.1.0-beta.9] — 2026-12-24（代理记忆、版本台账与发布闭环）
 
 ### 修复与优化
