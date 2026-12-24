@@ -33,6 +33,14 @@ def derive_tree_scope(snapshot_payload):
         return {"scope": TREE_COMPLETE, "reason": "DEEP_WALK_COMPLETE", "complete": True,
                 "deep_walk_used": True, "has_subtrees": has_subtrees, "max_depth": max_depth}
     if has_subtrees and not deep:
+        # TreeCollector 的递归 Trees API 返回的条目 path 已包含完整目录前缀，
+        # 但为兼容旧快照，entry.depth 可能仍全部为 0。只要存在带 `/` 的
+        # 路径，且未截断、采集器声明 COMPLETE，就能区分递归全树与真正的
+        # 非递归根层快照；后者只有根级 path，仍必须保持 ROOT_ONLY。
+        if claimed == TREE_COMPLETE and max_depth > 0:
+            return {"scope": TREE_COMPLETE, "reason": "RECURSIVE_TREE_ENUMERATED",
+                    "complete": True, "deep_walk_used": False,
+                    "has_subtrees": True, "max_depth": max_depth}
         # 根层枚举但有未展开子树 —— 历史误标 COMPLETE，派生为 ROOT_ONLY
         return {"scope": TREE_ROOT_ONLY, "reason": "ROOT_ONLY_SUBTREES_UNENUMERATED",
                 "complete": False, "deep_walk_used": False,
