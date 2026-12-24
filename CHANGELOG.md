@@ -10,16 +10,38 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+暂无。
+
+## [0.1.0-beta.9] — 2026-12-24（代理记忆、版本台账与发布闭环）
+
+### 修复与优化
+
+- 把“代理不能只依赖当前对话、不能停在 PR、不能漏掉版本/日志/验收”的要求写入 GitHub：`docs/zh-CN/AGENT-MEMORY.json`、`docs/zh-CN/AGENT-HANDOFF.md` 和 `docs/zh-CN/VERSION-LEDGER.md`。
+- 为每个已发布版本记录原问题、修复、优化、关键文件、测试、CI、main 合并提交、Tag、Release、资产校验、安装器结果和限制；beta.1–beta.8 的历史台账可直接回查。
+- 将多代理交接改为文件协议：开始前读取记忆、交接、Skill、版本管理、发布闭环和更新日志；结束前必须回读 CI、合并、Tag、Release、ZIP、SHA256、RELEASE_INFO、安装器和 Latest。
+- 明确 GitHub repository 与 website site/snapshot 的身份边界，明确 SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不得进入 GitHub 或 Release ZIP。
+- 记录 PR #8（持久代理记忆/交接协议）和 PR #9（版本台账/发布追踪）带来的第一方文档闭环；不把未合并、未发布或仅本地数据写成已发布成果。
+
+### 变更文件
+
+- `src/skill_interface/version.py`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/AGENT-HANDOFF.md`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `CHANGELOG.md`
+- `README.md`
+
+### 验证边界
+
+- 本版本只更新第一方程序版本与协作/发布文档，不上传 SourceLore_Data、CAS、网站正文、凭据或用户本地脏工作树。
+- beta.9 在发布前必须以最终合并后的 main commit 回读记忆文件和版本台账；未完成 CI、合并、Tag、Release、资产和安装器回读时，不得报告已发布。
+
 ### 代理记忆与协作闭环
 
 - 新增 `docs/zh-CN/AGENT-MEMORY.json`，集中记录项目规则、当前 main/版本/Latest、beta.1–beta.8 版本变更、发布守门路径、禁止事项和多代理交接字段。
 - 新增 `docs/zh-CN/AGENT-HANDOFF.md`，规定每个代理的强制读取顺序、可执行发布检查单、A–F 验收、日志字段、停止条件和“不能停在 PR”的完成判据。
 - Skill 入口、README 和发布文档均要求代理先读取同一份记忆与交接协议，减少忘记版本、日志、合并和资产验收的问题。
 - 本次只更新第一方代码/文档/测试规则；不提交 SourceLore_Data、CAS 正文、第三方快照、凭据或用户本地脏工作树。
-
-
-
-暂无。
 
 ## [0.1.0-beta.8] — 2026-12-24（网站验证边界修复）
 
