@@ -17,6 +17,7 @@
 """
 
 import base64
+import http.client
 import json
 import os
 import ssl
@@ -205,6 +206,15 @@ class GitHubClient:
                         http_status=r.status, detail=f"JSON 解析失败: {e}"))
                 return GhResponse(ok=True, status=r.status, data=data,
                                   headers=hdrs, body_bytes=len(raw))
+
+        except http.client.IncompleteRead as e:
+            # GitHub/proxy occasionally closes a valid response before the declared
+            # Content-Length is satisfied. Treat this as a bounded, retryable
+            # transport failure; never reinterpret it as an empty repository.
+            return GhResponse(ok=False, error=GhError(
+                error_code=NETWORK_ERROR, request_stage=stage,
+                repository_id=repository_id, commit_sha=commit_sha,
+                retryable=True, detail=f"响应读取不完整: {str(e)[:200]}"))
 
         except urllib.error.HTTPError as e:
             hdrs = {k.lower(): v for k, v in (e.headers or {}).items()}
