@@ -34,7 +34,8 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 ### 验证边界
 
 - 本版本只更新第一方程序版本与协作/发布文档，不上传 SourceLore_Data、CAS、网站正文、凭据或用户本地脏工作树。
-- beta.9 在发布前必须以最终合并后的 main commit 回读记忆文件和版本台账；未完成 CI、合并、Tag、Release、资产和安装器回读时，不得报告已发布。
+- beta.9 已完成 CI → merge main → Tag → Release → 资产和安装器回读：PR #12 合并提交 `dc04e38378591b71955224017c902c6395be179d`，Tag/Release 为 `v0.1.0-beta.9`，Release workflow `51549918785` 成功。
+- Release ZIP 为 606,721 B，SHA-256 为 `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa`；`sha256sum -c`、隔离安装和 `doctor --expect-version 0.1.0-beta.9` 均通过。
 
 ### 代理记忆与协作闭环
 

@@ -16,7 +16,7 @@
 | [v0.1.0-beta.6](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6) | [3dbc6184](https://github.com/MilchstraBe-Endless10/SourceLore/commit/3dbc618496e18b3ec442787147a6a6a7157c7e64) | prerelease | 603,400 B | 2026-12-24 |
 | [v0.1.0-beta.7](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7) | [1ea3848a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/1ea3848a8381c3939d146ea46f41249fe0d2c3b4) | **正式 Latest** | 603,401 B | 2026-12-24 |
 | [v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8) | [aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de) | prerelease | 606,330 B | 2026-12-24 |
-| v0.1.0-beta.9 | 待 PR #8/#9 合并后从 GitHub 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
+| [v0.1.0-beta.9](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9) | [dc04e383](https://github.com/MilchstraBe-Endless10/SourceLore/commit/dc04e38378591b71955224017c902c6395be179d) | prerelease | 606,721 B | 2026-12-24 |
 
 所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8 是预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 缺失。
 
@@ -205,7 +205,7 @@
 - Release：[v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8)
 - 日志：[CHANGELOG beta.8](../../CHANGELOG.md#010-beta8--2026-12-24网站验证边界修复)
 
-### v0.1.0-beta.9：代理持久记忆、版本台账与发布闭环（发布候选）
+### v0.1.0-beta.9：代理持久记忆、版本台账与发布闭环（已发布预发布版）
 
 **目标与修复**
 
@@ -223,11 +223,14 @@
 - `CHANGELOG.md`
 - `README.md`
 
-**发布状态**
+**发布状态与回读证据**
 
-- 当前源码候选版本：`0.1.0-beta.9`
-- PR #8/#9 的最终合并 main commit、Tag、Release URL、资产 SHA256 和安装器结果必须在发布前从 GitHub 回读后补入本节。
-- beta.9 未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读前，不得报告已发布。
+- 源码版本：`0.1.0-beta.9`；PR #12 已合并，Tag `v0.1.0-beta.9` 指向 main 提交 `dc04e38378591b71955224017c902c6395be179d`。
+- Release：[v0.1.0-beta.9](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9)，`draft=false`、`prerelease=true`；GitHub `/releases/latest` 仍为非预发布的 beta.7，这是预发布规则的预期结果。
+- Release workflow：`51549918785`，全测试、构建、发布和远程验收均成功。
+- ZIP：`sourcelore-skill-v0.1.0-beta.9.zip`，606,721 B，SHA-256 `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa`；`SHA256SUMS.txt` 与 `RELEASE_INFO.json` 已下载回读并通过 `sha256sum -c`。
+- 安装器：在隔离目录安装成功，`doctor --expect-version 0.1.0-beta.9` 返回 `ok=true`、`healthy=true`，且 `data_root_preserved=true`。
+- `tools/release_acceptance.py remote` 返回 `ok=true`，确认版本、Tag、资产摘要、Release URL 和 prerelease 状态一致。
 
 ## 3. Release 资产校验台账
 
@@ -243,6 +246,7 @@
 | beta.6 | `706e3d8a0b40f2c6962a6fab1d4042c55ce6a8fb106e7569cad6c66a38757f1a` | 均存在 | 已回读 |
 | beta.7 | `78cc6686908f9eff7c7ca47f2fc30f4c9d4fff8127859c96935dac43d5737f90` | 均存在 | 已回读 |
 | beta.8 | `dc5c6393b9f5325ed7dca782de180df119ce7e12b89bf08f62eaf1c35b074d85` | 均存在 | 已回读 |
+| beta.9 | `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa` | 均存在；RELEASE_INFO 与 SHA256SUMS 已核验 | 已回读 |
 
 ## 4. 每次版本更新的必填日志
 
