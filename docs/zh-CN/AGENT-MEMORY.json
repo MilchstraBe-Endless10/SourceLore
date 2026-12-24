@@ -22,19 +22,19 @@
     "beta8_is_prerelease": true,
     "source_of_truth": "GitHub main plus verified release/tag readback; local SourceLore_Data is authoritative for private knowledge data and is never committed.",
     "deepseek_harness": "forbidden",
-    "beta9_release": "待发布（版本台账/持久记忆闭环）",
+    "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "f317df6754fe7c97445a6a5fb696191cda81e9b1",
-    "last_audited_at": "2026-12-24",
+    "last_audited_main_commit": "dc04e38378591b71955224017c902c6395be179d",
+    "last_audited_at": "2026-12-24T08:56:00Z",
     "main_ref_must_be_reread": true,
-    "current_release_tag": "v0.1.0-beta.8",
-    "current_release_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de",
-    "audit_base_commit": "f317df6754fe7c97445a6a5fb696191cda81e9b1",
+    "current_release_tag": "v0.1.0-beta.9",
+    "current_release_commit": "dc04e38378591b71955224017c902c6395be179d",
+    "audit_base_commit": "dc04e38378591b71955224017c902c6395be179d",
     "current_ref": "main",
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "该值是 beta9 文档分支创建前的审计基线，不代表合并后的当前 main；当前 main 以 GitHub 实时回读为准。"
+    "last_audited_note": "该值是 beta9 发布完成时回读到的 main 审计基线，不代表后续 main；当前 main 仍必须通过 GitHub 实时回读。"
   },
   "version_history": [
     {
