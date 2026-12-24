@@ -177,6 +177,7 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 | [安全与授权](docs/zh-CN/SECURITY.md) | [Security](docs/en/SECURITY.md) |
 | [测试](docs/zh-CN/TESTING.md) | [Testing](docs/en/TESTING.md) |
 | [路线图](docs/zh-CN/ROADMAP.md) | [Roadmap](docs/en/ROADMAP.md) |
+| [版本发布闭环](docs/zh-CN/RELEASE-PROCESS.md) | — |
 
 第三方来源与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第一方代码采用 MIT 许可证；已采集的第三方知识输出与你的数据库不在该许可证范围内，仍受运行时 `distribution_allowed=false` 策略约束。
 
