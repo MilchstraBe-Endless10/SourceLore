@@ -299,7 +299,7 @@ class TestErrorClassification(unittest.TestCase):
             return type("Result", (), {"returncode": 0, "stdout": b'{"id": 1}', "stderr": b""})()
 
         c = G.GitHubClient(max_retries=0)
-        with mock.patch.object(G.urllib.request, "urlopen", side_effect=_urlopen), \\
+        with mock.patch.object(G.urllib.request, "urlopen", side_effect=_urlopen), \
              mock.patch.object(G.subprocess, "run", side_effect=_run):
             r = c.repo("o", "r")
         self.assertTrue(r.ok)
