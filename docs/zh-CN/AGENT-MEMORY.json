@@ -17,7 +17,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.14",
+    "source_version": "0.1.0-beta.15",
     "latest_release": "v0.1.0-beta.7",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -36,7 +36,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta14 已完成 PR #24、CI、merge main、Tag、Release、ZIP/SHA256/RELEASE_INFO、隔离安装器和远程验收；每次后续任务仍需实时回读 main/tag。",
+    "last_audited_note": "beta14 已发布；beta15 修正 ComfyArt 网站 snapshot 台账，发布前需从 GitHub 实时回读 main/tag。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -114,7 +114,12 @@
     {
       "version": "0.1.0-beta.14",
       "kind": "published_prerelease",
-      "summary": "已发布预发布版；同步 beta10-beta13 实际台账并加入上游 GitHub/site snapshot 更新协议。PR #24、CI、Tag/Release、ZIP/SHA256、安装器和远程验收均已通过。"
+      "summary": "已发布预发布版；同步 beta10-beta13 实际台账并加入上游更新协议。"
+    },
+    {
+      "version": "0.1.0-beta.15",
+      "kind": "release_candidate",
+      "summary": "修正 ComfyArt 网站历史/最新 snapshot 台账，明确 _llms/zh.txt 与 _llms/zh.md 的身份、claims 差异和 selected_pages_only 覆盖，保留历史快照。"
     }
   ],
   "required_rules": [
@@ -226,5 +231,5 @@
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
   },
-  "source_version": "0.1.0-beta.14"
+  "source_version": "0.1.0-beta.15"
 }

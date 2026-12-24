@@ -22,6 +22,7 @@
 | [v0.1.0-beta.12](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12) | [6545cb2f](https://github.com/MilchstraBe-Endless10/SourceLore/commit/6545cb2f68fa5368211cfefb3bfdbbc8da303707) | prerelease | 607,970 B | 2026-12-24 |
 | [v0.1.0-beta.13](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13) | [484589d3](https://github.com/MilchstraBe-Endless10/SourceLore/commit/484589d3b5c3fb409c7e0c67cb63a0755de46ffe) | prerelease | 608,367 B | 2026-12-24 |
 | [v0.1.0-beta.14](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14) | [83b989e9](https://github.com/MilchstraBe-Endless10/SourceLore/commit/83b989e9c192b4262a3779828ce85161ddfd2682) | prerelease | 610,784 B | 2026-12-24 |
+| v0.1.0-beta.15 | 待 beta15 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
@@ -69,6 +70,13 @@
 - ZIP：610,784 B；SHA-256：`51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器 `doctor ok=true/healthy=true` 已回读。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14
 - beta14 ZIP 已包含 `references/sync-and-refresh.md`；GitHub Latest 仍为 beta7（beta14 按规则为 prerelease）。
+
+### v0.1.0-beta.15：ComfyArt 网站 snapshot 台账纠偏（发布候选）
+
+- 区分历史 `web-e317.../ws-06903...`（`/_llms/zh.txt`，5 claims）与最新 `web-cca2.../ws-ce019...`（`/_llms/zh.md`，3 claims）；两者均保留，不混算。
+- 明确最新网站 snapshot 为 1 页/2526 bytes/6 sections/3 claims，覆盖 `SELECTED_PAGES_ONLY`；17 个 no-store/noindex 正文页仍 blocked。
+- 修正 `WEBSITE-INTAKE-LEDGER.md` 与 `WEBSITE-COVERAGE-LOG.md` 的历史 stale 表述；不上传网站正文、CAS 或 SourceLore_Data。
+- 当前为发布候选，必须完成 CI→merge main→Tag→Release→资产/安装器/远程回读后才能标记已发布。
 
 ## 2. 每个版本做了什么
 
