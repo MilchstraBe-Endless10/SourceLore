@@ -67,11 +67,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          # 所有 beta/rc/alpha Tag 一律发布为 Pre-release，避免误标为正式版。
-          # beta.7 is the owner-approved visible latest release; later beta/rc/alpha
-          # tags remain prereleases unless a release policy change explicitly says otherwise.
-          prerelease: ${{ github.ref_name != 'v0.1.0-beta.7' && (contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') || contains(github.ref_name, '-alpha.')) }}
-          make_latest: ${{ github.ref_name == 'v0.1.0-beta.7' }}
+          # beta/rc/alpha 默认是预发布；已明确批准的可见 Latest 例外必须在这里显式列出。
+          # beta.7 是历史 Latest，beta.15 是用户刚批准切换的当前 Latest。
+          prerelease: ${{ github.ref_name != 'v0.1.0-beta.7' && github.ref_name != 'v0.1.0-beta.15' && (contains(github.ref_name, '-beta.') || contains(github.ref_name, '-rc.') || contains(github.ref_name, '-alpha.')) }}
+          make_latest: ${{ github.ref_name == 'v0.1.0-beta.7' || github.ref_name == 'v0.1.0-beta.15' }}
           files: |
             dist/*.zip
             dist/SHA256SUMS.txt
