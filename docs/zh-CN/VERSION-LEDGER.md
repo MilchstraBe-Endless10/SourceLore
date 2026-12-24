@@ -21,7 +21,7 @@
 | [v0.1.0-beta.11](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11) | [4a70acb2](https://github.com/MilchstraBe-Endless10/SourceLore/commit/4a70acb24bdbda41f7c2be78c9f7351039b66551) | prerelease | 607,111 B | 2026-12-24 |
 | [v0.1.0-beta.12](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12) | [6545cb2f](https://github.com/MilchstraBe-Endless10/SourceLore/commit/6545cb2f68fa5368211cfefb3bfdbbc8da303707) | prerelease | 607,970 B | 2026-12-24 |
 | [v0.1.0-beta.13](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13) | [484589d3](https://github.com/MilchstraBe-Endless10/SourceLore/commit/484589d3b5c3fb409c7e0c67cb63a0755de46ffe) | prerelease | 608,367 B | 2026-12-24 |
-| v0.1.0-beta.14 | 待 beta14 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
+| [v0.1.0-beta.14](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14) | [83b989e9](https://github.com/MilchstraBe-Endless10/SourceLore/commit/83b989e9c192b4262a3779828ce85161ddfd2682) | prerelease | 610,784 B | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
@@ -60,11 +60,15 @@
 - 安装器隔离验证：`--version=0.1.0-beta.13`、`doctor ok=true/healthy=true`；Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13
 - ComfyArt 复验（repo `1417980343` @ `405be7cef79921e84d852fe871d7a2c9267dbdf4`）：tree COMPLETE/590 entries，17/17 MDX、116/116 sections、7 semantic propositions；fresh `answer` network=0/writes=0。
 
-### v0.1.0-beta.14：发布后台账同步（发布候选）
+### v0.1.0-beta.14：发布后台账同步（已发布预发布版）
 
 - 同步 beta10-beta13 的实际 CI、main、Tag、Release、ZIP/SHA256/RELEASE_INFO/安装器证据。
 - 记录 ComfyArt GitHub 固定 Commit 接入和官网 selected_pages_only 快照；不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
-- 当前为发布候选；必须完成 CI→merge main→Tag→Release→资产/安装器/远程回读后，才能标记已发布。
+- PR #24 已通过 CI `51569361339`，合并 main：`83b989e9c192b4262a3779828ce85161ddfd2682`。
+- Tag/Release workflow `51569765724` 已成功；Release `draft=false`、`prerelease=true`。
+- ZIP：610,784 B；SHA-256：`51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器 `doctor ok=true/healthy=true` 已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14
+- beta14 ZIP 已包含 `references/sync-and-refresh.md`；GitHub Latest 仍为 beta7（beta14 按规则为 prerelease）。
 
 ## 2. 每个版本做了什么
 
@@ -297,7 +301,7 @@
 | beta.11 | `b4b511cdec5b14a14bb4e6a82924fef95cc061e13872ee6fc6a868f9f0c0ca3c` | 均存在，远程验收通过 | 已回读 |
 | beta.12 | `3839a9db07d95371c686c118177e14c7db0321d429a44278c08229cf11cb9e9b` | 均存在，远程验收通过 | 已回读 |
 | beta.13 | `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b` | 均存在，远程验收通过 | 已回读 |
-| beta.14 | 待发布 | 待发布 | 候选 |
+| beta.14 | `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5` | 均存在，远程验收通过 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
