@@ -44,6 +44,26 @@
 - 当前源码候选版本：`0.1.0-beta.10`。
 - beta.10 尚未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/远程验收，不得报告已发布。
 
+### v0.1.0-beta.11：公开网站 chunked transport 修复（发布候选）
+
+**修复与优化**
+
+- 不再向公开文档站点主动发送 `Connection: close`，保留默认 keep-alive，避免 chunked 文档响应被截断。
+- retention/no-store/noindex/robots/Content-Signal 和字节预算门禁不变；该修复不扩大可持久化页面范围。
+- 新增离线 transport 回归测试。
+
+**关键改动位置**
+
+- `src/website/transport.py`
+- `tests/website/test_website_pipeline.py`
+- `src/skill_interface/version.py`
+- `CHANGELOG.md`
+
+**发布状态**
+
+- 当前源码候选版本：`0.1.0-beta.11`。
+- beta.11 尚未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/远程验收，不得报告已发布。
+
 ## 2. 每个版本做了什么
 
 ### v0.1.0-beta.1：首个公开 Beta
@@ -272,6 +292,7 @@
 | beta.8 | `dc5c6393b9f5325ed7dca782de180df119ce7e12b89bf08f62eaf1c35b074d85` | 均存在 | 已回读 |
 | beta.9 | `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa` | 均存在（Release API 回读；远程验收 ok=true） | 已回读 |
 | beta.10 | 待发布 | 待发布 | 候选 |
+| beta.11 | 待发布 | 待发布 | 候选 || v0.1.0-beta.11 | 待 beta11 CI/merge/Tag/Release 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
