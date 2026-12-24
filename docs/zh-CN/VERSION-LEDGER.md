@@ -16,9 +16,9 @@
 | [v0.1.0-beta.6](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6) | [3dbc6184](https://github.com/MilchstraBe-Endless10/SourceLore/commit/3dbc618496e18b3ec442787147a6a6a7157c7e64) | prerelease | 603,400 B | 2026-12-24 |
 | [v0.1.0-beta.7](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7) | [1ea3848a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/1ea3848a8381c3939d146ea46f41249fe0d2c3b4) | **正式 Latest** | 603,401 B | 2026-12-24 |
 | [v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8) | [aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de) | prerelease | 606,330 B | 2026-12-24 |
-| v0.1.0-beta.9 | 待 PR #8/#9 合并后从 GitHub 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
+| [v0.1.0-beta.9](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9) | [dc04e383](https://github.com/MilchstraBe-Endless10/SourceLore/commit/dc04e38378591b71955224017c902c6395be179d) | prerelease | 606,721 B | 2026-12-24 |
 
-所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8 是预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 缺失。
+所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8、beta.9 均为预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 或 beta.9 缺失。
 
 ## 2. 每个版本做了什么
 
@@ -205,13 +205,13 @@
 - Release：[v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8)
 - 日志：[CHANGELOG beta.8](../../CHANGELOG.md#010-beta8--2026-12-24网站验证边界修复)
 
-### v0.1.0-beta.9：代理持久记忆、版本台账与发布闭环（发布候选）
+### v0.1.0-beta.9：代理持久记忆、版本台账与发布闭环（已发布预发布版）
 
 **目标与修复**
 
 - 将代理强制读取顺序、多代理交接字段、停止条件和“不能停在 PR”规则写入 `AGENT-MEMORY.json` 与 `AGENT-HANDOFF.md`。
-- 建立本版本台账，逐版记录问题、修复、优化、文件、测试、CI、提交、Tag、Release、资产校验和限制，覆盖 beta.1–beta.8。
-- 将 PR #8（持久代理记忆/交接协议）和 PR #9（版本台账/发布追踪）纳入可回查日志；未合并或未发布的内容不写成已完成。
+- 建立本版本台账，逐版记录问题、修复、优化、文件、测试、CI、提交、Tag、Release、资产校验和限制，覆盖 beta.1–beta.9。
+- 将 PR #8（持久代理记忆/交接协议）、PR #9（版本台账/发布追踪）、PR #11（防止 main 自引用）和 PR #12（beta9 闭环）纳入可回查日志；未合并或未发布的内容不写成已完成。
 - 强制区分 GitHub repository 的 `repository_id + commit` 与 website 的 `site_id + snapshot_id`，并要求每次从 GitHub 回读实时 `main`，不把记忆文件中的审计基线当作实时指针。
 
 **关键改动位置**
@@ -225,9 +225,12 @@
 
 **发布状态**
 
-- 当前源码候选版本：`0.1.0-beta.9`
-- PR #8/#9 的最终合并 main commit、Tag、Release URL、资产 SHA256 和安装器结果必须在发布前从 GitHub 回读后补入本节。
-- beta.9 未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读前，不得报告已发布。
+- 当前源码版本：`0.1.0-beta.9`
+- PR #12 已通过 CI `51549505924`，并 squash 合并到 main：`dc04e38378591b71955224017c902c6395be179d`。
+- Tag：`v0.1.0-beta.9` 解引用到上述 main commit；Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9。
+- Release 状态：`draft=false`、`prerelease=true`，GitHub Latest 仍为 `v0.1.0-beta.7`。
+- ZIP：606,721 B，SHA-256 `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa`；`RELEASE_INFO.json`、`SHA256SUMS.txt` 均已上传，远程验收 `ok=true`。
+- CI 完整测试运行 128 个测试文件，构建与本地发行验收通过；未上传 SourceLore_Data、CAS、第三方正文、凭据或用户 dirty worktree。
 
 ## 3. Release 资产校验台账
 
@@ -243,6 +246,7 @@
 | beta.6 | `706e3d8a0b40f2c6962a6fab1d4042c55ce6a8fb106e7569cad6c66a38757f1a` | 均存在 | 已回读 |
 | beta.7 | `78cc6686908f9eff7c7ca47f2fc30f4c9d4fff8127859c96935dac43d5737f90` | 均存在 | 已回读 |
 | beta.8 | `dc5c6393b9f5325ed7dca782de180df119ce7e12b89bf08f62eaf1c35b074d85` | 均存在 | 已回读 |
+| beta.9 | `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa` | 均存在（Release API 回读；远程验收 ok=true） | 已回读 |
 
 ## 4. 每次版本更新的必填日志
 
