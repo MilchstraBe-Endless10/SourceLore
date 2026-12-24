@@ -26,7 +26,7 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-COLLECTOR_VERSION = "sourcelore-collector/1.0.0"
+COLLECTOR_VERSION = "sourcelore-collector/1.0.1-tree-complete"
 SOURCE_PROVIDER = "github"
 
 # 采集范围（本批只支持全树枚举；明确声明，不冒充已做全仓库语义分析）

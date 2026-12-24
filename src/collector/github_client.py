@@ -42,7 +42,7 @@ DEFAULT_LIMITS = {
     "max_requests": 40,             # 单次采集最大请求数
     "max_retries": 3,               # 单次请求最大重试次数
     "max_retry_after": 120,         # 服务端建议等待的上限（秒）
-    "max_tree_entries": 2000,       # 最大 Tree 条目数
+    "max_tree_entries": 20000,       # 最大 Tree 条目数
     "max_blob_bytes": 1_000_000,    # 单 Blob 字节上限
     "max_total_bytes": 4_000_000,   # 采集总字节上限
     "max_depth": 12,                # 递归遍历深度上限

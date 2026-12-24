@@ -8,6 +8,20 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.17] — 2026-12-24（递归树快照与正文采集修复）
+
+### 修复与优化
+
+- 将 GitHub 树条目上限从 2,000 提升到 20,000；在不下载整仓库正文的前提下，允许正式递归树流程完整登记大仓库。
+- 修复同一固定 Commit 同时存在历史 `PARTIAL/ROOT_ONLY` 与后续 `COMPLETE` 快照时，正文采集和静态关系解析仍按旧 `index_rows` 顺序选中旧快照的问题；现在优先读取 `current_view` 的当前快照指针，并保留按最新 `rowid` 的兼容回退。
+- 快照采集器版本升级为 `sourcelore-collector/1.0.1-tree-complete`，使修复后的完整快照作为新资产持久化，历史快照不覆盖。
+- 新增（并通过正式 CLI 验证）大仓库完整树、固定 Commit、内容捕获、全文派生、AST/静态关系和离线回读的闭环路径。
+
+### 数据边界
+
+- 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
+- beta17 默认保持预发布；beta15 继续是 GitHub Latest，除非另有明确授权切换 Latest。
+
 ## [Unreleased]
 
 ### 文档维护
