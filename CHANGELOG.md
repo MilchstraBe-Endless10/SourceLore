@@ -8,6 +8,20 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.19] — 2026-12-24（preflight 版本显式选择）
+
+### 修复与优化
+
+- `intake_preflight.py` 新增显式 `--required-version`，默认仍严格要求 beta17；需要 beta18 tree-budget 修复时必须明确选择 beta18。
+- beta17/beta18 ZIP SHA-256、`RELEASE_INFO.json`、安装器 doctor 和 CLI 版本按版本独立校验；禁止把 beta18 冒充 beta17，也禁止自动回退旧 Beta。
+- GitHub 来源记录 repository URL/ID/固定 Commit；网站来源仅记录 site URL，不伪造 Repository ID/Commit。
+
+### 验证与数据边界
+
+- 门禁回归测试覆盖 beta17 默认选择、dirty worktree、旧数据根和网站身份隔离；beta18 clean install + 官方 ZIP 真实 preflight 通过。
+- 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+- beta19 默认保持 prerelease；beta15 继续是 GitHub Latest。
+
 ## [0.1.0-beta.18] — 2026-12-24（新仓库 beta17 强制前置门禁）
 
 ### 修复与优化
