@@ -23,6 +23,20 @@ web audit SITE --snapshot VERSION
 
 Only publicly reachable HTTPS static HTML, Markdown, or plain-text documentation indexes are supported. Text endpoints are accepted only when their actual content type is `text/html`, `text/markdown`, or `text/plain` and their retention policy permits local evidence storage. No account, cookies, browser execution, challenges, APIs, media, binary, paid or restricted content; no proxies for evading policy. Respect robots.txt, explicit content restrictions, retention headers and rate limits; `no-store`, `private`, `noindex`, `noarchive`, `nosnippet`, `noai`, or `ai-input=no` remain hard stops. A Markdown/TXT link that points to a denied page is recorded as not captured; it is never fetched through a proxy or converted into an HTML exception. Missing, denied, dynamic-only, oversized and out-of-scope pages are reported. If terms or permissions are uncertain, stop at planning rather than authorizing body retention. There is a 12-page cap, 24-request cap (including redirects and robots), a 2 MiB cap per document and an 8 MiB payload cap per run. For very broad sites, agree a scope before splitting work.
 
+### 网站与 GitHub 的命名空间边界
+
+网站身份使用 `web-…` 的 `site_id`，不可伪装成 GitHub `repository_id`，也没有 Git Commit。网站快照使用不可变的 `ws-…` `snapshot_id`。因此网站必须始终通过 `web` 命令读取：
+
+```text
+web inspect SITE --snapshot SNAPSHOT
+web query SITE --snapshot SNAPSHOT "问题" --limit 5
+web answer SITE --snapshot SNAPSHOT "问题" --limit 5
+web claims SITE --snapshot SNAPSHOT
+web audit SITE --snapshot SNAPSHOT
+```
+
+将 `web-…` 传给仓库专用的 `inspect`、`query`、`answer` 或 `semantic-query` 会明确返回 `WEBSITE_USE_WEB_NAMESPACE`，而不是把已存在的网站误报为“仓库不存在”。网站语义命题使用 `web evidence` → `web produce` → `web claims`，通用 `semantic-query` 仅适用于绑定 Git Commit 的 GitHub 仓库。
+
 Public site records are stored in dedicated `web_*` tables in the **same SourceLore kb.db** with a separate `website_sources/blobs` namespace using the standard SHA-256 CAS. Repository tables, Git OIDs and Git branch/version meanings do not change. Repeating identical input bytes, selected URLs and outcomes reuses the snapshot and records a new observation time. Re-reading or deriving a fixed snapshot never downloads the pages again. An explicitly requested new capture may make fresh HTTP requests. `web diff SITE --before OLD --after NEW` distinguishes newly observed, changed, not-in-new-selection and unchanged pages; not-in-selection is not proof of remote deletion.
 
 ## 3. Produce genuinely retrievable, bounded knowledge
@@ -34,4 +48,4 @@ Public site records are stored in dedicated `web_*` tables in the **same SourceL
 
 ## 4. Acceptance
 
-Reopen the real installed Skill in a fresh process. Check snapshot ID, first/last observation, selected/original-vs-final URLs, successful and missing pages, raw-byte hashes, derivation count, all new claims and precise citations. Test a real question and an unrelated question, and reject a wrong snapshot. Distinguish runtime tests, if any, from documentary evidence. `web audit` re-reads CAS, reconstructs the parser output and verifies claim/packet bindings. `web policy-preview` and `web sync-preview` are offline and currently deny all website body distribution; they never call Feishu or modify permissions. Preserve full reports locally; publish only software, original tests and documentation to the SourceLore Git repository.
+Reopen the real installed Skill in a fresh process. Check snapshot ID, first/last observation, selected/original-vs-final URLs, successful and missing pages, raw-byte hashes, derivation count, all new claims and precise citations. Test a real question and an unrelated question, and reject a wrong snapshot. Distinguish runtime tests, if any, from documentary evidence. `web audit` re-reads CAS, reconstructs the parser output and verifies claim/packet bindings. `web policy-preview` and `web sync-preview` are offline and currently deny all website body distribution; they never call Feishu or modify permissions. Preserve full reports locally; publish only software, original tests and documentation to the SourceLore Git repository. A website acceptance report must explicitly state A–F: identity/snapshot, body persistence, derivation/FTS, semantic production, cross-process query reuse, and whether coverage is complete enough to start another source. `selected_pages_only`, `failures`, and retention-denied links are limitations, not successful full coverage.

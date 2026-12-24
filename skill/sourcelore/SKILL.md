@@ -19,6 +19,8 @@ SourceLore 将 GitHub 仓库证据固定到 Commit，将公开网站文档固定
 
 不是 GitHub 仓库、而是公开官网或文档站时，不要改用仓库地址冒充线上证据，也不要重做对方的网站。按 [完整网站接入工作流](references/websites.md) 执行：选择范围 → `web ingest` → `web evidence` → 审核并 dry-run → `web produce` → `web claims/query/answer/audit` → 离线投影检查。一般建议先完成 1 次真实闭环；网站自述、产品源码和运行验收必须分开。
 
+网站使用独立的 `web-…` `site_id` 和不可变 `ws-…` `snapshot_id`，没有 Git Commit，不能传给仓库专用的 `inspect`、`query`、`answer` 或 `semantic-query`。这些命令现在会返回 `WEBSITE_USE_WEB_NAMESPACE` 并提示正确入口；网站语义命题使用 `web evidence` → `web produce` → `web claims`。网站验收必须报告选中页面、失败/未捕获页面、CAS/FTS/引用完整性，以及是否只是 `selected_pages_only`。
+
 ## GitHub 正文接入与验收（beta.5）
 
 用固定 Commit 和显式的 `--content-path` 界定范围。按需将当前已授权账号的令牌**仅在联网 analyze 子进程中**通过 `GITHUB_TOKEN` 传入；配额预检、仓库身份、正文须使用同一身份。若暂时依赖 GitHub CLI 的已有授权，先确认账号正确，通过 `gh auth token --hostname github.com --user <已选账号>` **在内存中捕获**，不要独立在终端打印、开启 shell 跟踪、写进项目或日志。取不到所选凭据时停止，不悄悄匿名重试。如明确要求匿名，用 `--no-token`。离线查询不需要令牌。发生真实限流应遵守头部给出的时间和剩余配额，不更换账号规避限制。

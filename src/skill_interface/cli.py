@@ -16,7 +16,7 @@ import paths  # noqa: E402
 paths.ensure_import_path()
 
 from result import (emit_ok, emit_error, SkillError,  # noqa: E402
-                    EXIT_USAGE, EXIT_OK)
+                    EXIT_USAGE, EXIT_OK, EXIT_UNAVAILABLE)
 from feishu_cli import add_feishu_parser as _add_feishu, dispatch as _feishu_dispatch  # noqa: E402  (延迟导入 integrations)
 
 
@@ -232,6 +232,31 @@ def _query_with_supplement(main_result, *, repository_id, commit_sha, data_root,
     return main_result
 
 
+def _reject_website_id(repository_id):
+    """Keep repository and website namespaces explicit at the CLI boundary.
+
+    Website snapshots are intentionally not GitHub repositories: their
+    ``web-*`` identity has no Commit and is stored in ``web_*`` tables. A
+    website ID passed to a repository-only command used to look like a missing
+    repository (or return an empty semantic result), which made a valid web
+    snapshot look broken. Fail before opening the repository store and point
+    callers to the corresponding ``web`` command family instead.
+    """
+    rid = str(repository_id or "")
+    if rid.startswith("web-"):
+        raise SkillError(
+            "网站来源不能通过 GitHub 仓库命令读取；请使用 web inspect/query/answer/claims/audit "
+            "并提供 --snapshot <ws-...>",
+            code="WEBSITE_USE_WEB_NAMESPACE",
+            detail={
+                "site_id": rid,
+                "source_type": "website",
+                "next": "web inspect|query|answer|claims|audit <site_id> --snapshot <snapshot_id>",
+            },
+            exit_code=EXIT_UNAVAILABLE,
+        )
+
+
 def _dispatch(cmd, args):
     root = args.data_root
     if cmd == "web":
@@ -251,6 +276,7 @@ def _dispatch(cmd, args):
             store.close()
 
     if cmd == "inspect":
+        _reject_website_id(args.repository_id)
         import knowledge as K
         store = K.open_store(root)
         try:
@@ -267,6 +293,7 @@ def _dispatch(cmd, args):
             store.close()
 
     if cmd == "history":
+        _reject_website_id(args.repository_id)
         import knowledge as K
         store = K.open_store(root)
         try:
@@ -386,6 +413,7 @@ def _dispatch(cmd, args):
 
 
     if cmd == "backfill-relations":
+        _reject_website_id(args.repository_id)
         import relation_backfill as RB
         return emit_ok(RB.backfill_relations(
             repository_id=args.repository_id, commit_sha=args.commit,
@@ -393,6 +421,7 @@ def _dispatch(cmd, args):
             source_snapshot_id=getattr(args, "source_snapshot_id", None)))
 
     if cmd == "query":
+        _reject_website_id(args.repository_id)
         if getattr(args, "type", None) == "project":
             import ts_project_knowledge as TK
             if getattr(args, "file", None) and not getattr(args, "config", None):
@@ -451,6 +480,7 @@ def _dispatch(cmd, args):
         from paths import DEFAULT_DATA_ROOT as _DDR2
         _root = root or _DDR2
         if args.repository_id:
+            _reject_website_id(args.repository_id)
             _one = DR.derive_one(repository_id=args.repository_id, data_root=_root,
                                  commit_sha=getattr(args, "commit", None))
             if not _one.get("ok"):
@@ -462,6 +492,7 @@ def _dispatch(cmd, args):
         return emit_ok({"ok": all(x.get("ok") for x in _all), "results": _all})
 
     if cmd == "answer":
+        _reject_website_id(args.repository_id)
         # ★ P2-C 收尾：正式 answer 入口统一走深度问答。
         #   deep_answer 内部先调 knowledge_answer.answer() 保留正文问答兼容，
         #   再叠加图谱实体/依赖/路径与证据联合；图谱不可用时自动降级为 TEXT_ONLY。
@@ -472,6 +503,7 @@ def _dispatch(cmd, args):
             data_root=root or _DDR_ANS, commit_sha=getattr(args, "commit", None)))
 
     if cmd == "semantic-produce":
+        _reject_website_id(args.repository_id)
         # ★ P2-D3：host 模型研究结论以 JSON 文件注入；程序只做鉴证与落库。
         import json as _json
         from pathlib import Path as _Path
@@ -519,6 +551,7 @@ def _dispatch(cmd, args):
             st.close()
 
     if cmd == "semantic-evidence":
+        _reject_website_id(args.repository_id)
         # ★ P2-D4-C2：导出宿主可读证据包，零网络零写入，绑定身份/Commit/主题/内容。
         import semantic_evidence as SE
         from knowledge_store import KnowledgeStore as _KS
@@ -534,6 +567,7 @@ def _dispatch(cmd, args):
             st.close()
 
     if cmd == "semantic-query":
+        _reject_website_id(args.repository_id)
         # ★ P2-D3：只读复用已持久化的语义命题，零网络、零写入。
         import semantic_store as SS
         from knowledge_store import KnowledgeStore as _KS
@@ -552,6 +586,7 @@ def _dispatch(cmd, args):
             st.close()
 
     if cmd == "card":
+        _reject_website_id(args.repository_id)
         has_content = any(getattr(args, k, None) for k in
                           ("content_fact_id", "content_claim_id"))
         if getattr(args, "code", False):

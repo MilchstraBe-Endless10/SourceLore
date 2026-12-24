@@ -35,3 +35,18 @@ Tree 被截断时返回 `completeness_status: PARTIAL` 并带限制。
 生成卡片 HTML 与 JSON 到 `<数据根>/preview/`。返回 `html_path`。
 
 退出码：0 成功 / 1 失败 / 2 参数错 / 3 知识库不可用。
+
+## 网站来源（`web` 命名空间）
+
+网站不是 GitHub 仓库，不使用 `repository_id` 或 Commit。网站计划、采集、派生、证据、命题和离线回查统一使用 `web` 子命令，并且所有读取都固定 `site_id` 与 `ws-...` 快照：
+
+```text
+python3 scripts/sourcelore.py web plan https://docs.example.org/ --page /guide
+python3 scripts/sourcelore.py web ingest https://docs.example.org/ --page /guide --allow-internal-capture
+python3 scripts/sourcelore.py web inspect <site_id> --snapshot <snapshot_id>
+python3 scripts/sourcelore.py web query <site_id> --snapshot <snapshot_id> "安装与配置" --limit 5
+python3 scripts/sourcelore.py web answer <site_id> --snapshot <snapshot_id> "项目定位" --limit 5
+python3 scripts/sourcelore.py web audit <site_id> --snapshot <snapshot_id>
+```
+
+将 `web-...` 传给仓库专用命令会返回 `WEBSITE_USE_WEB_NAMESPACE`，并提示改用上述入口；通用 `semantic-query` 只查询绑定 Git Commit 的仓库语义命题。网站语义流程使用 `web evidence`、`web produce --dry-run`、`web produce --expect-batch` 和 `web claims`。
