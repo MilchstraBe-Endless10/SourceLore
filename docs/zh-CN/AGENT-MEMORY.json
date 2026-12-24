@@ -80,7 +80,9 @@
         "0.1.0-beta.19": "20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc"
       },
       "default_required_version": "0.1.0-beta.17"
-    }
+    },
+    "beta20_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20",
+    "beta20_is_prerelease": true
   },
   "version_history": [
     {
@@ -175,8 +177,8 @@
     },
     {
       "version": "0.1.0-beta.20",
-      "kind": "pending_prerelease",
-      "summary": "修复通用架构问句中的普通 Host/Client/Plugin 术语误触发源码图实体歧义；只在明确图查询意图时解析实体。待发布闭环完成后补实际 Tag/Release。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复通用架构问句把 Host/Client/Plugin 等普通术语误当源码图实体的问题。PR #42、CI 51622880457、main 41f98d2c、Release workflow 51622977652、ZIP/SHA256/RELEASE_INFO/安装器远程验收均通过，beta15 继续 Latest。"
     }
   ],
   "required_rules": [
