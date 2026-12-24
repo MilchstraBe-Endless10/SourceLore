@@ -17,6 +17,26 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.12] — 2026-12-24（GitHub urllib/curl HTTP2 fallback）
+
+### 修复与优化
+
+- 在受限的 `api.github.com` 传输中，若 Python urllib 读取响应触发 `IncompleteRead`，使用同一 URL、token、预算与响应校验的 `curl --http2 --compressed` fallback；不下载整仓库、不绕过限流。
+- 增加离线回归测试，验证 fallback 只读取 GitHub API、保留预算与 token 边界。
+
+### 变更文件
+
+- `src/collector/github_client.py`
+- `tests/collector/test_github_client.py`
+- `src/skill_interface/version.py`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `CHANGELOG.md`
+
+### 发布状态
+
+- beta.12 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+
 ## [0.1.0-beta.11] — 2026-12-24（公开网站 chunked transport 修复）
 
 ### 修复与优化
