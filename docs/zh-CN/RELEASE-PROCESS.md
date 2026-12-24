@@ -11,7 +11,7 @@
 3. 改动在独立主题分支中完成，工作树没有夹带用户已有修改。
 4. PR 已通过 GitHub CI 并合并到 `main`。
 5. Tag 严格等于 `v` + `RELEASE_VERSION`，不改写历史 Tag。
-6. Release 已发布，且发行状态符合策略：当前 `v0.1.0-beta.7` 是 Latest；之后的 beta/rc/alpha 默认是预发布版。
+6. Release 已发布，且发行状态符合策略：当前 `v0.1.0-beta.15` 是 Latest；之后的 beta/rc/alpha 默认是预发布版，只有在自动化白名单中明确批准的版本才可成为 Latest。
 7. Release 有 `sourcelore-skill-vX.Y.Z.zip`、`SHA256SUMS.txt`、`RELEASE_INFO.json` 三类资产。
 8. ZIP 的 SHA-256、内置版本和安装器均通过验证。
 9. 远程 `releases/latest`、Tag、Release、资产和安装后的 CLI 版本全部回读一致。
@@ -85,7 +85,8 @@ Tag 推送会触发 `.github/workflows/release.yml`。工作流会再次检查 T
 
 ### 6. Latest 与预发布规则
 
-- `v0.1.0-beta.7` 是当前用户可见的 Latest，必须 `draft=false`、`prerelease=false`，并且 `releases/latest` 返回它。
+- `v0.1.0-beta.15` 是当前用户可见的 Latest，必须 `draft=false`、`prerelease=false`，并且 `releases/latest` 返回它。
+- `tools/release_acceptance.py` 与 `.github/workflows/release.yml` 必须共享同一份 Latest 例外策略；切换 Latest 时两者必须一起更新并通过 CI。
 - 后续 `-beta.N`、`-rc.N`、`-alpha.N` 默认 `prerelease=true`，不会悄悄取代 Latest。
 - 如果将来要改变 Latest 策略，必须先更新工作流和本文件，再发布，不要只在网页上手工改一次。
 
