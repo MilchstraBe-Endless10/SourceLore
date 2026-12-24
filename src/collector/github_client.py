@@ -44,7 +44,8 @@ DEFAULT_LIMITS = {
     "max_retry_after": 120,         # 服务端建议等待的上限（秒）
     "max_tree_entries": 20000,       # 最大 Tree 条目数
     "max_blob_bytes": 1_000_000,    # 单 Blob 字节上限
-    "max_total_bytes": 4_000_000,   # 采集总字节上限
+    "max_total_bytes": 4_000_000,   # Blob/普通内容累计字节上限
+    "max_tree_bytes": 8_000_000,    # tree_fetch 专用累计上限（仍有界）
     "max_depth": 12,                # 递归遍历深度上限
 }
 
@@ -117,6 +118,7 @@ class GitHubClient:
         self._token = token if token is not None else os.environ.get("GITHUB_TOKEN")
         self.request_count = 0
         self.total_bytes = 0
+        self.tree_bytes = 0
         self._sleep = time.sleep     # 测试可替换，避免真等待
 
     # ── 安全 URL 构造（G1）───────────────────────────────────
@@ -178,6 +180,20 @@ class GitHubClient:
             self._sleep(wait)
         return last
 
+    def _account_bytes(self, size: int, stage: str) -> Optional[str]:
+        """按阶段记账：tree_fetch 使用独立有界上限，其他响应沿用 4MB。"""
+        if stage == "tree_fetch":
+            self.tree_bytes += size
+            limit = self.limits["max_tree_bytes"]
+            if self.tree_bytes > limit:
+                return f"tree_bytes={self.tree_bytes} tree_limit={limit}"
+            return None
+        self.total_bytes += size
+        limit = self.limits["max_total_bytes"]
+        if self.total_bytes > limit:
+            return f"total_bytes={self.total_bytes} total_limit={limit}"
+        return None
+
     def _do_request(self, url, stage, repository_id, commit_sha, accept) -> GhResponse:
         req = urllib.request.Request(url, method="GET")
         req.add_header("Accept", accept)
@@ -192,13 +208,12 @@ class GitHubClient:
             with urllib.request.urlopen(req, timeout=self.limits["request_timeout"],
                                         context=ctx) as r:
                 raw = r.read()
-                self.total_bytes += len(raw)
-                if self.total_bytes > self.limits["max_total_bytes"]:
+                budget_detail = self._account_bytes(len(raw), stage)
+                if budget_detail:
                     return GhResponse(ok=False, status=r.status, error=GhError(
                         error_code=BUDGET_EXCEEDED, request_stage=stage,
                         repository_id=repository_id, commit_sha=commit_sha,
-                        detail=f"累计字节 {self.total_bytes} 超过上限 "
-                               f"{self.limits['max_total_bytes']}"))
+                        detail=budget_detail))
                 hdrs = {k.lower(): v for k, v in r.headers.items()}
                 try:
                     data = json.loads(raw.decode("utf-8"))
@@ -228,7 +243,7 @@ class GitHubClient:
                 body = e.read()
             except Exception:
                 pass
-            self.total_bytes += len(body)
+            self._account_bytes(len(body), stage)
             code, retry_after, detail = self._classify_http(e.code, hdrs, body, stage)
             return GhResponse(ok=False, status=e.code, headers=hdrs,
                               body_bytes=len(body),
@@ -303,15 +318,15 @@ class GitHubClient:
                                                 http_status=status or None,
                                                 detail=detail))
             raw = proc.stdout
-            self.total_bytes += len(raw)
-            if self.total_bytes > self.limits["max_total_bytes"]:
+            budget_detail = self._account_bytes(len(raw), stage)
+            if budget_detail:
                 return GhResponse(ok=False, status=status, headers=hdrs,
                                   error=GhError(error_code=BUDGET_EXCEEDED,
                                                 request_stage=stage,
                                                 repository_id=repository_id,
                                                 commit_sha=commit_sha,
                                                 http_status=status,
-                                                detail=f"累计字节 {self.total_bytes} 超过上限 {self.limits['max_total_bytes']}"))
+                                                detail=budget_detail))
             try:
                 data = json.loads(raw.decode("utf-8"))
             except Exception as e:

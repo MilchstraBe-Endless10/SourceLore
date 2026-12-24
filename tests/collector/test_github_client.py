@@ -197,6 +197,12 @@ class TestBlobReading(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertEqual(r["error_code"], G.MALFORMED)
 
+    def test_default_tree_response_cap_is_bounded_and_openbot_sized(self):
+        """树响应上限提高到 8 MB，但仍保持有界预算。"""
+        self.assertEqual(G.DEFAULT_LIMITS["max_total_bytes"], 4_000_000)
+        self.assertEqual(G.DEFAULT_LIMITS["max_tree_bytes"], 8_000_000)
+        self.assertGreater(G.DEFAULT_LIMITS["max_tree_bytes"], 4_263_528)
+
     def test_blob_too_large_rejected(self):
         raw = b"x" * 5000
         sha = git_blob_sha1(raw)
