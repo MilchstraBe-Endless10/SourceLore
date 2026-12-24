@@ -17,6 +17,27 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.11] — 2026-12-24（公开网站 chunked transport 修复）
+
+### 修复与优化
+
+- 保持公开网站文档 HTTP/1.1 默认 keep-alive，不再主动发送 `Connection: close`，避免部分 CDN 的 chunked text/plain/Markdown 响应被截断并触发 `IncompleteRead`。
+- 保留 no-store/noindex/robots/Content-Signal/字节预算等所有 retention 与安全门禁，不执行页面代码，不绕过第三方策略。
+- 增加离线 transport 回归测试，验证公开文档响应的完整读取。
+
+### 变更文件
+
+- `src/website/transport.py`
+- `tests/website/test_website_pipeline.py`
+- `src/skill_interface/version.py`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `CHANGELOG.md`
+
+### 发布状态
+
+- beta.11 在 CI、合并、Tag、Release、资产、安装器和远程验收全部完成前，不能报告已发布。
+
 ## [0.1.0-beta.10] — 2026-12-24（GitHub 传输不完整读取修复）
 
 ### 修复与优化
