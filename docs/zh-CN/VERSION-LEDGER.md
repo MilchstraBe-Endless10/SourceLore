@@ -24,10 +24,11 @@
 | [v0.1.0-beta.14](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14) | [83b989e9](https://github.com/MilchstraBe-Endless10/SourceLore/commit/83b989e9c192b4262a3779828ce85161ddfd2682) | prerelease | 610,784 B | 2026-12-24 |
 | [v0.1.0-beta.15](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15) | [fb4c8cfc](https://github.com/MilchstraBe-Endless10/SourceLore/commit/fb4c8cfcd42a9a322b7aae631408dc6db0ca1803) | **正式 Latest** | 610,782 B | 2026-12-24 |
 | [v0.1.0-beta.16](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16) | [64dc1ae5](https://github.com/MilchstraBe-Endless10/SourceLore/commit/64dc1ae54c6a1c3cf037e3abe656e19980be8349) | prerelease | 611,910 B | 2026-12-24 |
+| [v0.1.0-beta.17](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17) | [5ce9d41c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/5ce9d41c800e08843c693f53ef2a493c7c08afd5) | prerelease | 612,584 B | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
-所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16 是包含依赖问答路由修复的预发布版，不抢占 Latest。
+所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16、beta17 均为预发布版，不抢占 Latest。
 
 ### v0.1.0-beta.10：GitHub 传输不完整读取修复（已发布预发布版）
 
@@ -87,6 +88,16 @@
 - Release workflow `51596176229` 成功；Release `draft=false`、`prerelease=true`，beta15 继续 Latest。
 - ZIP：611,910 B；SHA-256：`b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装和 `doctor ok=true/healthy=true` 已回读。
 - 远程 `release_acceptance.py remote`：`ok=true`、`latest=false`、`prerelease=true`；默认 `/releases/latest` 仍为 beta15。
+- 不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
+
+### v0.1.0-beta.17：递归树快照与当前快照选择修复（已发布预发布版）
+
+- 将树条目默认上限提升到 20,000；修正恰好达到上限的完整树误判，并保留真实超限的 PARTIAL 门禁。
+- content capture 与静态关系提取优先 current_view 最新快照，避免同一 Commit 误选历史 2,000-entry PARTIAL。
+- PR #37 已通过 CI run `51600540171`，合并 main：`5ce9d41c800e08843c693f53ef2a493c7c08afd5`。
+- Release workflow `51600913034` 成功；Release `draft=false`、`prerelease=true`，beta15 继续 Latest。
+- ZIP：612,584 B；SHA-256：`3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装和 `doctor ok=true/healthy=true` 已回读。
+- 远程 `release_acceptance.py remote`：`ok=true`、`latest=false`、`prerelease=true`。
 - 不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 
 ## 2. 每个版本做了什么
@@ -323,6 +334,7 @@
 | beta.14 | `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5` | 均存在，远程验收通过 | 已回读 |
 | beta.15 | `ee75b20739838fdeb8d4915dbcdafee15316af560cbd2ac67d8eeb07cec78047` | 均存在，Latest 回读通过 | 已回读 |
 | beta.16 | `b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
+| beta.17 | `3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
