@@ -6,6 +6,7 @@
   "read_order": [
     "docs/zh-CN/AGENT-MEMORY.json",
     "docs/zh-CN/AGENT-HANDOFF.md",
+    "docs/zh-CN/VERSION-LEDGER.md",
     "skill/sourcelore/SKILL.md",
     "skill/sourcelore/references/release-and-finalization.md",
     "skill/sourcelore/references/product-acceptance.md",
@@ -14,14 +15,20 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "main_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de",
-    "source_version": "0.1.0-beta.8",
+    "source_version": "0.1.0-beta.9",
     "latest_release": "v0.1.0-beta.7",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
     "beta8_is_prerelease": true,
     "source_of_truth": "GitHub main plus verified release/tag readback; local SourceLore_Data is authoritative for private knowledge data and is never committed.",
-    "deepseek_harness": "forbidden"
+    "deepseek_harness": "forbidden",
+    "beta9_release": "待发布（版本台账/持久记忆闭环）",
+    "beta9_is_prerelease": true,
+    "last_audited_main_commit": "d69691e9b991498b61cb639fe634434c4045e8e8",
+    "last_audited_at": "2026-12-24T00:00:00Z",
+    "main_ref_must_be_reread": true,
+    "current_release_tag": "v0.1.0-beta.8",
+    "current_release_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de"
   },
   "version_history": [
     {
@@ -63,6 +70,11 @@
       "version": "0.1.0-beta.8",
       "kind": "published_prerelease",
       "summary": "修复网站 representation 误报；增加 WEBSITE_USE_WEB_NAMESPACE 命名空间门禁；补齐网站 Skill/命令/A-F 文档和回归测试；保留 no-store/noindex/private/noai 等硬门禁。ComfyArt 仅公开 _llms/zh.txt 被捕获，受限页面不冒充完整覆盖。"
+    },
+    {
+      "version": "0.1.0-beta.9",
+      "kind": "release_candidate",
+      "summary": "将子代理持久记忆、版本台账、发布日志与完整发布闭环统一为 GitHub 可回查文件；记录 PR#8/PR#9 的交接事实，并要求后续任务先读台账再执行。"
     }
   ],
   "required_rules": [
@@ -75,7 +87,9 @@
     "源码/Skill/文档改动必须有测试、CHANGELOG、版本记录和回读；用户要求发布时必须继续 CI→merge main→tag→Release→资产 SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。",
     "beta/rc/alpha 默认 prerelease；Latest 只由非 prerelease 正式 Release 决定。源码版本与 Latest Release 必须分别回读。",
     "每次任务结束必须报告：改了什么、优化什么、修了什么、版本、提交、CI、Release、日志、验证、未完成项和风险。",
-    "不得使用 DeepSeek Harness。"
+    "不得使用 DeepSeek Harness。",
+    "每次版本更新必须同步 VERSION-LEDGER.md 与 AGENT-MEMORY.json，并在发布前回读两者与 main/version.py 一致。",
+    "每次开始和发布前必须从 GitHub 回读 origin/main 与目标 Tag；记忆文件中的 last_audited_main_commit 不是实时指针。"
   ],
   "reports_and_logs": {
     "version_source": "src/skill_interface/version.py",
@@ -94,6 +108,7 @@
       "安装器 doctor 输出"
     ],
     "required_log_fields": [
+      "版本台账",
       "版本",
       "日期",
       "问题",
@@ -108,7 +123,9 @@
       "资产校验",
       "限制",
       "是否合并 main"
-    ]
+    ],
+    "version_ledger": "docs/zh-CN/VERSION-LEDGER.md",
+    "main_pointer_note": "last_audited_main_commit 仅为带时间的审计基线；实时 main 必须通过 GitHub/ git ls-remote 回读。"
   },
   "handoff_contract": {
     "before_work": [
@@ -125,6 +142,7 @@
       "检查 GitHub diff、main merge、Tag/Release、资产 hash、安装器 doctor",
       "新进程离线 query/answer/audit 验证",
       "更新 CHANGELOG 与记忆/日志文件",
+      "更新 CHANGELOG、VERSION-LEDGER 与 AGENT-MEMORY，并回读版本一致性",
       "报告可修复问题是否清零以及政策限制"
     ],
     "stop_conditions": [
