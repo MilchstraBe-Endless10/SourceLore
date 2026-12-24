@@ -13,9 +13,10 @@
 5. `skill/sourcelore/references/product-acceptance.md`
 6. `docs/zh-CN/VERSIONING.md`
 7. `docs/zh-CN/RELEASE-PROCESS.md`
-8. `CHANGELOG.md`
+8. `docs/zh-CN/VERSION-LEDGER.md`
+9. `CHANGELOG.md`
 
-读取完成后，必须在交接报告中写出：当前 main commit、源码版本、Latest Release、目标来源类型（GitHub 或 website）和本次任务的分支。
+读取完成后，必须先从 GitHub 回读 `origin/main`（推荐 `git ls-remote origin main` 或 GitHub API），再在交接报告中写出：实时 main commit、源码版本、Latest Release、目标来源类型（GitHub 或 website）和本次任务的分支。`AGENT-MEMORY.json` 的 `last_audited_main_commit` 只是带时间的审计基线，不是实时指针。
 
 ## 1. 来源类型不能混淆
 

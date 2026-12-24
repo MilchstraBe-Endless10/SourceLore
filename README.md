@@ -182,9 +182,10 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 | [测试](docs/zh-CN/TESTING.md) | [Testing](docs/en/TESTING.md) |
 | [路线图](docs/zh-CN/ROADMAP.md) | [Roadmap](docs/en/ROADMAP.md) |
 | [版本发布闭环](docs/zh-CN/RELEASE-PROCESS.md) | — |
+| [版本台账](docs/zh-CN/VERSION-LEDGER.md) | — |
 
 第三方来源与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第一方代码采用 MIT 许可证；已采集的第三方知识输出与你的数据库不在该许可证范围内，仍受运行时 `distribution_allowed=false` 策略约束。
 
 ## 开发与贡献
 
-按文件逐个运行独立测试脚本（在测试目录内 `python3 <测试文件>`，并设 `PYTHONPATH=src`），与 CI 中的做法一致——多个文件在模块级调用 `sys.exit`，不兼容 `unittest discover`。发布安装器与 ZIP 自举由 `tests/release_installer/` 覆盖。此分支的源码版本与修复说明见 [CHANGELOG](CHANGELOG.md)。截至本轮验收，当前 Latest 发行版本为 `v0.1.0-beta.7`；独立 ZIP 内含自己的 `install.py`，仅下载 ZIP 的用户无须 Clone 仓库即可安装。不要把知识数据库、已捕获字节、第三方快照或本地配置提交进 Git。源码改动与 Skill 安装副本要保持同步。
+按文件逐个运行独立测试脚本（在测试目录内 `python3 <测试文件>`，并设 `PYTHONPATH=src`），与 CI 中的做法一致——多个文件在模块级调用 `sys.exit`，不兼容 `unittest discover`。发布安装器与 ZIP 自举由 `tests/release_installer/` 覆盖。此分支的源码版本与修复说明见 [CHANGELOG](CHANGELOG.md)，每个版本的提交、资产和限制见[版本台账](docs/zh-CN/VERSION-LEDGER.md)。截至本轮验收，当前 Latest 发行版本为 `v0.1.0-beta.7`；独立 ZIP 内含自己的 `install.py`，仅下载 ZIP 的用户无须 Clone 仓库即可安装。不要把知识数据库、已捕获字节、第三方快照或本地配置提交进 Git。源码改动与 Skill 安装副本要保持同步。

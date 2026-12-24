@@ -16,6 +16,7 @@
 | [v0.1.0-beta.6](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6) | [3dbc6184](https://github.com/MilchstraBe-Endless10/SourceLore/commit/3dbc618496e18b3ec442787147a6a6a7157c7e64) | prerelease | 603,400 B | 2026-12-24 |
 | [v0.1.0-beta.7](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7) | [1ea3848a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/1ea3848a8381c3939d146ea46f41249fe0d2c3b4) | **正式 Latest** | 603,401 B | 2026-12-24 |
 | [v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8) | [aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de) | prerelease | 606,330 B | 2026-12-24 |
+| v0.1.0-beta.9 | 待 PR #8/#9 合并后从 GitHub 回读 | 发布候选，尚未 Tag/Release | — | 2026-12-24 |
 
 所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8 是预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 缺失。
 
@@ -203,6 +204,30 @@
 - Tag commit：[aeb7f653](https://github.com/MilchstraBe-Endless10/SourceLore/commit/aeb7f653b01543f0d39a54f3a8b33425ff4fd1de)
 - Release：[v0.1.0-beta.8](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8)
 - 日志：[CHANGELOG beta.8](../../CHANGELOG.md#010-beta8--2026-12-24网站验证边界修复)
+
+### v0.1.0-beta.9：代理持久记忆、版本台账与发布闭环（发布候选）
+
+**目标与修复**
+
+- 将代理强制读取顺序、多代理交接字段、停止条件和“不能停在 PR”规则写入 `AGENT-MEMORY.json` 与 `AGENT-HANDOFF.md`。
+- 建立本版本台账，逐版记录问题、修复、优化、文件、测试、CI、提交、Tag、Release、资产校验和限制，覆盖 beta.1–beta.8。
+- 将 PR #8（持久代理记忆/交接协议）和 PR #9（版本台账/发布追踪）纳入可回查日志；未合并或未发布的内容不写成已完成。
+- 强制区分 GitHub repository 的 `repository_id + commit` 与 website 的 `site_id + snapshot_id`，并要求每次从 GitHub 回读实时 `main`，不把记忆文件中的审计基线当作实时指针。
+
+**关键改动位置**
+
+- `src/skill_interface/version.py`
+- `docs/zh-CN/AGENT-MEMORY.json`
+- `docs/zh-CN/AGENT-HANDOFF.md`
+- `docs/zh-CN/VERSION-LEDGER.md`
+- `CHANGELOG.md`
+- `README.md`
+
+**发布状态**
+
+- 当前源码候选版本：`0.1.0-beta.9`
+- PR #8/#9 的最终合并 main commit、Tag、Release URL、资产 SHA256 和安装器结果必须在发布前从 GitHub 回读后补入本节。
+- beta.9 未完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读前，不得报告已发布。
 
 ## 3. Release 资产校验台账
 
