@@ -281,6 +281,31 @@ class TestErrorClassification(unittest.TestCase):
         self.assertEqual(calls["n"], 3, "1 次首试 + 2 次重试 = 3，不得无界")
         self.assertEqual(r.error.error_code, G.SERVER_ERROR)
 
+    def test_incomplete_read_uses_curl_fallback(self):
+        """urllib 截断时只重读同一 api.github.com API，复用响应校验。"""
+        class _Response:
+            status = 200
+            headers = {"content-type": "application/json"}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): raise http.client.IncompleteRead(b"partial", 10)
+
+        calls = {}
+        def _urlopen(*args, **kwargs): return _Response()
+        def _run(cmd, **kwargs):
+            calls["cmd"] = cmd
+            header_path = cmd[cmd.index("--dump-header") + 1]
+            Path(header_path).write_bytes(b"HTTP/2 200 OK\\r\\ncontent-type: application/json\\r\\n\\r\\n")
+            return type("Result", (), {"returncode": 0, "stdout": b'{"id": 1}', "stderr": b""})()
+
+        c = G.GitHubClient(max_retries=0)
+        with mock.patch.object(G.urllib.request, "urlopen", side_effect=_urlopen), \\
+             mock.patch.object(G.subprocess, "run", side_effect=_run):
+            r = c.repo("o", "r")
+        self.assertTrue(r.ok)
+        self.assertIn("--http2", calls["cmd"])
+        self.assertNotIn("Connection: close", calls["cmd"])
+
     def test_incomplete_read_retries_as_network_error(self):
         """不完整 HTTP body 必须作为可重试传输错误，而非空仓库。"""
         class _Response:
