@@ -8,13 +8,14 @@
 
 1. `docs/zh-CN/AGENT-MEMORY.json`
 2. 本文件 `docs/zh-CN/AGENT-HANDOFF.md`
-3. `skill/sourcelore/SKILL.md`
-4. `skill/sourcelore/references/release-and-finalization.md`
-5. `skill/sourcelore/references/product-acceptance.md`
-6. `docs/zh-CN/VERSIONING.md`
-7. `docs/zh-CN/RELEASE-PROCESS.md`
-8. `docs/zh-CN/VERSION-LEDGER.md`
-9. `CHANGELOG.md`
+3. `docs/zh-CN/WEBSITE-INTAKE-LEDGER.md`（网站任务必读）
+4. `skill/sourcelore/SKILL.md`
+5. `skill/sourcelore/references/release-and-finalization.md`
+6. `skill/sourcelore/references/product-acceptance.md`
+7. `docs/zh-CN/VERSIONING.md`
+8. `docs/zh-CN/RELEASE-PROCESS.md`
+9. `docs/zh-CN/VERSION-LEDGER.md`
+10. `CHANGELOG.md`
 
 读取完成后，必须先从 GitHub 回读 `origin/main`（推荐 `git ls-remote origin main` 或 GitHub API），再在交接报告中写出：实时 main commit、源码版本、Latest Release、目标来源类型（GitHub 或 website）和本次任务的分支。`AGENT-MEMORY.json` 的 `last_audited_main_commit` 只是带时间的审计基线，不是实时指针。
 
@@ -34,7 +35,19 @@
 - 将 `web-…` 传给仓库入口必须得到 `WEBSITE_USE_WEB_NAMESPACE`，不能误报“仓库不存在”。
 - `selected_pages_only`、缺失页、动态页和保留策略拒绝必须写进 A–F 报告，不能宣称完整覆盖。
 
-## 2. 每次任务的可执行检查单
+## 2. 网站接入交接要求：防止一页冒充全站
+
+网站任务必须额外读取 `docs/zh-CN/WEBSITE-INTAKE-LEDGER.md`，并在开始/中途/结束交接中维护：
+
+- `selected_pages`：本次授权且实际进入选择集的页面；逐页记录 URL、表示、状态、字节/hash、sections/claims。
+- `blocked_pages`：属于范围但被 no-store/noindex/private、动态、登录、格式、预算或其他策略拒绝的页面；逐页记录 block code、事实依据和是否可重试。
+- `not_selected_pages`：discover 发现但未获得本次选择授权的页面；不能写成缺失或不存在。
+- `retryable_pages`：只有网络临时故障或条件经用户明确改变后才可重试；每次重试必须重新核对 retention headers 和 robots。
+- `coverage_state`：只能是 `COMPLETE`、`SELECTED_PAGES_ONLY`、`PARTIAL` 或 `BLOCKED`。一页索引、若干索引链接或一批 claims 都不能自动升级为 `COMPLETE`。
+
+网站最终报告必须附 A–F：真实 site/snapshot、每页 CAS/hash、derive/FTS、evidence→produce claims、跨进程离线复用和覆盖状态。若有 blocked/not-selected 页面，必须列出它们以及重新尝试条件。no-store/noindex/private/noai 等硬限制不可通过脚本、代理、改头或伪造 content type 绕过；脚本只能执行正式 CLI 和记录公开响应。
+
+## 3. 每次任务的可执行检查单
 
 ### A. 开始前
 
@@ -97,7 +110,7 @@
 - 哪些内容仍未完成？是代码问题、证据不足还是第三方政策限制？
 - SourceLore_Data、CAS、凭据和用户 dirty worktree 是否保持未上传/未覆盖？
 
-## 3. 记忆与多代理协作
+## 4. 记忆与多代理协作
 
 代理之间不依赖聊天上下文。每个代理必须读取本文件和 `AGENT-MEMORY.json`，并通过 GitHub 分支/文件/PR 交接。每次交接必须包含：
 
@@ -130,7 +143,7 @@ claim_of_done:
 - 把 no-store/noindex/private 绕过去；
 - 使用 DeepSeek Harness。
 
-## 4. 日志维护格式
+## 5. 日志维护格式
 
 每个版本在 `CHANGELOG.md` 和记忆文件中至少记录：
 
@@ -145,7 +158,7 @@ claim_of_done:
 - 未完成事项与限制
 - 是否修改本地知识库或用户工作树
 
-## 5. 完成判据
+## 6. 完成判据
 
 任务只有同时满足以下条件才算完成：
 
