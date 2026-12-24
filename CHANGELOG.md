@@ -17,10 +17,10 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 ### 修复与优化
 
 - 把“代理不能只依赖当前对话、不能停在 PR、不能漏掉版本/日志/验收”的要求写入 GitHub：`docs/zh-CN/AGENT-MEMORY.json`、`docs/zh-CN/AGENT-HANDOFF.md` 和 `docs/zh-CN/VERSION-LEDGER.md`。
-- 为每个已发布版本记录原问题、修复、优化、关键文件、测试、CI、main 合并提交、Tag、Release、资产校验、安装器结果和限制；beta.1–beta.8 的历史台账可直接回查。
+- 为每个已发布版本记录原问题、修复、优化、关键文件、测试、CI、main 合并提交、Tag、Release、资产校验、安装器结果和限制；beta.1–beta.9 的历史台账可直接回查。
 - 将多代理交接改为文件协议：开始前读取记忆、交接、Skill、版本管理、发布闭环和更新日志；结束前必须回读 CI、合并、Tag、Release、ZIP、SHA256、RELEASE_INFO、安装器和 Latest。
 - 明确 GitHub repository 与 website site/snapshot 的身份边界，明确 SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不得进入 GitHub 或 Release ZIP。
-- 记录 PR #8（持久代理记忆/交接协议）和 PR #9（版本台账/发布追踪）带来的第一方文档闭环；不把未合并、未发布或仅本地数据写成已发布成果。
+- 记录 PR #8（持久代理记忆/交接协议）、PR #9（版本台账/发布追踪）、PR #11（防止 main 自引用）和 PR #12（beta9 闭环）带来的第一方文档闭环；不把未合并、未发布或仅本地数据写成已发布成果。
 
 ### 变更文件
 
@@ -34,7 +34,8 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 ### 验证边界
 
 - 本版本只更新第一方程序版本与协作/发布文档，不上传 SourceLore_Data、CAS、网站正文、凭据或用户本地脏工作树。
-- beta.9 在发布前必须以最终合并后的 main commit 回读记忆文件和版本台账；未完成 CI、合并、Tag、Release、资产和安装器回读时，不得报告已发布。
+- beta.9 已完成 CI → merge main → Tag → Release → 资产和安装器回读：PR #12 合并提交 `dc04e38378591b71955224017c902c6395be179d`，Tag/Release 为 `v0.1.0-beta.9`，Release workflow `51549918785` 成功。
+- Release ZIP 为 606,721 B，SHA-256 为 `e6fc482d75efa1952cdfcf12fa7c7e515b781e5ed0a0d3e2e43e7ce95e51d7fa`；`sha256sum -c`、隔离安装和 `doctor --expect-version 0.1.0-beta.9` 均通过。
 
 ### 代理记忆与协作闭环
 
