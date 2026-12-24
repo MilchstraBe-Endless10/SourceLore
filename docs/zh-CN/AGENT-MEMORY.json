@@ -8,6 +8,7 @@
     "docs/zh-CN/AGENT-HANDOFF.md",
     "docs/zh-CN/VERSION-LEDGER.md",
     "docs/zh-CN/WEBSITE-INTAKE-LEDGER.md",
+    "skill/sourcelore/references/intake-preflight.md",
     "skill/sourcelore/SKILL.md",
     "skill/sourcelore/references/release-and-finalization.md",
     "skill/sourcelore/references/product-acceptance.md",
@@ -17,7 +18,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.17",
+    "source_version": "0.1.0-beta.18",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -36,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta17 已发布预发布版并完成 CI、Release、资产/安装器/远程验收；beta15 仍是 GitHub Latest。beta17 修复完整树快照上限与 current_view 选取，main 之后的文档提交须继续实时回读。",
+    "last_audited_note": "beta18 增加新仓库强制 preflight：仅允许 beta17 clean install、官方 ZIP、doctor healthy 和全新独立 SOURCELORE_DATA_ROOT；dirty/behind 工作树及旧数据库必须拒绝。beta18 发布闭环完成后再补充 Tag/Release 实际回读。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -52,7 +53,28 @@
     "beta16_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16",
     "beta16_is_prerelease": true,
     "beta17_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17",
-    "beta17_is_prerelease": true
+    "beta17_is_prerelease": true,
+    "intake_preflight": {
+      "script": "tools/intake_preflight.py",
+      "reference": "skill/sourcelore/references/intake-preflight.md",
+      "required_cli_version": "0.1.0-beta.17",
+      "required_zip_sha256": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683",
+      "checks": [
+        "install.py doctor ok/healthy",
+        "CLI --version",
+        "ZIP SHA256SUMS and RELEASE_INFO",
+        "dirty/behind worktree reject",
+        "fresh empty SOURCELORE_DATA_ROOT",
+        "repository_id+commit_sha recorded and filtered"
+      ],
+      "fallback": "forbidden: no old beta, old database, or cross-repository semantic reuse",
+      "data_boundary": "preflight writes only .sourcelore-intake-preflight.json to the new root; SourceLore_Data is never uploaded",
+      "source_types": {
+        "github": "记录 repository_url/repository_id/commit_sha，并走 GitHub CLI intake",
+        "website": "只记录 site_url，不生成 repository_id/commit_sha，并走 web namespace workflow"
+      },
+      "script_installed": "scripts/intake_preflight.py (same implementation as tools/intake_preflight.py in checkout)"
+    }
   },
   "version_history": [
     {
@@ -129,6 +151,11 @@
       "version": "0.1.0-beta.16",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复有证据的通用依赖/技术栈和安装环境问答误报 ENTITY_NOT_LOCATED；保留 graph_query_status=ENTITY_NOT_LOCATED，不伪造图关系；PR #31/#32、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.18",
+      "kind": "pending_prerelease",
+      "summary": "新增新仓库 beta17 强制前置门禁：校验 clean install、官方 ZIP/doctor、固定 repository_id/Commit、全新 SOURCELORE_DATA_ROOT 和双重身份过滤；dirty/behind 工作树、旧数据库及旧 Beta 回退均拒绝。待发布闭环完成后补 Tag/Release/资产回读。"
     },
     {
       "version": "0.1.0-beta.17",
