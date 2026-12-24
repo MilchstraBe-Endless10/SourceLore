@@ -10,14 +10,24 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
-## [0.1.0-beta.6] — 2026-12-24 (source candidate; no Tag or GitHub Release)
+## [0.1.0-beta.7] — 2026-12-24（已发布预览版）
+
+### 变更
+
+- 默认入口 `README.md` 改为简体中文，英文说明保留在 `README.en.md`，不再让英文页面成为仓库首页。
+- 新增 `docs/assets/sourcelore-logo.svg`：以“来源方块 + 证据轨道 + 可回查路径”为视觉母题的 SourceLore 标志，并在中英文首页同时引用。
+- 更新中文首页、中文安装与版本文档中的当前发行版本，修正此前仍显示旧版本号的问题。
+- 保留现有知识库数据、第三方快照与本地配置在仓库外，不把用户数据放入源码或发行包。
+
+
+## [0.1.0-beta.6] — 2026-12-24 (published prerelease)
 
 - New public static website source in the official Skill. Website IDs and immutable SHA-256 snapshots are separate from repository IDs, commits and Git objects. Website assets live locally in their own tables and CAS namespace; existing repository assets are not rewritten.
 - Bounded, explicit same-origin HTTPS document collection, robots and retention policy, page/byte/request budgets, structured partial results. No scripts, private origins, login, binary downloads or credential handling.
 - Offline passage derivation and precise citations; packet-bound dry-run and idempotent semantic production, offline query/answer, version diff and integrity auditing. Website evidence is documentary only. External projection is denied.
 - Updated Skill routing, installable workflow instructions and synthetic regression tests. No user knowledge, snapshots, actual target pages or secrets are included.
 
-## [0.1.0-beta.5] — 2026-12-24 (source candidate; no Tag or GitHub Release)
+## [0.1.0-beta.5] — 2026-12-24 (published prerelease)
 
 - The GitHub rate-limit preflight now uses the same process-scoped credential as metadata and blob requests. Denied or missing/malformed quota responses still stop the batch. `--no-token` explicitly suppresses environment credentials along the entire path; no rotation, quota override, or credential persistence.
 - CJK and long path-derived blob identities now use a deterministic ASCII fallback bound to repository, full commit, exact path and Git OID. Existing valid legacy IDs remain unchanged; no history rewrite, corpus migration or data upload.
@@ -25,7 +35,7 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - Skill instructions describe authenticated collection, partial outcomes and offline evidence verification. This change does not release upstream data, widen permissions, or add GitLab support.
 - Validation: all 127 test files selected by the release workflow passed in local isolated runs. The candidate Skill ZIP was verified, installed in a clean location and checked with the actual launcher; all 5 installed-CLI tests passed. No GitHub Actions result or live third-party traffic is implied.
 
-## [0.1.0-beta.4] — 2026-12-23 (source candidate; no Tag or GitHub Release)
+## [0.1.0-beta.4] — 2026-12-23 (published prerelease)
 
 ### Fixed / 修复内容
 
@@ -310,6 +320,11 @@ several coverage and distribution limits remain (see SECURITY.md, ROADMAP.md).
 - OpenBot / DSH / Hermes Skill discovery is host-dependent and verified only
   on the hosts documented in INSTALLATION.md.
 
-[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.2...HEAD
+[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.7...HEAD
 [0.1.0-beta.2]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.1
+
+[0.1.0-beta.7]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7
+[0.1.0-beta.6]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6
+[0.1.0-beta.5]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.5
+[0.1.0-beta.4]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.4

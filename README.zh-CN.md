@@ -1,9 +1,11 @@
-# SourceLore
+# 溯典 · SourceLore
 
-![SourceLore knowledge architecture](docs/assets/sourcelore-hero.svg)
+![溯典 SourceLore 标志](docs/assets/sourcelore-logo.svg)
+
+![溯典 SourceLore 知识架构](docs/assets/sourcelore-hero.svg)
 
 
-简体中文 · [English](README.md)
+简体中文（默认） · [English edition](README.en.md)
 
 > 面向 AI Agent 的本地、证据可核查的 GitHub 知识库：以固定 Commit 为版本基础，可离线查询，设计目标是"可审计"而非"说得像"。
 
@@ -93,7 +95,7 @@ python3 <skill-dir>/scripts/sourcelore.py <子命令> [选项]
 
 ## 五分钟快速安装与使用
 
-请先阅读[中文快速入门](docs/zh-CN/QUICKSTART.md) / [English Quick Start](docs/en/QUICKSTART.md)。**下面的 `sourcelore` 是 CLI 的简写，并不是克隆仓库后自动可用的系统命令。** 需要先完成 Skill 安装并定义 shell 函数，或直接运行 `python3 ~/.agents/skills/sourcelore/scripts/sourcelore.py`。已安装 Skill 必须能通过安装标记或 `SOURCELORE_PROJECT_ROOT` 找回工程根。
+默认请先阅读[中文快速入门](docs/zh-CN/QUICKSTART.md)；英文版见 [English Quick Start](docs/en/QUICKSTART.md)。**下面的 `sourcelore` 是 CLI 的简写，并不是克隆仓库后自动可用的系统命令。** 需要先完成 Skill 安装并定义 shell 函数，或直接运行 `python3 ~/.agents/skills/sourcelore/scripts/sourcelore.py`。已安装 Skill 必须能通过安装标记或 `SOURCELORE_PROJECT_ROOT` 找回工程根。
 
 ## 基础用法
 
@@ -163,7 +165,7 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 
 ## 文档导航
 
-| 简体中文 | English |
+| 简体中文（默认） | English edition |
 |---|---|
 | [需求规格](docs/zh-CN/REQUIREMENTS.md) | [Requirements](docs/en/REQUIREMENTS.md) |
 | [系统架构](docs/zh-CN/ARCHITECTURE.md) | [Architecture](docs/en/ARCHITECTURE.md) |
@@ -180,4 +182,4 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 
 ## 开发与贡献
 
-按文件逐个运行独立测试脚本（在测试目录内 `python3 <测试文件>`，并设 `PYTHONPATH=src`），与 CI 中的做法一致——多个文件在模块级调用 `sys.exit`，不兼容 `unittest discover`。发布安装器与 ZIP 自举由 `tests/release_installer/` 覆盖。此分支的源码版本与修复说明见 [CHANGELOG](CHANGELOG.md)。截至本轮验收，最近发布的预览版本为 `v0.1.0-beta.3`；独立 ZIP 内含自己的 `install.py`，仅下载 ZIP 的用户无须 Clone 仓库即可安装。不要把知识数据库、已捕获字节、第三方快照或本地配置提交进 Git。源码改动与 Skill 安装副本要保持同步。
+按文件逐个运行独立测试脚本（在测试目录内 `python3 <测试文件>`，并设 `PYTHONPATH=src`），与 CI 中的做法一致——多个文件在模块级调用 `sys.exit`，不兼容 `unittest discover`。发布安装器与 ZIP 自举由 `tests/release_installer/` 覆盖。此分支的源码版本与修复说明见 [CHANGELOG](CHANGELOG.md)。截至本轮验收，最近发布的预览版本为 `v0.1.0-beta.7`；独立 ZIP 内含自己的 `install.py`，仅下载 ZIP 的用户无须 Clone 仓库即可安装。不要把知识数据库、已捕获字节、第三方快照或本地配置提交进 Git。源码改动与 Skill 安装副本要保持同步。

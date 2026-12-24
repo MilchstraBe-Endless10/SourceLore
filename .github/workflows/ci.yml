@@ -141,7 +141,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           missing = []
-          for md in list(pathlib.Path("docs").rglob("*.md")) + [pathlib.Path("README.md"), pathlib.Path("README.zh-CN.md")]:
+          for md in list(pathlib.Path("docs").rglob("*.md")) + [pathlib.Path("README.md"), pathlib.Path("README.zh-CN.md"), pathlib.Path("README.en.md")]:
               text = md.read_text(encoding="utf-8", errors="ignore")
               for link in re.findall(r'\]\(([^)]+)\)', text):
                   if link.startswith(("http://", "https://", "#", "mailto:")):
