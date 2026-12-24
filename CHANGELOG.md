@@ -28,7 +28,10 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ### 发布状态
 
-- beta.14 当前为发布候选；必须完成 CI、合并 main、Tag、Release、资产 SHA256/RELEASE_INFO、安装器和远程回读后，才能报告已发布。
+- PR #24 已通过 CI `51569361339`，合并 main：`83b989e9c192b4262a3779828ce85161ddfd2682`。
+- Tag/Release workflow `51569765724` 已成功；Release `draft=false`、`prerelease=true`。
+- ZIP 610,784 B，SHA-256 `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14；ZIP 已包含 `references/sync-and-refresh.md`。
 
 ## [0.1.0-beta.13] — 2026-12-24（递归 GitHub 树覆盖判定修复）
 

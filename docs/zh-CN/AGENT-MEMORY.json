@@ -26,17 +26,17 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
+    "last_audited_main_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
-    "current_release_tag": "v0.1.0-beta.13",
-    "current_release_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
-    "audit_base_commit": "484589d3b5c3fb409c7e0c67cb63a0755de46ffe",
+    "current_release_tag": "v0.1.0-beta.14",
+    "current_release_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
+    "audit_base_commit": "83b989e9c192b4262a3779828ce85161ddfd2682",
     "current_ref": "main",
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta13 已完成 CI/merge/Tag/Release/资产/安装器/远程验收；beta14 用于同步历史台账和 ComfyArt 接入证据，发布后需再次实时回读 main/tag。",
+    "last_audited_note": "beta14 已完成 PR #24、CI、merge main、Tag、Release、ZIP/SHA256/RELEASE_INFO、隔离安装器和远程验收；每次后续任务仍需实时回读 main/tag。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -46,7 +46,9 @@
     "beta13_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13",
     "beta13_is_prerelease": true,
     "comfyart_github_intake": "repo 1417980343 @ 405be7cef79921e84d852fe871d7a2c9267dbdf4; 17/17 MDX verified, 116/116 sections, 7 semantic propositions; beta13 inspect COMPLETE/590 entries; offline answer network=0/writes=0.",
-    "comfyart_website_snapshot": "site web-cca2e5c3b818b2cac163a0867e0d5c9a; snapshot ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd; selected_pages_only (1 page/6 sections/3 claims); direct /zh pages blocked by no-store/noindex."
+    "comfyart_website_snapshot": "site web-cca2e5c3b818b2cac163a0867e0d5c9a; snapshot ws-ce0194d4ffc03e8458323b791559712fb2effef32d645804fab4c27e535a98dd; selected_pages_only (1 page/6 sections/3 claims); direct /zh pages blocked by no-store/noindex.",
+    "beta14_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14",
+    "beta14_is_prerelease": true
   },
   "version_history": [
     {
@@ -111,8 +113,8 @@
     },
     {
       "version": "0.1.0-beta.14",
-      "kind": "release_candidate",
-      "summary": "同步 beta10-beta13 的实际发布台账、ComfyArt GitHub/网站接入证据和最终验收字段；不上传 SourceLore_Data、CAS 或第三方正文。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；同步 beta10-beta13 实际台账并加入上游 GitHub/site snapshot 更新协议。PR #24、CI、Tag/Release、ZIP/SHA256、安装器和远程验收均已通过。"
     }
   ],
   "required_rules": [
