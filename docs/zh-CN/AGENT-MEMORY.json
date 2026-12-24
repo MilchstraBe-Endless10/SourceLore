@@ -17,7 +17,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.16",
+    "source_version": "0.1.0-beta.17",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -26,7 +26,7 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "64dc1ae54c6a1c3cf037e3abe656e19980be8349",
+    "last_audited_main_commit": "5ce9d41c800e08843c693f53ef2a493c7c08afd5",
     "last_audited_at": "2026-12-24",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.15",
@@ -36,7 +36,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta16 已发布预发布版并完成 CI、Release、资产/安装器/远程验收；beta15 仍是 GitHub Latest。beta16 修复通用依赖/技术栈问答路由，main 之后的文档提交须继续实时回读。",
+    "last_audited_note": "beta17 已发布预发布版并完成 CI、Release、资产/安装器/远程验收；beta15 仍是 GitHub Latest。beta17 修复完整树快照上限与 current_view 选取，main 之后的文档提交须继续实时回读。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -50,7 +50,9 @@
     "beta14_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14",
     "beta14_is_prerelease": true,
     "beta16_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16",
-    "beta16_is_prerelease": true
+    "beta16_is_prerelease": true,
+    "beta17_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17",
+    "beta17_is_prerelease": true
   },
   "version_history": [
     {
@@ -127,6 +129,11 @@
       "version": "0.1.0-beta.16",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复有证据的通用依赖/技术栈和安装环境问答误报 ENTITY_NOT_LOCATED；保留 graph_query_status=ENTITY_NOT_LOCATED，不伪造图关系；PR #31/#32、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.17",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复大仓库完整树上限与 current_view 快照选择，PR #37、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
     }
   ],
   "required_rules": [
@@ -238,5 +245,5 @@
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
   },
-  "source_version": "0.1.0-beta.16"
+  "source_version": "0.1.0-beta.17"
 }
