@@ -297,16 +297,36 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
 
 
 def _pick_snapshot(store, repository_id, commit_sha):
-    rows = store.conn.execute(
-        "SELECT asset_id FROM index_rows WHERE asset_type='repository_snapshot' "
-        "AND repository_id=?", (str(repository_id),)).fetchall()
-    for r in rows:
-        got = store.get_asset(r["asset_id"], verify=True)
+    """选择该仓库/Commit 的当前快照，而不是依赖历史 index_rows 顺序。
+
+    同一固定 Commit 可能保留旧的 PARTIAL/ROOT_ONLY 快照以及后续修复的
+    COMPLETE 快照。按 index_rows 插入顺序取第一条会把正文采集错误地绑定到
+    旧的 2000 条根层清单，导致核心路径被误报 PATH_NOT_IN_SNAPSHOT。优先读取
+    current_view 中最新的快照指针，并逐个校验 payload 的 Commit；历史库没有
+    current_view 时再按 index_rows 的 rowid 倒序回退。只读，不改资产。
+    """
+    rid, cid = str(repository_id), str(commit_sha)
+    candidates = []
+    try:
+        candidates = store.conn.execute(
+            "SELECT current_asset_id AS asset_id FROM current_view "
+            "WHERE repository_id=? AND logical_identity LIKE 'SL-SNAP-%' "
+            "ORDER BY updated_at DESC", (rid,)).fetchall()
+    except Exception:
+        candidates = []
+    if not candidates:
+        candidates = store.conn.execute(
+            "SELECT asset_id FROM index_rows "
+            "WHERE asset_type='repository_snapshot' AND repository_id=? "
+            "ORDER BY rowid DESC", (rid,)).fetchall()
+    for r in candidates:
+        aid = r["asset_id"]
+        got = store.get_asset(aid, verify=True)
         if not got.get("ok"):
             continue
         pl = (got["asset"] or {}).get("payload") or {}
-        if pl.get("commit_sha") == str(commit_sha):
-            return {"asset_id": r["asset_id"], "payload": pl}
+        if str(pl.get("commit_sha")) == cid:
+            return {"asset_id": aid, "payload": pl}
     return None
 
 
