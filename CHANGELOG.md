@@ -10,6 +10,9 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+- 网站来源正式支持站点明确允许保留的 `text/plain` / `text/markdown` 公共索引端点；仍硬拒绝 `no-store`、`private`、`noindex` 或 AI 输入拒绝。HTML、Markdown、TXT 均走同一快照、CAS、FTS、证据、语义、离线查询与审计闭环。
+- 新增 `tools/release_acceptance.py` 之外的网站文本适配回归测试；不把受保留策略拒绝的正文写入知识库。
+
 ## [0.1.0-beta.7] — 2026-12-24（当前 Latest 发行版）
 
 ### 变更

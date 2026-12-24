@@ -39,7 +39,7 @@ def doc_link(base,href):
     try: u=same(base,href)
     except (ValueError,SkillError): return None
     ext=urlsplit(u).path.rsplit("/",1)[-1]
-    if "." in ext and not ext.lower().endswith((".html",".htm")): return None
+    if "." in ext and not ext.lower().endswith((".html",".htm",".md",".markdown",".txt")): return None
     return u
 def disallowed_header(value):
     return bool(set(re.findall(r"[a-z]+",str(value or "").lower())) & DENIED)
@@ -103,8 +103,12 @@ class Reader:
             if r.status in {401,403,429} or r.status>=500:
                 self.closed=True;fail("SITE_HTTP_STOP",{"status":r.status,"retry_after":hs.get("retry-after")})
             if r.status!=200:return r.status,hs,b""
+            ctype=hs.get("content-type","").split(";")[0].strip().lower()
             if accept=="text/html":
-                if hs.get("content-type","").split(";")[0].strip().lower()!="text/html":fail("NOT_STATIC_HTML")
+                if ctype!="text/html":fail("NOT_STATIC_HTML")
+            elif accept=="document":
+                if ctype not in {"text/html","text/plain","text/markdown"}:fail("NOT_STATIC_DOCUMENT")
+            if accept in {"text/html","document"}:
                 if disallowed_header(hs.get("x-robots-tag")) or re.search(r"\b(no-store|private)\b",hs.get("cache-control",""),re.I):
                     fail("PAGE_RETENTION_DENIED")
                 _rules("Content-signal: "+hs.get("content-signal",hs.get("content-signals","")))
@@ -143,6 +147,24 @@ class Reader:
                     self.closed=True;fail("CRAWL_DELAY_REQUIRES_SCHEDULING")
                 self.delay=max(self.delay,d)
         self.rules=rules
+    def document(self,url):
+        """Fetch an explicitly public HTML/Markdown/plain-text document.
+
+        Text endpoints are accepted only when their response still permits
+        retention: no-store/private/noindex and explicit AI-input denials remain
+        hard stops. This never turns a denied HTML/Markdown page into a saved
+        body; it only supports public text indexes such as llms.txt.
+        """
+        self.robots();u=same(self.seed,url)
+        for i in range(3):
+            if not allowed(urlsplit(u).path,self.rules):fail("ROBOTS_PATH_DENIED")
+            st,h,raw=self.get(u,MAX_BYTES,"document")
+            if st in {301,302,303,307,308} and h.get("location"):
+                u=same(u,h["location"]);continue
+            if st!=200:fail("HTTP_NOT_OK",str(st))
+            if h.get("content-type","").split(";")[0].strip().lower() not in {"text/html","text/plain","text/markdown"}:fail("NOT_STATIC_DOCUMENT")
+            return u,h,raw
+        fail("REDIRECT_LIMIT")
     def page(self,url):
         self.robots();u=same(self.seed,url)
         for i in range(3):

@@ -5,7 +5,7 @@ import json
 import re
 from html.parser import HTMLParser
 from .transport import doc_link, disallowed_header, fail
-PARSER_VERSION="public-html-blocks/1"
+PARSER_VERSION="public-document-blocks/2"
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def object_hash(x):return digest(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
 BLOCK=set("address article blockquote dd details div dl dt figcaption h1 h2 h3 h4 h5 h6 li main ol p pre section summary table tr ul".split())
@@ -78,3 +78,42 @@ def extract(url,raw,ctype="text/html"):
         s.update(ordinal=i,normalized_start=start,normalized_end=start+len(s["body"]),text_sha256=digest(s["body"].encode()))
         start=s["normalized_end"]+1
     return {"title":title,"encoding":encoding,"sections":sections,"links":sorted(parser.links),"parser":PARSER_VERSION}
+
+
+def extract_text(url,raw,ctype="text/plain"):
+    """Extract a public Markdown/TXT endpoint without executing it."""
+    charset=re.search(r"charset\s*=\s*[\"']?([\w.-]+)",ctype,re.I)
+    name=charset.group(1) if charset else "utf-8-sig"
+    try:
+        encoding=codecs.lookup(name).name
+        if encoding not in {"utf-8","utf-8-sig","iso8859-1","cp1252","gb18030","gbk","big5","shift_jis"}:fail("UNSUPPORTED_PAGE_CHARSET")
+        text=raw.decode(encoding,"strict")
+    except (LookupError,UnicodeError):fail("UNSUPPORTED_PAGE_CHARSET")
+    lines=text.splitlines()
+    links=[]
+    for href in re.findall(r"\[[^\]]*\]\(([^)]+)\)",text):
+        try:
+            u=doc_link(url,href)
+        except Exception:
+            u=None
+        if u: links.append(u)
+    headings=[]
+    for i,line in enumerate(lines):
+        m=re.match(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$",line)
+        if m: headings.append((i,m.group(2).strip(),m.group(1)))
+    if not headings:
+        headings=[(0,"","")]
+    sections=[]
+    for n,(start,heading,level) in enumerate(headings):
+        end=headings[n+1][0] if n+1<len(headings) else len(lines)
+        body="\n".join(lines[start:end]).strip()
+        if not body: continue
+        sections.append({"heading":heading,"anchor":"","html_line":start+1,"html_column":1,"source_line":start+1,"source_column":1,"source_kind":"text","body":body})
+    if not sections or sum(len(x["body"]) for x in sections)<24:fail("STATIC_TEXT_UNAVAILABLE","No usable static text.")
+    title=(headings[0][1] if headings and headings[0][1] else (lines[0].strip() if lines else ""))[:240]
+    out=[];offset=0
+    for i,sec in enumerate(sections):
+        body=sec["body"]
+        sec.update(ordinal=i,normalized_start=offset,normalized_end=offset+len(body),text_sha256=digest(body.encode()))
+        out.append(sec);offset=sec["normalized_end"]+1
+    return {"title":title,"encoding":encoding,"sections":out,"links":sorted(set(links)),"parser":PARSER_VERSION}
