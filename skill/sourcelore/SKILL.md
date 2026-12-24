@@ -9,6 +9,21 @@ description: >
   不适用：需要模型推理/总结的开放式提问、私有仓库、需要修改远程仓库的操作。
 ---
 
+## 强制持久交接协议（每次任务开始前必读）
+
+在执行任何 SourceLore 代码、Skill、GitHub 仓库、公开网站、版本或发布任务前，必须先读取：
+
+1. `docs/zh-CN/AGENT-MEMORY.json`
+2. `docs/zh-CN/AGENT-HANDOFF.md`
+3. `skill/sourcelore/references/release-and-finalization.md`
+4. `skill/sourcelore/references/product-acceptance.md`
+5. `docs/zh-CN/VERSIONING.md`
+6. `docs/zh-CN/RELEASE-PROCESS.md`
+7. `CHANGELOG.md`
+
+代理不得依赖当前对话记忆。必须按交接协议报告当前 main commit、源码版本、Latest Release、来源类型、分支、测试、CI、合并、Tag、Release、资产校验和剩余限制。用户要求发布时，必须持续完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。知识数据库、CAS、第三方快照和凭据不进入 GitHub。不得使用 DeepSeek Harness。
+
+
 # SourceLore · 仓库与公开网站知识库 Skill
 
 ## 这是什么

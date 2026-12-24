@@ -1,0 +1,160 @@
+{
+  "schema": "sourcelore-agent-memory/1",
+  "language": "zh-CN",
+  "purpose": "所有执行 SourceLore 代码、Skill、网站/GitHub 接入、版本发布或验收的代理，开始前必须读取本文件和 AGENT-HANDOFF.md；本文件只记录第一方流程事实，不包含 SourceLore_Data、CAS 正文、凭据或用户本地路径。",
+  "as_of": "2026-12-24",
+  "read_order": [
+    "docs/zh-CN/AGENT-MEMORY.json",
+    "docs/zh-CN/AGENT-HANDOFF.md",
+    "skill/sourcelore/SKILL.md",
+    "skill/sourcelore/references/release-and-finalization.md",
+    "skill/sourcelore/references/product-acceptance.md",
+    "docs/zh-CN/VERSIONING.md",
+    "docs/zh-CN/RELEASE-PROCESS.md",
+    "CHANGELOG.md"
+  ],
+  "current_state": {
+    "main_commit": "aeb7f653b01543f0d39a54f3a8b33425ff4fd1de",
+    "source_version": "0.1.0-beta.8",
+    "latest_release": "v0.1.0-beta.7",
+    "latest_release_is_prerelease": false,
+    "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
+    "beta8_is_prerelease": true,
+    "source_of_truth": "GitHub main plus verified release/tag readback; local SourceLore_Data is authoritative for private knowledge data and is never committed.",
+    "deepseek_harness": "forbidden"
+  },
+  "version_history": [
+    {
+      "version": "0.1.0-beta.1",
+      "kind": "published",
+      "summary": "首个公开 Beta；统一版本源、MIT 许可、安装器、doctor、发行打包、SHA256 清单和最小 CI/release workflow；核心只读知识库管线可用，覆盖和分发仍有限。"
+    },
+    {
+      "version": "0.1.0-beta.2",
+      "kind": "published",
+      "summary": "修复 ZIP 自举安装器缺失；doctor 增加明确状态契约；补充离线安装验收和数据根隔离。"
+    },
+    {
+      "version": "0.1.0-beta.3",
+      "kind": "published",
+      "summary": "修复递归 Tree、content capture 预算覆盖、固定 Commit 契约、统一请求预算、跨源绑定、release ZIP/安装器/doctor；beta/rc/alpha 自动标记预发布。"
+    },
+    {
+      "version": "0.1.0-beta.4",
+      "kind": "published",
+      "summary": "修复固定提交派生与查询隔离、长正文分段 ID/索引回滚、离线 CAS 复用、证据与问答支持等级、飞书过滤、安装打包边界；明确退出 DeepSeek Bot 卡片/可视化目标。"
+    },
+    {
+      "version": "0.1.0-beta.5",
+      "kind": "published",
+      "summary": "统一限流凭据路径；中文/长路径稳定 ASCII Blob ID；显式采集失败返回非零和失败路径；完善 Skill 的认证采集、部分结果和离线验证规则。"
+    },
+    {
+      "version": "0.1.0-beta.6",
+      "kind": "published",
+      "summary": "新增公开静态网站 web 工作流：独立 site/snapshot ID、HTTPS 页面预算和保留策略、离线派生/证据/语义生产/query/answer/audit；网站数据与 GitHub 仓库命名空间分离。"
+    },
+    {
+      "version": "0.1.0-beta.7",
+      "kind": "published_latest",
+      "summary": "中文 README 作为默认入口，英文作为次级版；新增 SourceLore Logo；修正首页/安装/版本显示；Latest 指向 beta7；保留知识库数据、第三方快照和本地配置在仓库外。"
+    },
+    {
+      "version": "0.1.0-beta.8",
+      "kind": "published_prerelease",
+      "summary": "修复网站 representation 误报；增加 WEBSITE_USE_WEB_NAMESPACE 命名空间门禁；补齐网站 Skill/命令/A-F 文档和回归测试；保留 no-store/noindex/private/noai 等硬门禁。ComfyArt 仅公开 _llms/zh.txt 被捕获，受限页面不冒充完整覆盖。"
+    }
+  ],
+  "required_rules": [
+    "先读本文件、AGENT-HANDOFF、SKILL、release-and-finalization、product-acceptance、VERSIONING、RELEASE-PROCESS、CHANGELOG。",
+    "GitHub 仓库使用 repository_id + 固定 commit；网站使用 web site_id + immutable ws snapshot_id；不得混用或伪造。",
+    "知识数据库、CAS 正文、第三方快照、命题、凭据和本地配置不进入 GitHub 或 Release ZIP。",
+    "先做真实证据采集和完整性校验，再 semantic-evidence→semantic-produce；dry-run 不算持久化。",
+    "离线 query/answer/audit 必须在新进程验证网络=0、写入=0；ok=true 不能替代资产回读。",
+    "no-store/private/noindex/noarchive/nosnippet/noai/ai-input=no 是硬停止；不能代理、改头、把 Markdown/TXT 冒充 HTML 或伪造完整覆盖。",
+    "源码/Skill/文档改动必须有测试、CHANGELOG、版本记录和回读；用户要求发布时必须继续 CI→merge main→tag→Release→资产 SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。",
+    "beta/rc/alpha 默认 prerelease；Latest 只由非 prerelease 正式 Release 决定。源码版本与 Latest Release 必须分别回读。",
+    "每次任务结束必须报告：改了什么、优化什么、修了什么、版本、提交、CI、Release、日志、验证、未完成项和风险。",
+    "不得使用 DeepSeek Harness。"
+  ],
+  "reports_and_logs": {
+    "version_source": "src/skill_interface/version.py",
+    "changelog": "CHANGELOG.md",
+    "release_process": "docs/zh-CN/RELEASE-PROCESS.md",
+    "versioning": "docs/zh-CN/VERSIONING.md",
+    "contributing": "CONTRIBUTING.zh-CN.md",
+    "skill": "skill/sourcelore/SKILL.md",
+    "website_rules": "skill/sourcelore/references/websites.md",
+    "acceptance_script": "tools/release_acceptance.py",
+    "release_workflow": ".github/workflows/release.yml",
+    "required_release_artifacts": [
+      "RELEASE_INFO.json",
+      "SHA256SUMS.txt",
+      "Skill ZIP",
+      "安装器 doctor 输出"
+    ],
+    "required_log_fields": [
+      "版本",
+      "日期",
+      "问题",
+      "修复",
+      "优化",
+      "修改文件",
+      "测试",
+      "CI",
+      "提交",
+      "Tag",
+      "Release URL",
+      "资产校验",
+      "限制",
+      "是否合并 main"
+    ]
+  },
+  "handoff_contract": {
+    "before_work": [
+      "读取 read_order 所有文件",
+      "核对 main 当前 commit 与 version.py",
+      "读取最新 CHANGELOG/Release 状态",
+      "写入本次任务的 branch/intent/expected_outputs"
+    ],
+    "during_work": [
+      "每个子代理引用同一份文件和 branch/PR；发现冲突先记录，不覆盖用户 dirty worktree；代码/Skill/文档/测试分开核验"
+    ],
+    "before_done": [
+      "跑 targeted + clean CI-like tests",
+      "检查 GitHub diff、main merge、Tag/Release、资产 hash、安装器 doctor",
+      "新进程离线 query/answer/audit 验证",
+      "更新 CHANGELOG 与记忆/日志文件",
+      "报告可修复问题是否清零以及政策限制"
+    ],
+    "stop_conditions": [
+      "CI 失败未修复",
+      "Release 资产/hash/version 不一致",
+      "未合并 main",
+      "本地数据或凭据误入 Git",
+      "证据/权限/保留策略未满足"
+    ]
+  },
+  "collaboration": {
+    "rule": "多个代理不靠聊天上下文记忆；均读取本文件和 AGENT-HANDOFF，使用 GitHub 分支/文件/PR 交接。",
+    "roles": [
+      "release_guard",
+      "memory_and_docs",
+      "intake_and_evidence",
+      "test_and_acceptance"
+    ],
+    "required_handoff_fields": [
+      "task_id",
+      "source_type",
+      "scope",
+      "branch",
+      "base_commit",
+      "files_changed",
+      "tests",
+      "blockers",
+      "next_action",
+      "claim_of_done"
+    ],
+    "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
+  }
+}

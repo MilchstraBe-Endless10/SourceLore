@@ -10,6 +10,15 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
+### 代理记忆与协作闭环
+
+- 新增 `docs/zh-CN/AGENT-MEMORY.json`，集中记录项目规则、当前 main/版本/Latest、beta.1–beta.8 版本变更、发布守门路径、禁止事项和多代理交接字段。
+- 新增 `docs/zh-CN/AGENT-HANDOFF.md`，规定每个代理的强制读取顺序、可执行发布检查单、A–F 验收、日志字段、停止条件和“不能停在 PR”的完成判据。
+- Skill 入口、README 和发布文档均要求代理先读取同一份记忆与交接协议，减少忘记版本、日志、合并和资产验收的问题。
+- 本次只更新第一方代码/文档/测试规则；不提交 SourceLore_Data、CAS 正文、第三方快照、凭据或用户本地脏工作树。
+
+
+
 暂无。
 
 ## [0.1.0-beta.8] — 2026-12-24（网站验证边界修复）
