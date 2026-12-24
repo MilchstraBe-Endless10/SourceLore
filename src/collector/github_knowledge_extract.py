@@ -26,16 +26,27 @@ def _tree_paths_from_snapshot(store, repository_id, commit_sha):
     返回 (tree_paths:set, completeness:str)。没有完整清单时返回空集合 +
     'UNKNOWN'，让 resolver 诚实降级到 INSUFFICIENT_TREE_COVERAGE。
     """
-    rows = store.conn.execute(
-        "SELECT asset_id FROM index_rows WHERE asset_type='repository_snapshot' "
-        "AND repository_id=?", (str(repository_id),)).fetchall()
+    # 同一 Commit 可能同时保留旧的 PARTIAL 快照和后续 COMPLETE 修复快照。
+    # 必须按 current_view 当前指针优先，不得按 index_rows 插入顺序拿旧快照。
+    try:
+        rows = store.conn.execute(
+            "SELECT current_asset_id AS asset_id FROM current_view "
+            "WHERE repository_id=? AND logical_identity LIKE 'SL-SNAP-%' "
+            "ORDER BY updated_at DESC", (str(repository_id),)).fetchall()
+    except Exception:
+        rows = []
+    if not rows:
+        rows = store.conn.execute(
+            "SELECT asset_id FROM index_rows "
+            "WHERE asset_type='repository_snapshot' AND repository_id=? "
+            "ORDER BY rowid DESC", (str(repository_id),)).fetchall()
     paths, completeness = set(), "UNKNOWN"
     for r in rows:
         got = store.get_asset(r["asset_id"], verify=True)
         if not got.get("ok"):
             continue
         pl = (got["asset"] or {}).get("payload") or {}
-        if pl.get("commit_sha") != str(commit_sha):
+        if str(pl.get("commit_sha")) != str(commit_sha):
             continue
         completeness = pl.get("completeness_status") or "UNKNOWN"
         entries = pl.get("tree_entries")
