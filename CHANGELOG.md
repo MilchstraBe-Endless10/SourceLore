@@ -10,7 +10,12 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
-暂无。
+### 文档维护
+
+- 新增中文网站覆盖率/阻塞/授权日志模板 `docs/zh-CN/WEBSITE-COVERAGE-LOG.md`。
+- 记录 ComfyArt 当前为 `selected_pages_only`、部分可用：已保存公开 `/_llms/zh.txt`，17 个 `no-store/noindex` Markdown 页面仍未捕获。
+- 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
+- 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
 ## [0.1.0-beta.9] — 2026-12-24（代理记忆、版本台账与发布闭环）
 
