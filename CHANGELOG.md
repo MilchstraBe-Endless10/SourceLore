@@ -13,6 +13,7 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 ### 修复与优化
 
 - 新增 `tools/intake_preflight.py`：接入新仓库前强制校验 beta17 CLI、官方 ZIP SHA-256、安装目录 `doctor` 健康状态、固定 repository ID/Commit、数据根环境和工作树状态。
+- 将 GitHub tree 响应总字节上限从 4,000,000 提高到 8,000,000，仍保留有界请求/字节预算；避免约 4.26 MB 的合法树响应被错误判为 `BUDGET_EXCEEDED`。
 - dirty 或落后 `origin/main` 的 SourceLore 工作树、旧 `kb.db`/非空数据根、错误版本、错误 ZIP 或缺失固定 Commit 均返回明确非零错误并停止；不自动降级到旧 Beta 或旧数据库。
 - 通过后为每个新仓库生成独立 `.sourcelore-intake-preflight.json`，正式 CLI 才能在该空数据根创建新的 `kb.db`。
 - 强制记录 `repository_id + commit_sha` 双重过滤要求，避免跨仓库复用 Fact、Claim、Semantic Proposition 或正文索引。
