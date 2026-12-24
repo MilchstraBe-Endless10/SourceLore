@@ -276,10 +276,66 @@ def deep_answer(*, repository_id, question, data_root, commit_sha=None,
             # A general dependency question is not itself a graph entity.
             # Answer only from an actual persisted matching proposition; keep
             # graph failure explicit for queries naming a particular entity.
+            #
+            # Do not require ``knowledge_kind == dependency`` here. Semantic
+            # production may conservatively classify a proposition that
+            # explicitly discusses dependencies/tech-stack as ``architecture``
+            # (for example, when one proposition covers both architecture and
+            # dependencies). Requiring the enum caused safe, evidence-backed
+            # questions such as “技术栈和依赖是什么” to be reported as
+            # ENTITY_NOT_LOCATED even though persisted text evidence existed.
+            # The text check is intentionally narrow: it inspects only the
+            # proposition's subject/proposition, requires evidence, and never
+            # creates a graph result or claims an entity relationship.
             props = (result.get("semantic_knowledge") or {}).get("propositions") or []
-            if (intent == "forward_dependency" and not _entity_from_question(question)
-                    and any(p.get("knowledge_kind") == "dependency" and p.get("evidence")
-                            for p in props)):
+
+            def _is_dependency_text_proposition(p):
+                if not p.get("evidence"):
+                    return False
+                hay = " ".join(str(p.get(k) or "") for k in ("subject", "proposition")).lower()
+                if (p.get("knowledge_kind") == "dependency" or
+                        any(term in hay for term in ("依赖", "技术栈", "dependency", "tech stack"))):
+                    return True
+                # Installation/environment questions can use an evidence-backed
+                # install/configuration proposition even when its subject does
+                # not repeat the word “dependency”. Keep this tied to explicit
+                # installation/environment wording in the question.
+                qhay = str(question or "").lower()
+                return (p.get("knowledge_kind") == "install_configuration" and
+                        any(term in qhay for term in ("安装", "运行环境", "软件", "install", "runtime")) and
+                        any(term in hay for term in ("安装", "构建", "部署", "配置", "install", "build", "deploy", "config")))
+
+            def _candidate_is_documented_project_label(candidate):
+                """Allow a repository/product label, not an unresolved code target.
+
+                ``Tobs 依赖哪些软件`` contains the product label ``Tobs``;
+                the conservative extractor returns it as a candidate although
+                it is not a code-graph node. A path/symbol such as
+                ``src/ghost.js`` must never receive a project-level text answer
+                merely because a dependency proposition exists. Accept only
+                simple labels that are actually present in persisted evidence.
+                """
+                c = str(candidate or "").strip()
+                if not c or re.search(r"[./\\_]", c):
+                    return False
+                haystack_parts = []
+                for block in (result.get("blocks") or []):
+                    for key in ("body", "subject", "proposition", "heading"):
+                        value = block.get(key)
+                        if value:
+                            haystack_parts.append(str(value))
+                haystack = "\n".join(haystack_parts)
+                return bool(re.search(r"(?<![A-Za-z0-9_])" + re.escape(c) +
+                                      r"(?![A-Za-z0-9_])", haystack, re.I))
+
+            candidates = _entity_from_question(question)
+            generic_dependency = (
+                intent == "forward_dependency" and
+                not resolved and
+                (not candidates or
+                 all(_candidate_is_documented_project_label(e) for e in candidates)) and
+                any(_is_dependency_text_proposition(p) for p in props))
+            if generic_dependency:
                 result["query_status"] = "ANSWERED_TEXT_ONLY"
                 result["graph_query_status"] = "ENTITY_NOT_LOCATED"
                 result["limitations"].append("依赖回答来自持久化文字证据；未定位具体图实体。")
