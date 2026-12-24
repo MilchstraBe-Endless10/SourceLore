@@ -14,6 +14,10 @@ Beta.3 修复 GitHub 在线采集链路：正式 `analyze` 复用递归 `TreeCol
 
 beta.7 将仓库默认入口改为简体中文，并新增 SourceLore 独立标志 `docs/assets/sourcelore-logo.svg`。源码版本、Tag、GitHub Release 与 ZIP 内的 `RELEASE_INFO.json` 均应保持一致；本次变更不包含用户知识数据库、已捕获字节或本地配置。
 
+## 修订：`v0.1.0-beta.15`
+
+beta15 已按所有者明确授权切换为 GitHub 正式 Latest：`draft=false`、`prerelease=false`，`/releases/latest` 返回 beta15。beta15 的 ZIP、SHA256SUMS、RELEASE_INFO 和安装器资产保持原样；本次只切换 Release 可见性并同步发布自动化，未上传 SourceLore_Data 或第三方正文。
+
 ## 1. 两项独立决定
 
 - **第一方代码可见性/许可证**：SourceLore 自身代码以 [MIT 许可证](../../LICENSE) 发布（`Copyright (c) 2026 MilchstraBe-Endless10 (Cosmos)`）。把 GitHub 仓库改为 Public 是另一项由所有者决定的操作，本轮工程**未执行**。
