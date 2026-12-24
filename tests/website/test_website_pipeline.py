@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src
 import paths
 paths.ensure_import_path()
 from website import knowledge,store
-from website.extract import extract
+from website.extract import extract,extract_text
 from website.transport import Reader,_rules,allowed,canonical,doc_link
 from result import SkillError
 HOME="https://docs.example.org/"
@@ -18,12 +18,31 @@ class FixtureReader:
         if url.endswith("missing"):raise SkillError("not found",code="HTTP_NOT_OK")
         raw=self.content.encode();self.bytes+=len(raw)
         return url,{"content-type":"text/html; charset=utf-8"},raw
+class TextReader:
+    content="# ComfyArt: Chinese\n\n- [快速开始](https://docs.example.org/guide.md): 安装并打开画布。\n- [MCP](https://docs.example.org/mcp.md): 让客户端查看画布。\n".encode("utf-8")
+    def __init__(self,seed):self.requests=0;self.bytes=0;self.closed=False
+    def document(self,url):
+        self.requests+=1;self.bytes+=len(self.content)
+        return url,{"content-type":"text/plain; charset=utf-8","cache-control":"public"},self.content
+
 class Cases(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.d=pathlib.Path(self.t.name)
     def cap(self,extra=()):
         got=store.capture(self.d,HOME,extra,0,True,reader_factory=FixtureReader)
         return got["site_id"],got["snapshot_id"]
+    def test_public_markdown_and_text_indexes_are_extractable(self):
+        raw=b"# ComfyArt\n\n- [Chinese guide](https://docs.example.org/guide.md)\n- Public, self-hosted ComfyUI canvas.\n"
+        parsed=extract_text(HOME+"llms.txt",raw,"text/plain; charset=utf-8")
+        self.assertEqual(parsed["parser"],"public-document-blocks/2")
+        self.assertEqual(parsed["links"],[HOME+"guide.md"])
+        self.assertIn("Public, self-hosted",parsed["sections"][0]["body"])
+        r=Reader(HOME,sleep=lambda _:None);r.rules=[]
+        with patch.object(r,"get",return_value=(200,{"content-type":"text/plain; charset=utf-8","cache-control":"public"},raw)):
+            _,h,body=r.document(HOME+"llms.txt")
+        self.assertEqual(h["content-type"].split(";",1)[0],"text/plain")
+        self.assertEqual(body,raw)
+
     def test_static_html_not_executed_reference_position_unicode(self):
         r=extract(HOME,HTML.encode());self.assertEqual(r["links"],[HOME+"faq"]);s=r["sections"][0]
         self.assertNotIn("ignored",s["body"]);self.assertIn("中文",s["body"]);self.assertEqual(s["anchor"],"formats")
@@ -53,6 +72,13 @@ class Cases(unittest.TestCase):
     def test_unknown_writes_do_not_initialize_a_database(self):
         with self.assertRaises(SkillError):store.derive(self.d,"no-site","no-snapshot")
         self.assertFalse((self.d/"kb.db").exists())
+    def test_public_text_capture_derivation_and_audit(self):
+        got=store.capture(self.d,"https://docs.example.org/_llms/zh.txt",[],0,True,reader_factory=TextReader)
+        self.assertTrue(got["ok"]);self.assertEqual(got["pages"],1)
+        idx=store.derive(self.d,got["site_id"],got["snapshot_id"]);self.assertGreater(idx["sections"],0)
+        audit=store.audit(self.d,got["site_id"],got["snapshot_id"])
+        self.assertEqual(audit["verified_pages"],1);self.assertEqual(audit["verified_sections"],idx["sections"])
+
     def test_snapshot_idempotency_version_history_and_partial(self):
         site,ver=self.cap();again,v2=self.cap();self.assertEqual((site,ver),(again,v2))
         with patch.object(FixtureReader,"content",HTML.replace("blue","red")):_,v3=self.cap()

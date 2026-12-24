@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 from paths import DEFAULT_DATA_ROOT, db_path, guard_inside_project_db
 import blob_content_store as CAS
-from .extract import digest, extract, object_hash, PARSER_VERSION
+from .extract import digest, extract, extract_text, object_hash, PARSER_VERSION
 from .transport import Reader, MAX_PAGES, canonical, same, origin, doc_link, fail
 from result import SkillError
 
@@ -68,7 +68,9 @@ def capture(root,seed,pages,follow,authorized,reader_factory=Reader):
         if u in seen:continue
         seen.add(u)
         try:
-            final,h,raw=reader.page(u);parsed=extract(final,raw,h.get("content-type","text/html"))
+            fetch=getattr(reader,"document",None) or reader.page
+            final,h,raw=fetch(u);ctype=h.get("content-type","text/html").split(";",1)[0].strip().lower()
+            parsed=extract(final,raw,h.get("content-type","text/html")) if ctype=="text/html" else extract_text(final,raw,h.get("content-type","text/plain"))
             resolved[u]=final
             if final not in seen_final:
                 pg={"url":final,"sha256":digest(raw),"bytes":len(raw),"content_type":h.get("content-type","text/html"),"title":parsed["title"]}
@@ -85,7 +87,7 @@ def capture(root,seed,pages,follow,authorized,reader_factory=Reader):
     if not records:fail("WEB_CAPTURE_EMPTY",{"failures":failed,"network_requests":reader.requests})
     m={"schema":"website-snapshot/1","seed":seed,"selected":p["explicit_pages"],"page_limit":p["page_limit"],
        "discovery":bool(follow),"resolved_urls":resolved,"pages":sorted(records,key=lambda x:x["url"]),"failures":failed,
-       "representation":"public_static_html","policy":"internal-evidence-only/1","copy_permitted":False,"distribution_allowed":False}
+       "representation":"public_static_documents","policy":"internal-evidence-only/1","copy_permitted":False,"distribution_allowed":False}
     ver=version(site,m)
     with connect(root,write=True,initialize=True) as c:
         for pg in records:
@@ -100,7 +102,8 @@ def capture(root,seed,pages,follow,authorized,reader_factory=Reader):
 def expected(root,site,ver,m):
     out=[]
     for pg in m["pages"]:
-        ex=extract(pg["url"],read_raw(root,pg),pg["content_type"])
+        ctype=pg["content_type"].split(";",1)[0].strip().lower()
+        ex=extract(pg["url"],read_raw(root,pg),pg["content_type"]) if ctype=="text/html" else extract_text(pg["url"],read_raw(root,pg),pg["content_type"])
         for sec in ex["sections"]:
             ref={k:v for k,v in sec.items() if k!="body"}
             ref.update(site_id=site,snapshot_id=ver,url=pg["url"],title=pg["title"],page_sha256=pg["sha256"],

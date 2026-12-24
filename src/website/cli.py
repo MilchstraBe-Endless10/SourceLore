@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from result import SkillError
 from . import store, knowledge
-from .extract import extract
+from .extract import extract, extract_text
 from .transport import Reader, fail
 
 def register(sub):
@@ -27,7 +27,8 @@ def run(a,root):
     act=a.web_action
     if act=="plan":return store.plan(a.url,a.page,a.follow)
     if act=="discover":
-        r=Reader(a.url);u,h,raw=r.page(a.url);p=extract(u,raw,h.get("content-type","text/html"))
+        r=Reader(a.url);u,h,raw=r.document(a.url);ctype=h.get("content-type","text/html").split(";",1)[0].strip().lower()
+        p=extract(u,raw,h.get("content-type","text/html")) if ctype=="text/html" else extract_text(u,raw,h.get("content-type","text/plain"))
         return {"url":u,"title":p["title"],"links":p["links"],"headings":list(dict.fromkeys(s["heading"] for s in p["sections"]))[:80],"network_requests":r.requests,"wrote_assets":0}
     if act in ("capture","ingest"):
         out=store.capture(root,a.url,a.page,a.follow,a.allow_internal_capture)
