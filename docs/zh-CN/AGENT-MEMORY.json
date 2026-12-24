@@ -18,7 +18,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.20",
+    "source_version": "0.1.0-beta.21",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -37,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta20 修复通用架构问句将 Host/Client/Plugin 等普通术语误路由为源码图实体；只有明确图查询意图才解析实体，具体依赖/符号歧义安全门禁保留。beta19 的 preflight 显式 --required-version 仍用于新库版本门禁。",
+    "last_audited_note": "beta21 修复 beta20 preflight whitelist 遗漏；beta20/21 必须显式 --required-version，按各自 ZIP/RELEASE_INFO/doctor/CLI 校验，禁止旧版本回退。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -77,7 +77,9 @@
       "approved_versions": {
         "0.1.0-beta.17": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683",
         "0.1.0-beta.18": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509",
-        "0.1.0-beta.19": "20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc"
+        "0.1.0-beta.19": "20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc",
+        "0.1.0-beta.20": "e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b",
+        "0.1.0-beta.21": "SHA256SUMS-bound (self-release)"
       },
       "default_required_version": "0.1.0-beta.17"
     },
@@ -174,6 +176,11 @@
       "version": "0.1.0-beta.17",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复大仓库完整树上限与 current_view 快照选择，PR #37、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.21",
+      "kind": "pending_prerelease",
+      "summary": "修复 beta20 preflight whitelist 遗漏，增加显式 beta20/beta21 版本选择和独立 SHA/doctor/RELEASE_INFO 校验。"
     },
     {
       "version": "0.1.0-beta.20",
