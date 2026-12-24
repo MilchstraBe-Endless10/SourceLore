@@ -55,7 +55,7 @@ PYTHONPATH=src SOURCELORE_DATA_ROOT=<临时目录> python3 tests/<path>/test_<na
 
 ## 版本与发行
 
-版本遵循语义化版本，单一来源为 `src/skill_interface/version.py`。见[版本管理](docs/zh-CN/VERSIONING.md)、[升级与卸载](docs/zh-CN/UPGRADING.md)与[更新日志](CHANGELOG.md)。Release 由 `tools/build_release.py` 构建，仅在 CI 通过后发布。
+版本遵循语义化版本，单一来源为 `src/skill_interface/version.py`。见[版本管理](docs/zh-CN/VERSIONING.md)、[升级与卸载](docs/zh-CN/UPGRADING.md)、[版本发布闭环](docs/zh-CN/RELEASE-PROCESS.md)与[更新日志](CHANGELOG.md)。Release 由 `tools/build_release.py` 构建，仅在 CI 通过后发布；发布工作流还会自动回读 Release、资产、校验和、安装器与 Latest 状态。不要在 CI 成功或 PR 合并处提前宣称“已发布”。
 
 ## 许可边界
 
