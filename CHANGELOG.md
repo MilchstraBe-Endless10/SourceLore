@@ -17,6 +17,20 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.16] — 2026-12-24（依赖问答路由修复）
+
+### 修复与优化
+
+- 修复 `answer` 对通用依赖/技术栈问句的路由：当已持久化命题有证据但被保守归类为 `architecture` 时，返回 `ANSWERED_TEXT_ONLY`，不再误报 `ENTITY_NOT_LOCATED`。
+- 安装依赖/运行环境问句可复用有证据的 `install_configuration` 命题；图查询状态仍保留 `ENTITY_NOT_LOCATED`，不伪造静态图关系。
+- 只允许无实体或证据中明确出现的项目标签（如 Tobs）使用项目级文字兜底；未知文件/符号（如 `src/ghost.js`）继续诚实返回 `ENTITY_NOT_LOCATED`。
+- 新增隔离回归测试，验证 4 类问句的状态、图关系为空、网络请求为 0 且资产写入为 0。
+
+### 数据边界
+
+- 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
+- beta16 默认保持预发布；`v0.1.0-beta.15` 仍是 GitHub Latest，除非另有明确授权切换 Latest。
+
 ## [0.1.0-beta.14] — 2026-12-24（发布后版本台账与上游同步协议）
 
 ### 修复与优化
