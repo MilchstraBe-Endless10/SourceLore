@@ -50,6 +50,7 @@ class Cases(unittest.TestCase):
         with self.assertRaises(SkillError):extract(HOME,b'<html><main><script>nothing visible</script></main></html>')
         with self.assertRaises(SkillError):extract(HOME,HTML.replace('<title>',"<meta name='robots' content='noarchive'><title>").encode())
     def test_plan_scope_robots_permission_and_readonly(self):
+        self.assertEqual(store.plan(HOME, [], 0)["representation"], "public_static_documents")
         with self.assertRaises(SkillError):store.capture(self.d,HOME,[],0,False)
         with self.assertRaises(SkillError):store.plan(HOME,["https://other.example.org/"],0)
         self.assertIsNone(doc_link(HOME,"/samples.zip"));self.assertIsNone(doc_link(HOME,"/page?session=fixture"))

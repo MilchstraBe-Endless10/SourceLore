@@ -58,7 +58,7 @@ def plan(seed,pages,follow):
     if len(urls)>MAX_PAGES or (follow and follow<len(urls)):fail("PAGE_BUDGET_STOP")
     return {"source_type":"website","site_id":sid(seed),"seed":seed,"explicit_pages":urls,
             "page_limit":follow or len(urls),"scope":origin(seed),"network_requests":0,"wrote_assets":0,
-            "discovery":bool(follow),"representation":"public_static_html","copy_permitted":False,"distribution_allowed":False}
+            "discovery":bool(follow),"representation":"public_static_documents","copy_permitted":False,"distribution_allowed":False}
 def capture(root,seed,pages,follow,authorized,reader_factory=Reader):
     if not authorized:fail("INTERNAL_CAPTURE_AUTHORIZATION_REQUIRED")
     p=plan(seed,pages,follow);site=p["site_id"];seed=p["seed"];queue=list(p["explicit_pages"]);reader=reader_factory(seed)

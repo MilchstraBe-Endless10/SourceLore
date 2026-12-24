@@ -10,8 +10,22 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 ## [Unreleased]
 
-- 网站来源正式支持站点明确允许保留的 `text/plain` / `text/markdown` 公共索引端点；仍硬拒绝 `no-store`、`private`、`noindex` 或 AI 输入拒绝。HTML、Markdown、TXT 均走同一快照、CAS、FTS、证据、语义、离线查询与审计闭环。
-- 新增 `tools/release_acceptance.py` 之外的网站文本适配回归测试；不把受保留策略拒绝的正文写入知识库。
+暂无。
+
+## [0.1.0-beta.8] — 2026-12-24（网站验证边界修复）
+
+### 修复
+
+- 修正网站计划中的来源表示：HTML、Markdown、TXT 统一声明为 `public_static_documents`，不再把可保留的文本索引误报为仅支持 HTML。
+- 为仓库专用 `inspect`、`query`、`answer`、`semantic-query` 等入口增加网站命名空间门禁。传入 `web-...` 时明确返回 `WEBSITE_USE_WEB_NAMESPACE` 并提示使用 `web ... --snapshot ws-...`，不再把已存在的网站快照误报为仓库不存在或空语义结果。
+- 完善网站 Skill、命令参考和验收说明：明确 `web evidence → web produce → web claims` 语义流程、GitHub 与网站身份边界、A–F 验收口径以及 `selected_pages_only`/保留策略拒绝不等于完整覆盖。
+- 新增命名空间和网站计划回归测试；保留 `no-store`、`noindex`、`private`、`noai` 等站点保留策略硬门禁，不绕过第三方站点意愿。
+
+### 验证边界
+
+- ComfyArt 的公开 `_llms/zh.txt` 快照可在新进程中离线回读；17 个 `no-store`/`noindex` Markdown 页面仍不可捕获，不能冒充完整网站接入。
+- 网站命题仍是 `website_self_report`、`direct_text_only`、`not_runtime_tested`，不代表产品安装、MCP 或运行时功能已通过测试。
+- 本地 SourceLore_Data、CAS 正文、用户工作树和凭据不进入源码仓库或发行包。
 
 ## [0.1.0-beta.7] — 2026-12-24（当前 Latest 发行版）
 

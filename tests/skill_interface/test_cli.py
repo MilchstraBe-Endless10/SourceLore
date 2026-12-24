@@ -50,6 +50,23 @@ class TestCLI(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             paths.guard_inside_project_db(ROOT/"kb.db")
 
+    def test_website_ids_name_the_web_namespace(self):
+        """A web snapshot must not look like a missing GitHub repository."""
+        commands = (
+            ("inspect", "web-example"),
+            ("query", "web-example"),
+            ("answer", "web-example", "介绍网站"),
+            ("semantic-query", "web-example"),
+        )
+        for args in commands:
+            with self.subTest(args=args):
+                r = run(*args)
+                self.assertEqual(r.returncode, 3)
+                out = json.loads(r.stdout)
+                self.assertEqual(out["error"], "WEBSITE_USE_WEB_NAMESPACE")
+                self.assertEqual(out["detail"]["site_id"], "web-example")
+                self.assertIn("--snapshot", out["detail"]["next"])
+
 class TestInstall(unittest.TestCase):
     def test_installed_skill_exists(self):
         p = Path.home()/".agents"/"skills"/"sourcelore"/"SKILL.md"
