@@ -1,206 +1,185 @@
-# SourceLore
+# 溯典 · SourceLore
 
-![SourceLore knowledge architecture](docs/assets/sourcelore-hero.svg)
+![溯典 SourceLore 标志](docs/assets/sourcelore-logo.svg)
+
+![溯典 SourceLore 知识架构](docs/assets/sourcelore-hero.svg)
 
 
-[简体中文](README.zh-CN.md) · English
+简体中文（默认） · [English edition](README.en.md)
 
-> A local, evidence-grounded GitHub knowledge base for AI agents — versioned by fixed commit, queryable offline, and designed to be auditable rather than plausible.
+> 面向 AI Agent 的本地、证据可核查的 GitHub 知识库：以固定 Commit 为版本基础，可离线查询，设计目标是"可审计"而非"说得像"。
 
-SourceLore turns a public GitHub repository into a **versioned, queryable knowledge base**: it records verifiable "path-level observations" about a fixed commit, attaches facts, claims, verifications and evidence to them, and serves answers through a Skill + CLI that agents such as OpenBot, DSH and Hermes can call. It deliberately does **not** guess what a project does from its file names, and it does not execute third-party code.
+SourceLore 把一个公开 GitHub 仓库变成**版本化、可查询的知识库**：它记录某个固定 Commit 上可核验的"路径观察"，把 Fact、Claim、Verification 与 Evidence 挂接到这些观察上，并通过 Skill + CLI 供 OpenBot、DSH、Hermes 等 Agent 调用。它**不**从文件名猜测项目功能，也**不**执行第三方仓库代码。
 
-This repository contains **source code, documentation and tests only**. The knowledge database, captured content bytes, third-party snapshots and local caches are kept outside the repository and are excluded by `.gitignore`.
+本仓库只包含**源代码、文档和测试**。知识数据库、已捕获的内容字节、第三方快照与本地缓存都放在仓库之外，并由 `.gitignore` 排除。
 
-## Public website knowledge
+## 公开文档网站知识
 
-The Skill also accepts explicitly authorized public, static HTTPS documentation. Use the separate `web` entry point, not GitHub `analyze`: plan, capture representative pages, verify SHA-256 snapshots, derive and locate evidence, dry-run and persist cited claims, and query/audit offline. Website snapshots are not Git commits; website statements are not runtime tests. See the [website workflow](skill/sourcelore/references/websites.md).
+除了 GitHub 仓库，还可把明确授权的公开静态 HTTPS 官网与文档按网页快照入库。使用独立 `web` 入口：选页、定版采集、全文派生、证据包、语义命题 dry-run 和生产、离线回查与验收。网页快照不是 Git Commit，官网表述不是实机验证。参见[网站接入完整流程](skill/sourcelore/references/websites.md)。
 
-## Why SourceLore
+## 为什么需要 SourceLore
 
-One-shot LLM summaries of a repository are not reproducible, cannot be re-queried, and cannot show where a conclusion came from. SourceLore is built around a different idea:
+对仓库做一次性 LLM 总结不可复现、无法再次查询，也无法说明结论从何而来。SourceLore 基于另一套思路：
 
-- **Fix the version.** Knowledge is bound to a specific commit, not a moving branch, so a conclusion can be re-checked later against the same bytes.
-- **Observe, do not infer.** The collector records what is actually present (paths, README structure, manifest fields, source declarations); it does not claim runtime behaviour or test results it did not observe.
-- **Separate observation from judgment.** Facts (observations), Claims (propositions), Verifications (adjudications) and Evidence (locatable references) are distinct assets.
-- **Make the current view explicit.** Immutable historical assets are separated from the currently valid pointers, so a stale adjudication can never silently become today's answer.
-- **Stay offline-first.** Once a snapshot exists locally, queries make zero network requests.
+- **固定版本**：知识绑定到具体 Commit，而不是会移动的分支，因此日后可以对同一份字节复核结论。
+- **只观察，不推断**：采集器记录实际存在的东西（路径、README 结构、Manifest 字段、源码声明），不声称未观察到的运行时行为或测试结果。
+- **观察与判断分离**：Fact（观察）、Claim（命题）、Verification（裁决）、Evidence（可定位引用）是四类不同资产。
+- **当前视图显式化**：不可变历史资产与当前有效指针分离，过期裁决不会被悄悄当成今天的答案。
+- **离线优先**：快照一旦在本地，查询就是零网络请求。
 
-## Current status
+## 当前状态
 
-| Area | Status |
+| 领域 | 状态 |
 |---|---|
-| Repository registration, fixed commit, Git tree/blob identity | Implemented |
-| Path-observation facts, claims, verifications, evidence | Implemented |
-| Immutable A layer / current-pointer B layer / rebuildable index C layer | Implemented |
-| Content-level extraction (README, package.json, pyproject.toml) | Implemented |
-| Source knowledge (Python AST; JS/TS tree-sitter; tsconfig-aware module resolution) | Implemented |
-| Static module-relation ingest (P2-A: online/local/offline shared pipeline, honest status, idempotent backfill) | Implemented (full graph still limited to captured source) |
-| Project knowledge documents (`derive`) | Implemented |
-| Natural-language Q&A (`answer`, six intents) | Implemented |
-| CLI `card` output and Obsidian export | Implemented |
-| P0 trust-integrity rules (identity, evidence gating, view isolation) | Implemented |
-| Recursive subtree capture / full call graph / runtime analysis | Planned or blocked by API budget |
-| Public distribution | Blocked (`distribution_allowed=false`; internal preview only) |
+| 仓库登记、固定 Commit、Git Tree/Blob 身份 | 已实现 |
+| 路径观察 Fact、Claim、Verification、Evidence | 已实现 |
+| 不可变 A 层 / 当前指针 B 层 / 可重建索引 C 层 | 已实现 |
+| 内容级抽取（README、package.json、pyproject.toml） | 已实现 |
+| 源码知识（Python AST、JS/TS tree-sitter、tsconfig 感知的模块解析） | 已实现 |
+| 静态模块关系入库（P2-A：在线/本地/离线共享管线、诚实状态、幂等补全） | 已实现（完整图谱仍限于已采集源码） |
+| 项目知识文档（`derive`） | 已实现 |
+| 自然语言问答（`answer`，六类意图） | 已实现 |
+| CLI `card` 输出、Obsidian 导出 | 已实现 |
+| P0 可信性规则（身份、证据准入、视图隔离） | 已实现 |
+| 递归子目录采集 / 完整调用图 / 运行时分析 | 规划中，或受 API 预算阻断 |
+| 公开分发 | 阻断（`distribution_allowed=false`，仅内部预览） |
 
-Embedded cards and visual queries in DeepSeek Bot are no longer development or acceptance targets. The [earlier card acceptance record](progress/BOT-CARD-SOLVED-2026-11-20.md) is retained as history. Use `query` and `answer` for repository knowledge.
+DeepSeek Bot 内嵌卡片和 Bot 可视化查询已退出开发与验收范围。此前的[卡片验收记录](progress/BOT-CARD-SOLVED-2026-11-20.md)保留作历史参考；查询仓库知识仍使用 `query` 和 `answer`。
 
-Statuses follow the vocabulary `IMPLEMENTED` / `PARTIAL` / `PLANNED` / `BLOCKED` / `NOT_VERIFIED` used in the requirements document. See [docs/en/REQUIREMENTS.md](docs/en/REQUIREMENTS.md) for the per-feature matrix with source references.
+状态采用需求文档中的 `IMPLEMENTED` / `PARTIAL` / `PLANNED` / `BLOCKED` / `NOT_VERIFIED` 词汇。逐项状态与源码依据见 [需求规格](docs/zh-CN/REQUIREMENTS.md)。
 
-## Architecture at a glance
+## 架构概览
 
 ![SourceLore architecture](docs/assets/sourcelore-architecture.svg)
 
 
 ```mermaid
 flowchart LR
-    U[User / OpenBot / DSH / Hermes] --> S[SourceLore Skill]
+    U[用户 / OpenBot / DSH / Hermes] --> S[SourceLore Skill]
     S --> C[CLI: analyze / query / answer / derive / card]
-    C --> G[Collector: GitHub client, request budget, capture policy]
-    G --> P[Analyzers: content, Python AST, JS/TS tree-sitter, module resolution]
+    C --> G[采集器: GitHub 客户端、请求预算、采集授权]
+    G --> P[分析器: 内容、Python AST、JS/TS tree-sitter、模块解析]
     P --> E[Fact / Claim / Verification / Evidence]
-    E --> ST[(Storage: A immutable, B current pointers, C index)]
-    ST --> Q[Query / Answer / Derived views]
-    Q --> D[Project knowledge documents]
+    E --> ST[(存储: A 不可变、B 当前指针、C 索引)]
+    ST --> Q[Query / Answer / 派生视图]
+    Q --> D[项目知识文档]
 ```
 
-- **A layer** — immutable authoritative assets (`assets`), protected by database triggers.
-- **B layer** — the current view (`current_view`): which asset is valid now, versioned with compare-and-swap.
-- **C layer** — a rebuildable derived index (`index_rows`, FTS when available), never authoritative.
-- **D layer** — read-only query/answer projections and generated project documents.
+- **A 层**：不可变权威资产（`assets`），由数据库触发器保护。
+- **B 层**：当前视图（`current_view`），决定哪个资产当前有效，带版本 CAS。
+- **C 层**：可重建的派生索引（`index_rows`，可用时含 FTS），永不作为权威。
+- **D 层**：只读的查询/答案投影与生成的项目文档。
 
-See [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md) and [docs/en/DATA-MODEL.md](docs/en/DATA-MODEL.md).
+详见 [系统架构](docs/zh-CN/ARCHITECTURE.md) 与 [数据模型](docs/zh-CN/DATA-MODEL.md)。
 
-## Requirements
+## 运行环境
 
-- Python 3 (developed and tested on 3.14).
-- No external service is required for queries; queries are local and offline.
-- Optional: `tree-sitter` grammars for JS/TS source analysis, isolated in a project-local virtual environment (`requirements-treesitter.txt`). If unavailable, the parser reports `PARSER_UNAVAILABLE` rather than falling back to regex.
-- Optional: `GITHUB_TOKEN` to raise the GitHub API limit (unauthenticated 60 requests/hour). Never required for offline queries.
+- Python 3（开发与测试环境为 3.14）。
+- 查询不需要外部服务；查询是本地且离线的。
+- 可选：JS/TS 源码分析所需的 `tree-sitter` grammar，隔离在项目专用虚拟环境中（`requirements-treesitter.txt`）。缺失时解析器返回 `PARSER_UNAVAILABLE`，不用正则凑数。
+- 可选：`GITHUB_TOKEN` 用于提高 GitHub API 配额（未认证 60 次/小时）。离线查询从不要求它。
 
-There is no top-level `requirements.txt`; the CLI is launched directly from `skill/sourcelore/scripts/sourcelore.py`, which locates the project root itself (or via `SOURCELORE_PROJECT_ROOT`).
+仓库顶层没有 `requirements.txt`；CLI 直接从 `skill/sourcelore/scripts/sourcelore.py` 启动，脚本会自行定位工程根（也可用 `SOURCELORE_PROJECT_ROOT` 指定）。
 
-## Install the Skill
+## 安装 Skill
 
-Copy the `skill/sourcelore/` directory into the agent's skill directory (e.g. `~/.agents/skills/sourcelore/`). The Skill is discovered by the platform's filesystem mechanism; restart is not required. The CLI entry point is:
+把 `skill/sourcelore/` 目录复制到 Agent 的 Skill 目录（如 `~/.agents/skills/sourcelore/`）。Skill 由平台的文件系统发现机制加载，无需重启。CLI 入口：
 
 ```sh
-python3 <skill-dir>/scripts/sourcelore.py <subcommand> [options]
+python3 <skill-dir>/scripts/sourcelore.py <子命令> [选项]
 ```
 
-The data root is resolved in order: `--data-root` → `SOURCELORE_DATA_ROOT` → `~/.config/sourcelore/config.json` (`data_root`) → `~/.sourcelore/`. The database file `kb.db` is never written into the source repository.
+知识库数据根按 `--data-root` → `SOURCELORE_DATA_ROOT` → `~/.config/sourcelore/config.json` 的 `data_root` → `~/.sourcelore/` 解析。数据库文件 `kb.db` 永不写入源码仓库。
 
-See [docs/en/INSTALLATION.md](docs/en/INSTALLATION.md).
+见 [安装指南](docs/zh-CN/INSTALLATION.md)。
 
-## Five-minute setup
+## 五分钟快速安装与使用
 
-Start with the [English Quick Start](docs/en/QUICKSTART.md) / [中文快速入门](docs/zh-CN/QUICKSTART.md). **The `sourcelore` examples below are CLI shorthand, not a system binary installed by cloning this repository.** Install the Skill and create the shell function, or invoke `python3 ~/.agents/skills/sourcelore/scripts/sourcelore.py` directly. The installed launcher needs a root marker or `SOURCELORE_PROJECT_ROOT` to locate the source checkout.
+默认请先阅读[中文快速入门](docs/zh-CN/QUICKSTART.md)；英文版见 [English Quick Start](docs/en/QUICKSTART.md)。**下面的 `sourcelore` 是 CLI 的简写，并不是克隆仓库后自动可用的系统命令。** 需要先完成 Skill 安装并定义 shell 函数，或直接运行 `python3 ~/.agents/skills/sourcelore/scripts/sourcelore.py`。已安装 Skill 必须能通过安装标记或 `SOURCELORE_PROJECT_ROOT` 找回工程根。
 
-## Basic usage
+## 基础用法
 
 ```sh
-# What repositories are registered
+# 列出已登记仓库
 sourcelore repositories
 
-# Offline reuse requires a matching cached snapshot; first use --plan and then authorized online capture
+# 只在本地已有相应 Commit 快照时才能离线复用；首次采集请先运行 --plan 再按授权联网采集
 sourcelore analyze https://github.com/<owner>/<repo> --commit <sha> --offline
 
-# Inspect a repository's registered knowledge
+# 查看仓库已登记知识
 sourcelore inspect <repository_id>
 
-# Query observations / claims / content / source structure / module relations
+# 查询观察 / 命题 / 内容 / 源码结构 / 模块关系
 sourcelore query <repository_id> --commit <sha> --type claims
 sourcelore query <repository_id> --commit <sha> --type content --path README.md
 sourcelore query <repository_id> --commit <sha> --type code
 sourcelore query <repository_id> --commit <sha> --type relation
 sourcelore query <repository_id> --commit <sha> --type project
 
-# Backfill static module relations from already-captured bytes (offline, idempotent, zero network)
+# 从已捕获字节离线补全静态模块关系（幂等、零网络）
 sourcelore backfill-relations <repository_id> --commit <sha>
 
-# Natural-language project Q&A (content first, read-only)
+# 自然语言项目问答（内容优先、只读）
 sourcelore answer <repository_id> "介绍这个项目"
 sourcelore answer <repository_id> "怎么使用这个库"
 sourcelore answer <repository_id> "核心函数的实现是什么"
 
-# Regenerate derived project documents (D layer only)
+# 重新生成派生项目文档（仅 D 层）
 sourcelore derive <repository_id>
 
-# Render a knowledge card
+# 生成知识卡片
 sourcelore card --repository-id <repository_id> --claim-id <claim_id>
 ```
 
-Run `sourcelore help` or `sourcelore <subcommand> --help` for the authoritative option list. See [docs/en/USER-GUIDE.md](docs/en/USER-GUIDE.md).
+以 `sourcelore help` 或 `sourcelore <子命令> --help` 的输出为准。见 [使用手册](docs/zh-CN/USER-GUIDE.md)。
 
-## Evidence and trust
+## 证据与可信性
 
 ![SourceLore trust and evidence model](docs/assets/sourcelore-trust.svg)
 
 
-SourceLore separates three counts that must not be conflated: the number of immutable verification **assets**, the number of **current** adjudications adopted by the current view, and the number of **trustworthy findings** after evidence-integrity gating (with untrustworthy claims excluded). A `supported` verdict always carries a `review_status` (`pending_review` means a CLI adjudication, not human confirmation).
+SourceLore 严格区分三个不可混为一谈的计数：不可变 verification **资产数**、当前视图采纳的**当前裁决数**、证据完整性门禁后的**可采信 findings 数**（不可信 Claim 被排除）。任何 `supported` 都带 `review_status`：`pending_review` 表示 CLI 裁决，非人工确认。
 
-Key rules (enforced by `src/trust/policy.py`):
+关键规则（由 `src/trust/policy.py` 强制执行）：
 
-- A commit is trusted only if bound to a registered snapshot of that repository; a 40-hex placeholder such as `aaaa…` is never authenticated.
-- Claims and facts are identity-checked against the repository and commit; cross-repository commits are blocked.
-- Only the current view (`current_view`) decides today's valid assets; historical verdicts are never silently mixed in.
-- Evidence completeness is `FULLY_LOCATABLE`, `PARTIALLY_LOCATABLE` or `UNRESOLVED_NO_INTEGRITY`; an unresolvable reference downgrades a verdict to `insufficient_evidence`, never to `refuted`.
-- `ROOT_ONLY` means only the repository root was enumerated; it is never presented as full `COMPLETE` coverage. Missing content is "not analyzed", not "does not exist".
+- Commit 只有绑定到本仓库已登记快照才可信；像 `aaaa…` 这样的 40 位占位值永不认证。
+- Claim/Fact 按仓库与 Commit 做身份核对，跨仓库 Commit 被阻断。
+- 只有当前视图（`current_view`）决定今天的有效资产，历史裁决不会被悄悄混入。
+- 证据完整性为 `FULLY_LOCATABLE`、`PARTIALLY_LOCATABLE` 或 `UNRESOLVED_NO_INTEGRITY`；不可解析引用使裁决降级为 `insufficient_evidence`，绝不变为 `refuted`。
+- `ROOT_ONLY` 表示只枚举了仓库根目录，绝不表述为完整 `COMPLETE` 覆盖；缺少内容属于"未分析"，不是"不存在"。
 
-See [docs/en/SECURITY.md](docs/en/SECURITY.md) and [docs/zh-CN/DESIGN-RATIONALE.md](docs/zh-CN/DESIGN-RATIONALE.md).
+见 [安全与授权](docs/zh-CN/SECURITY.md) 与 [设计思路](docs/zh-CN/DESIGN-RATIONALE.md)。
 
-## License and public release
+## 许可证与公开发布
 
-SourceLore's **first-party code** is released under the [MIT License](LICENSE).
-You may use, copy, modify, merge, publish, distribute, sublicense and sell it,
-subject to the license terms. This is separate from two other decisions:
-**repository visibility** (the visibility change requires the owner's final
-approval) and the runtime `distribution_allowed=false` policy for captured
-**third-party knowledge output**, which remains closed. See
-[public release readiness](docs/en/PUBLIC-RELEASE.md) /
-[简体中文](docs/zh-CN/PUBLIC-RELEASE.md) and the license boundary in
-[SECURITY.md](docs/en/SECURITY.md).
+SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在许可证条款下使用、复制、修改、合并、发布、分发、再授权和销售。这与另外两项决定相互独立：**仓库可见性**（改为 Public 需所有者最终批准）和针对已采集**第三方知识输出**的运行时 `distribution_allowed=false` 策略（保持关闭）。见[公开发布核查](docs/zh-CN/PUBLIC-RELEASE.md) / [English](docs/en/PUBLIC-RELEASE.md) 及[安全与授权](docs/zh-CN/SECURITY.md)中的许可边界。
 
-## Limitations
+## 限制
 
-- Tree coverage is currently `ROOT_ONLY` for the registered repositories: subdirectories are not systematically captured.
-- No call graph, runtime behaviour or test-pass evidence is produced; the tool does not run repository code.
-- README analysis is structural (headings, links, code-block languages); functional semantics come only from quoted README text.
-- `answer` is deterministic retrieval and assembly — it does not call an LLM and does not perform open-ended reasoning.
-- Output is internal preview (`distribution_allowed=false`); distribution gates B-1/B-2/B-3 remain open.
-- Content is bounded by per-blob/per-batch budgets (256 KiB per blob, 2 MiB per batch, 32 candidate paths, 100 facts per file).
+- 当前已登记仓库的 Tree 为 `ROOT_ONLY`：子目录未被系统性采集。
+- 不产出调用图、运行时行为或测试通过证据；工具不运行仓库代码。
+- README 分析偏结构性（标题、链接、代码块语言），功能语义仅来自引用的 README 原文。
+- `answer` 是确定性检索与组装，不接 LLM，不做开放式推理。
+- 输出为内部预览（`distribution_allowed=false`），分发门禁 B-1/B-2/B-3 仍开放。
+- 内容受预算约束（单 Blob 256 KiB、单批 2 MiB、候选路径 32、单文件 100 Facts）。
 
-## Documentation
+## 文档导航
 
-| English | 简体中文 |
+| 简体中文（默认） | English edition |
 |---|---|
-| [Requirements](docs/en/REQUIREMENTS.md) | [需求规格](docs/zh-CN/REQUIREMENTS.md) |
-| [Architecture](docs/en/ARCHITECTURE.md) | [系统架构](docs/zh-CN/ARCHITECTURE.md) |
-| [Design rationale](docs/en/DESIGN-RATIONALE.md) | [设计思路](docs/zh-CN/DESIGN-RATIONALE.md) |
-| [Data model](docs/en/DATA-MODEL.md) | [数据模型](docs/zh-CN/DATA-MODEL.md) |
-| [Pipeline](docs/en/PIPELINE.md) | [处理流水线](docs/zh-CN/PIPELINE.md) |
-| [Installation](docs/en/INSTALLATION.md) | [安装指南](docs/zh-CN/INSTALLATION.md) |
-| [User guide](docs/en/USER-GUIDE.md) | [使用手册](docs/zh-CN/USER-GUIDE.md) |
-| [Security](docs/en/SECURITY.md) | [安全与授权](docs/zh-CN/SECURITY.md) |
-| [Testing](docs/en/TESTING.md) | [测试](docs/zh-CN/TESTING.md) |
-| [Roadmap](docs/en/ROADMAP.md) | [路线图](docs/zh-CN/ROADMAP.md) |
-| [Versioning](docs/en/VERSIONING.md) | [版本管理](docs/zh-CN/VERSIONING.md) |
-| [Upgrading](docs/en/UPGRADING.md) | [升级与卸载](docs/zh-CN/UPGRADING.md) |
-| [Changelog](CHANGELOG.md) | [更新日志](CHANGELOG.md) |
-| [Contributing](CONTRIBUTING.md) | [贡献指南](CONTRIBUTING.zh-CN.md) |
-| [Release artifacts](docs/en/RELEASE-ARTIFACTS.md) | [发行产物](docs/zh-CN/RELEASE-ARTIFACTS.md) |
-| [Public release readiness](docs/en/PUBLIC-RELEASE.md) | [公开发布核查](docs/zh-CN/PUBLIC-RELEASE.md) |
+| [需求规格](docs/zh-CN/REQUIREMENTS.md) | [Requirements](docs/en/REQUIREMENTS.md) |
+| [系统架构](docs/zh-CN/ARCHITECTURE.md) | [Architecture](docs/en/ARCHITECTURE.md) |
+| [设计思路](docs/zh-CN/DESIGN-RATIONALE.md) | [Design rationale](docs/en/DESIGN-RATIONALE.md) |
+| [数据模型](docs/zh-CN/DATA-MODEL.md) | [Data model](docs/en/DATA-MODEL.md) |
+| [处理流水线](docs/zh-CN/PIPELINE.md) | [Pipeline](docs/en/PIPELINE.md) |
+| [安装指南](docs/zh-CN/INSTALLATION.md) | [Installation](docs/en/INSTALLATION.md) |
+| [使用手册](docs/zh-CN/USER-GUIDE.md) | [User guide](docs/en/USER-GUIDE.md) |
+| [安全与授权](docs/zh-CN/SECURITY.md) | [Security](docs/en/SECURITY.md) |
+| [测试](docs/zh-CN/TESTING.md) | [Testing](docs/en/TESTING.md) |
+| [路线图](docs/zh-CN/ROADMAP.md) | [Roadmap](docs/en/ROADMAP.md) |
 
-Third-party sources and licensing notes are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). First-party code is MIT-licensed; captured third-party knowledge output and the user's database are not covered by that license and remain under the runtime `distribution_allowed=false` policy.
+第三方来源与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第一方代码采用 MIT 许可证；已采集的第三方知识输出与你的数据库不在该许可证范围内，仍受运行时 `distribution_allowed=false` 策略约束。
 
-## Development and contribution
+## 开发与贡献
 
-Run the standalone test scripts file-by-file (`python3 <test_file>` from the
-test directory, with `PYTHONPATH=src`), as encoded in CI — several files use
-module-level `sys.exit` and are not compatible with `unittest discover`. The
-release installer and ZIP self-bootstrap are covered by
-`tests/release_installer/`. See the [changelog](CHANGELOG.md) for this branch’s source version and fixes.
-At this checkpoint, the latest published prerelease is `v0.1.0-beta.3`; the
-standalone ZIP embeds its own `install.py`, so ZIP-only users can install
-without cloning the repository. Do not commit the knowledge database, captured
-bytes, third-party snapshots or local configuration. Keep source changes and
-Skill-installation copies in sync.
+按文件逐个运行独立测试脚本（在测试目录内 `python3 <测试文件>`，并设 `PYTHONPATH=src`），与 CI 中的做法一致——多个文件在模块级调用 `sys.exit`，不兼容 `unittest discover`。发布安装器与 ZIP 自举由 `tests/release_installer/` 覆盖。此分支的源码版本与修复说明见 [CHANGELOG](CHANGELOG.md)。截至本轮验收，最近发布的预览版本为 `v0.1.0-beta.7`；独立 ZIP 内含自己的 `install.py`，仅下载 ZIP 的用户无须 Clone 仓库即可安装。不要把知识数据库、已捕获字节、第三方快照或本地配置提交进 Git。源码改动与 Skill 安装副本要保持同步。

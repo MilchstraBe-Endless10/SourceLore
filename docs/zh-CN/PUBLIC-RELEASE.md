@@ -10,6 +10,10 @@ Beta.3 修复 GitHub 在线采集链路：正式 `analyze` 复用递归 `TreeCol
 
 后续补丁版修复了 beta.1 之后发现的两个安装缺陷：独立 Release ZIP 现在内含自己的 `install.py`（仅下载 ZIP 的用户无须 Git Clone 即可自举安装），`doctor` 改用明确的状态契约——损坏/缺失的安装不再被误报为健康，而未建立知识库仍视为正常。见 [CHANGELOG.md](../../CHANGELOG.md)、[RELEASE-ARTIFACTS.md](RELEASE-ARTIFACTS.md) 与 [INSTALLATION.md](INSTALLATION.md)。`v0.1.0-beta.1` 的 Tag 和 GitHub Release **未移动**；beta.2 是全新的 Tag 与 Release。宿主集成（OpenBot / DSH / Hermes）仍未实测——CLI 成功不代表宿主验收通过。
 
+## 修订：`v0.1.0-beta.7`
+
+beta.7 将仓库默认入口改为简体中文，并新增 SourceLore 独立标志 `docs/assets/sourcelore-logo.svg`。源码版本、Tag、GitHub Release 与 ZIP 内的 `RELEASE_INFO.json` 均应保持一致；本次变更不包含用户知识数据库、已捕获字节或本地配置。
+
 ## 1. 两项独立决定
 
 - **第一方代码可见性/许可证**：SourceLore 自身代码以 [MIT 许可证](../../LICENSE) 发布（`Copyright (c) 2026 MilchstraBe-Endless10 (Cosmos)`）。把 GitHub 仓库改为 Public 是另一项由所有者决定的操作，本轮工程**未执行**。
