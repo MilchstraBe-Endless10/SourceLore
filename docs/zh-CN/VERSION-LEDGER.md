@@ -25,16 +25,19 @@
 | [v0.1.0-beta.15](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15) | [fb4c8cfc](https://github.com/MilchstraBe-Endless10/SourceLore/commit/fb4c8cfcd42a9a322b7aae631408dc6db0ca1803) | **正式 Latest** | 610,782 B | 2026-12-24 |
 | [v0.1.0-beta.16](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16) | [64dc1ae5](https://github.com/MilchstraBe-Endless10/SourceLore/commit/64dc1ae54c6a1c3cf037e3abe656e19980be8349) | prerelease | 611,910 B | 2026-12-24 |
 | [v0.1.0-beta.17](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17) | [5ce9d41c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/5ce9d41c800e08843c693f53ef2a493c7c08afd5) | prerelease | 612,584 B | 2026-12-24 |
+| [v0.1.0-beta.18](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.18) | [4111e8ea](https://github.com/MilchstraBe-Endless10/SourceLore/commit/4111e8ea2838a417c1e796ba9777bce9836adf08) | prerelease | 619,853 B | 2026-12-24 |
+| [v0.1.0-beta.19](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.19) | [7c53519a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/7c53519a912021f0e72aa1a4a268600b31e7e2d9) | prerelease | 620,315 B | 2026-12-24 |
+| **v0.1.0-beta.20** | 待合并/发布 | prerelease | 待生成 | 2026-12-25 |
 
 ## 新仓库接入强制门禁（当前源码规则）
 
-门禁版本选择：默认 `--required-version 0.1.0-beta.17`；需要 beta18 tree-budget 修复的任务必须显式 `--required-version 0.1.0-beta.18`。版本不匹配时停止，不自动回退。
+门禁版本选择：默认 `--required-version 0.1.0-beta.17`；需要 beta18 tree-budget 修复的任务必须显式 `--required-version 0.1.0-beta.18`。beta19 提供显式版本选择门禁。版本不匹配时停止，不自动回退。
 
-每个新仓库在正式 intake 前必须执行 `tools/intake_preflight.py` 并读取 `skill/sourcelore/references/intake-preflight.md`。门禁校验已验证的 beta17 clean install、官方 ZIP/`doctor`、固定 `repository_id + commit_sha`、干净工作树和全新的 `SOURCELORE_DATA_ROOT`；旧 `kb.db`、dirty/behind 工作树、旧 Beta 回退及跨库语义复用都会被拒绝。门禁通过后才允许正式 `analyze → capture → derive → semantic → query/answer/audit`。该规则的 beta18 发布状态需以 GitHub Tag/Release 实际回读为准，不能提前写成已发布版本。
+每个新仓库在正式 intake 前必须执行 `tools/intake_preflight.py` 并读取 `skill/sourcelore/references/intake-preflight.md`。门禁校验已验证的 beta17 clean install、官方 ZIP/`doctor`、固定 `repository_id + commit_sha`、干净工作树和全新的 `SOURCELORE_DATA_ROOT`；旧 `kb.db`、dirty/behind 工作树、旧 Beta 回退及跨库语义复用都会被拒绝。门禁通过后才允许正式 `analyze → capture → derive → semantic → query/answer/audit`。beta17、beta18、beta19 的发布状态已由 GitHub Tag/Release 回读确认；后续版本仍必须在 Tag/Release 完成后回写本台账。
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
-所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16、beta17 均为预发布版，不抢占 Latest。
+所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16–beta20 均为预发布版，不抢占 Latest。
 
 ### v0.1.0-beta.10：GitHub 传输不完整读取修复（已发布预发布版）
 
@@ -95,6 +98,25 @@
 - ZIP：611,910 B；SHA-256：`b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装和 `doctor ok=true/healthy=true` 已回读。
 - 远程 `release_acceptance.py remote`：`ok=true`、`latest=false`、`prerelease=true`；默认 `/releases/latest` 仍为 beta15。
 - 不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
+
+### v0.1.0-beta.20：通用架构问句图实体路由修复（待发布）
+
+- 修复通用架构问句把 `Host`、`Client`、`Plugin` 等普通术语误当作源码图实体，导致有文字证据的回答错误返回 `ENTITY_AMBIGUOUS`。
+- 只有符号、正向/反向依赖和多跳路径问句进入图实体解析；未知文件/歧义端点仍保持原安全门禁。
+- 回归测试覆盖重复 `Client` 路径；OpenBot 固定提交真实离线问答现返回 `ANSWERED_TEXT_ONLY`，网络/写入仍为 0。
+- 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+
+### v0.1.0-beta.19：preflight 显式版本选择（已发布预发布版）
+
+- main/Tag 提交：`7c53519a912021f0e72aa1a4a268600b31e7e2d9`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.19；ZIP 620,315 B，SHA-256 `20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc`。
+- `--required-version` 明确选择 beta18/beta17，禁止版本自动回退。
+
+### v0.1.0-beta.18：大树响应预算与新库前置门禁（已发布预发布版）
+
+- main/Tag 提交：`4111e8ea2838a417c1e796ba9777bce9836adf08`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.18；ZIP 619,853 B，SHA-256 `7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509`。
+- 独立提高 tree fetch 上限并强制 clean install、fresh DATA_ROOT、固定 repository/commit 绑定。
 
 ### v0.1.0-beta.17：递归树快照与当前快照选择修复（已发布预发布版）
 

@@ -186,7 +186,20 @@ def deep_answer(*, repository_id, question, data_root, commit_sha=None,
             pass  # 补充关系查询失败不影响主来源答案
 
         intent = result["deep_intent"]
-        entities = _entity_from_question(question)
+        # Only graph-oriented intents should resolve tokens as code entities.
+        # General/architecture questions often contain ordinary product
+        # vocabulary such as ``Host``, ``Client`` or ``Plugin``.  Resolving
+        # those words against the source graph can find unrelated vendor
+        # paths (or multiple ``Client`` paths) and incorrectly turn an
+        # otherwise valid text answer into ENTITY_AMBIGUOUS.  Graph evidence
+        # remains available when the user explicitly asks for a symbol,
+        # dependency, reverse dependency, or path query.
+        graph_intents = {
+            "symbol_lookup", "forward_dependency", "reverse_dependency",
+            "multi_hop",
+        }
+        entities = (_entity_from_question(question)
+                    if intent in graph_intents else [])
         resolved = []
         for e in entities:
             r = GQ.resolve_entity(idx, e)

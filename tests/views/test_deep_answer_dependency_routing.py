@@ -34,6 +34,7 @@ def _base(proposition, *, body=""):
         "ok": True,
         "repository_id": RID,
         "commit_sha": COMMIT,
+        "intent": "architecture",
         "blocks": ([{"body": body}] if body else []),
         "semantic_knowledge": {"propositions": [proposition]},
         "supplement_sources": [],
@@ -51,13 +52,13 @@ def _prop(*, kind="architecture", subject="依赖 技术栈",
 
 
 class DependencyRoutingTests(unittest.TestCase):
-    def run_question(self, question, base):
+    def run_question(self, question, base, *, graph_nodes=None):
         with tempfile.TemporaryDirectory() as td:
             graph_path = (Path(td) / "派生视图" / RID / COMMIT / "code-graph.json")
             graph_path.parent.mkdir(parents=True)
             graph_path.write_text(json.dumps({
                 "repository_id": RID, "commit_sha": COMMIT,
-                "nodes": [], "edges": [],
+                "nodes": graph_nodes or [], "edges": [],
             }), encoding="utf-8")
             fake_ka = types.ModuleType("knowledge_answer")
             fake_ka.answer = lambda **_: base
@@ -90,6 +91,25 @@ class DependencyRoutingTests(unittest.TestCase):
         r = self.run_question("src/ghost.js 的静态依赖", _base(_prop()))
         self.assertEqual(r["query_status"], "ENTITY_NOT_LOCATED")
         self.assertFalse(r["graph_results"])
+
+    def test_general_architecture_question_ignores_incidental_graph_vocabulary(self):
+        # ``Client`` is both a normal architecture term and an ambiguous
+        # basename in this synthetic graph.  A general architecture question
+        # must answer from text evidence, not route the word into graph
+        # resolution and report a false ENTITY_AMBIGUOUS.
+        graph_nodes = [
+            {"id": "client-a", "node_type": "file",
+             "path": "vendor/a/Client"},
+            {"id": "client-b", "node_type": "file",
+             "path": "vendor/b/Client"},
+        ]
+        r = self.run_question(
+            "运行时架构与 Host/Client/Plugin 边界是什么？",
+            _base(_prop()), graph_nodes=graph_nodes)
+        self.assertEqual(r["base_intent"], "architecture")
+        self.assertEqual(r["query_status"], "ANSWERED_TEXT_ONLY")
+        self.assertEqual(r["resolved_entities"], [])
+        self.assertEqual(r["ambiguous_entities_blocked"], [])
 
 
 if __name__ == "__main__":

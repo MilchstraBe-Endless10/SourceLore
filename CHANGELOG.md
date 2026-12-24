@@ -8,6 +8,19 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.20] — 2026-12-25（架构问答图实体路由修复）
+
+### 修复与优化
+
+- 修复 `deep_answer` 将通用架构问句中的 `Host`、`Client`、`Plugin` 等普通术语误当作源码图实体解析的问题。多个第三方路径包含同名 `Client` 时，原本会把有文字证据的架构回答错误标为 `ENTITY_AMBIGUOUS`。
+- 只有明确的符号、正向/反向依赖或多跳路径问句才进入图实体解析；架构/介绍等通用问句继续只从已持久化证据回答，不降低具体实体查询的歧义安全门禁。
+
+### 验证与数据边界
+
+- 新增回归测试，覆盖含有歧义 `Client` 路径的架构问句；图查询仍保持未知文件、歧义端点不选第一个候选的既有行为。
+- 使用固定 OpenBot 提交 `b29e8270b5d17aec1e4470f0977bd5f287a53302` 的真实离线数据库复测：`运行时架构与 Host/Client/Plugin 边界是什么？` 现在返回 `ANSWERED_TEXT_ONLY`，`resolved_entities=[]`，网络请求和资产写入仍为 0。
+- 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
 ## [0.1.0-beta.19] — 2026-12-24（preflight 版本显式选择）
 
 ### 修复与优化
