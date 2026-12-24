@@ -282,4 +282,12 @@
 - 预发布 beta.8 已发布但不是 Latest；当前 Latest 是正式的 beta.7。
 - 历史开发分支上的未发布功能不得写进 beta 版本成果。
 
+## 7. 网站接入交接索引
+
+网站来源不属于软件版本资产，但网站任务的覆盖状态必须可回查。完整的 selected/blocked/not-selected/retryable 页面规则和 ComfyArt 当前基线见 [网站接入交接台账](WEBSITE-INTAKE-LEDGER.md)。
+
+当前 ComfyArt 只能记录为 `SELECTED_PAGES_ONLY`：公开 `/_llms/zh.txt` 已有 site/snapshot、CAS、6 sections、5 claims 和离线审计；`/zh` 与 17 个 `/zh/*.md` 页面仍因 no-store/noindex 未捕获。未取得新的保留授权或公开可保存表示前，不得把它写成完整官网接入，也不得自动重试硬阻塞页面。
+
+网站交接必须独立使用 `site_id + snapshot_id`，不得写入版本表中的 GitHub repository/commit 字段；网站正文、CAS 和命题仍只留在本地 SourceLore_Data。
+
 _Last checked from GitHub main and Release pages: 2026-12-24 UTC._

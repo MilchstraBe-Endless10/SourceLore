@@ -7,6 +7,7 @@
     "docs/zh-CN/AGENT-MEMORY.json",
     "docs/zh-CN/AGENT-HANDOFF.md",
     "docs/zh-CN/VERSION-LEDGER.md",
+    "docs/zh-CN/WEBSITE-INTAKE-LEDGER.md",
     "skill/sourcelore/SKILL.md",
     "skill/sourcelore/references/release-and-finalization.md",
     "skill/sourcelore/references/product-acceptance.md",
@@ -95,7 +96,8 @@
     "每次任务结束必须报告：改了什么、优化什么、修了什么、版本、提交、CI、Release、日志、验证、未完成项和风险。",
     "不得使用 DeepSeek Harness。",
     "每次版本更新必须同步 VERSION-LEDGER.md 与 AGENT-MEMORY.json，并在发布前回读两者与 main/version.py 一致。",
-    "每次开始和发布前必须从 GitHub 回读 origin/main 与目标 Tag；记忆文件中的 last_audited_main_commit 不是实时指针。"
+    "每次开始和发布前必须从 GitHub 回读 origin/main 与目标 Tag；记忆文件中的 last_audited_main_commit 不是实时指针。",
+    "网站任务必须维护 selected_pages、blocked_pages、not_selected_pages、retryable_pages 和 coverage_state；一页索引不得被报告为完整网站。no-store/noindex/private 等硬阻塞不得脚本绕过，只有保留策略改变或明确授权后才可新建受控 snapshot。"
   ],
   "reports_and_logs": {
     "version_source": "src/skill_interface/version.py",
@@ -131,14 +133,16 @@
       "是否合并 main"
     ],
     "version_ledger": "docs/zh-CN/VERSION-LEDGER.md",
-    "main_pointer_note": "last_audited_main_commit 仅为带时间的审计基线；实时 main 必须通过 GitHub/ git ls-remote 回读。"
+    "main_pointer_note": "last_audited_main_commit 仅为带时间的审计基线；实时 main 必须通过 GitHub/ git ls-remote 回读。",
+    "website_intake_ledger": "docs/zh-CN/WEBSITE-INTAKE-LEDGER.md"
   },
   "handoff_contract": {
     "before_work": [
       "读取 read_order 所有文件",
       "核对 main 当前 commit 与 version.py",
       "读取最新 CHANGELOG/Release 状态",
-      "写入本次任务的 branch/intent/expected_outputs"
+      "写入本次任务的 branch/intent/expected_outputs",
+      "网站任务先读取 WEBSITE-INTAKE-LEDGER，并在交接记录中列出 selected/blocked/not-selected/retryable 页面"
     ],
     "during_work": [
       "每个子代理引用同一份文件和 branch/PR；发现冲突先记录，不覆盖用户 dirty worktree；代码/Skill/文档/测试分开核验"
@@ -149,7 +153,8 @@
       "新进程离线 query/answer/audit 验证",
       "更新 CHANGELOG 与记忆/日志文件",
       "更新 CHANGELOG、VERSION-LEDGER 与 AGENT-MEMORY，并回读版本一致性",
-      "报告可修复问题是否清零以及政策限制"
+      "报告可修复问题是否清零以及政策限制",
+      "网站 A-F 报告必须回读覆盖状态；selected_pages_only/partial/blocked 不能写成 complete"
     ],
     "stop_conditions": [
       "CI 失败未修复",
@@ -177,7 +182,12 @@
       "tests",
       "blockers",
       "next_action",
-      "claim_of_done"
+      "claim_of_done",
+      "selected_pages",
+      "blocked_pages",
+      "not_selected_pages",
+      "retryable_pages",
+      "coverage_state"
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
   }
