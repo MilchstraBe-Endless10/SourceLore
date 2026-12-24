@@ -163,6 +163,10 @@ SourceLore 的**第一方代码**以 [MIT 许可证](LICENSE) 发布，你可在
 - 输出为内部预览（`distribution_allowed=false`），分发门禁 B-1/B-2/B-3 仍开放。
 - 内容受预算约束（单 Blob 256 KiB、单批 2 MiB、候选路径 32、单文件 100 Facts）。
 
+## 代理协作与持久交接
+
+每个执行代理开始任务前必须读取[持久记忆文件](docs/zh-CN/AGENT-MEMORY.json)和[子代理交接协议](docs/zh-CN/AGENT-HANDOFF.md)，再读取 Skill、发布闭环、产品验收、版本管理和更新日志。代理不能只依赖聊天上下文；版本、优化、修复、修改文件、测试、CI、合并、Tag、Release、资产校验和日志都必须写入可回查的 GitHub 文件。源码发布必须完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读；本地知识库数据、CAS、第三方快照和凭据不得进入 GitHub。
+
 ## 文档导航
 
 | 简体中文（默认） | English edition |
