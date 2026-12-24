@@ -23,10 +23,11 @@
 | [v0.1.0-beta.13](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13) | [484589d3](https://github.com/MilchstraBe-Endless10/SourceLore/commit/484589d3b5c3fb409c7e0c67cb63a0755de46ffe) | prerelease | 608,367 B | 2026-12-24 |
 | [v0.1.0-beta.14](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14) | [83b989e9](https://github.com/MilchstraBe-Endless10/SourceLore/commit/83b989e9c192b4262a3779828ce85161ddfd2682) | prerelease | 610,784 B | 2026-12-24 |
 | [v0.1.0-beta.15](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15) | [fb4c8cfc](https://github.com/MilchstraBe-Endless10/SourceLore/commit/fb4c8cfcd42a9a322b7aae631408dc6db0ca1803) | **正式 Latest** | 610,782 B | 2026-12-24 |
+| [v0.1.0-beta.16](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16) | [64dc1ae5](https://github.com/MilchstraBe-Endless10/SourceLore/commit/64dc1ae54c6a1c3cf037e3abe656e19980be8349) | prerelease | 611,910 B | 2026-12-24 |
 
 当前网站接入（ComfyArt）的覆盖率、阻塞原因和授权状态，见[网站覆盖率/阻塞/授权日志](WEBSITE-COVERAGE-LOG.md)。当前是 `selected_pages_only` / 部分可用，不是完整官网覆盖。
 
-所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。beta.8、beta.9 均为预发布版，因此 GitHub `/releases/latest` 仍按规则指向 beta.7；这不是 beta.8 或 beta.9 缺失。
+所有 Release 均为 `draft=false`，并包含 `RELEASE_INFO.json`、`SHA256SUMS.txt` 和对应 Skill ZIP。当前 GitHub `/releases/latest` 指向用户授权的 beta15；beta16 是包含依赖问答路由修复的预发布版，不抢占 Latest。
 
 ### v0.1.0-beta.10：GitHub 传输不完整读取修复（已发布预发布版）
 
@@ -76,7 +77,17 @@
 - 区分历史 `web-e317.../ws-06903...`（`/_llms/zh.txt`，5 claims）与最新 `web-cca2.../ws-ce019...`（`/_llms/zh.md`，3 claims）；两者均保留，不混算。
 - 明确最新网站 snapshot 为 1 页/2526 bytes/6 sections/3 claims，覆盖 `SELECTED_PAGES_ONLY`；17 个 no-store/noindex 正文页仍 blocked。
 - 修正 `WEBSITE-INTAKE-LEDGER.md` 与 `WEBSITE-COVERAGE-LOG.md` 的历史 stale 表述；不上传网站正文、CAS 或 SourceLore_Data。
-- 当前为发布候选，必须完成 CI→merge main→Tag→Release→资产/安装器/远程回读后才能标记已发布。
+- PR #26/27 已合并；CI、Tag、Release、资产、安装器和远程回读均已通过。Release `draft=false`、`prerelease=false`，`/releases/latest` 已指向 beta15。
+
+### v0.1.0-beta.16：依赖问答路由修复（已发布预发布版）
+
+- 修复通用依赖/技术栈问句错误进入图实体查询并返回 `ENTITY_NOT_LOCATED` 的路由；有证据的命题改为 `ANSWERED_TEXT_ONLY`，保留未定位具体图实体的边界。
+- 对安装/运行环境问题增加受限的 `install_configuration` 文本证据兜底；未解析文件/符号不获得项目级兜底。
+- PR #32 已通过 CI run `51595750308`，squash 合并 main：`64dc1ae54c6a1c3cf037e3abe656e19980be8349`。
+- Release workflow `51596176229` 成功；Release `draft=false`、`prerelease=true`，beta15 继续 Latest。
+- ZIP：611,910 B；SHA-256：`b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装和 `doctor ok=true/healthy=true` 已回读。
+- 远程 `release_acceptance.py remote`：`ok=true`、`latest=false`、`prerelease=true`；默认 `/releases/latest` 仍为 beta15。
+- 不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 
 ## 2. 每个版本做了什么
 
@@ -311,6 +322,7 @@
 | beta.13 | `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b` | 均存在，远程验收通过 | 已回读 |
 | beta.14 | `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5` | 均存在，远程验收通过 | 已回读 |
 | beta.15 | `ee75b20739838fdeb8d4915dbcdafee15316af560cbd2ac67d8eeb07cec78047` | 均存在，Latest 回读通过 | 已回读 |
+| beta.16 | `b0d8f7e446f1a103a6de23a09b18666a6207a152dbb4828b7fdaeaafa7405bf6` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
