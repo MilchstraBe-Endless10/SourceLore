@@ -17,6 +17,7 @@
 
 ```bash
 python /path/to/SourceLore/tools/intake_preflight.py \
+  --required-version 0.1.0-beta.17 \
   --install-dir /path/to/beta17/installed \
   --zip /path/to/sourcelore-skill-v0.1.0-beta.17.zip \
   --data-root <NEW_DATA_ROOT> \
@@ -49,13 +50,14 @@ SourceLore_Data、CAS 正文、第三方正文、凭据和用户 dirty worktree 
 
 ## 网站来源
 
-如果链接实际是网站而不是 GitHub 仓库，仍可使用同一 beta17/data-root 门禁，但必须明确标记网站来源，不得伪造 Repository ID 或 Commit：
+如果链接实际是网站而不是 GitHub 仓库，仍可使用同一已批准版本/data-root 门禁，但必须明确标记网站来源，不得伪造 Repository ID 或 Commit：
 
 ```bash
 python tools/intake_preflight.py \
   --source-type website \
-  --install-dir /path/to/beta17/installed \
-  --zip /path/to/sourcelore-skill-v0.1.0-beta.17.zip \
+  --required-version 0.1.0-beta.18 \
+  --install-dir /path/to/beta18/installed \
+  --zip /path/to/sourcelore-skill-v0.1.0-beta.18.zip \
   --data-root <NEW_DATA_ROOT> \
   --site-url https://openbot.run/news
 ```
@@ -63,3 +65,5 @@ python tools/intake_preflight.py \
 manifest 只记录 `source_type=website` 和 `site_url`，不含 GitHub `repository_id/commit_sha`。通过后走正式 `web plan → discover → capture/ingest → derive → evidence → produce → query/answer/audit`；网站快照使用 `site_id/snapshot_id`，不能传给 GitHub 仓库入口。若网站返回动态、登录、no-store/noindex 或其他 retention 阻塞，必须停止在真实阻塞处并报告，不能改头、伪造 HTML 或下载整站绕过。
 
 源码 checkout 使用 `tools/intake_preflight.py`；beta18 ZIP 安装后使用安装目录内的 `scripts/intake_preflight.py`。两者指向同一实现，避免源码与安装态门禁漂移。
+
+OpenBot 等需要 beta18 tree 修复的任务，必须显式传 `--required-version 0.1.0-beta.18`；门禁不允许把 beta18 ZIP 冒充 beta17，也不允许自动选择旧版本。

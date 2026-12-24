@@ -21,12 +21,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-EXPECTED_VERSION = "0.1.0-beta.17"
-EXPECTED_TAG = "v0.1.0-beta.17"
-EXPECTED_ZIP_NAME = f"sourcelore-skill-v{EXPECTED_VERSION}.zip"
-EXPECTED_ZIP_SHA256 = (
-    "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683"
-)
+DEFAULT_REQUIRED_VERSION = "0.1.0-beta.17"
+RELEASES = {
+    "0.1.0-beta.17": {"tag": "v0.1.0-beta.17", "sha256": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683"},
+    "0.1.0-beta.18": {"tag": "v0.1.0-beta.18", "sha256": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509"},
+}
+# Backward-compatible aliases for beta17 tests/callers; new calls should pass --required-version.
+EXPECTED_VERSION = DEFAULT_REQUIRED_VERSION
+EXPECTED_TAG = RELEASES[DEFAULT_REQUIRED_VERSION]["tag"]
+EXPECTED_ZIP_SHA256 = RELEASES[DEFAULT_REQUIRED_VERSION]["sha256"]
 MANIFEST_NAME = ".sourcelore-intake-preflight.json"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 REPO_ID_RE = re.compile(r"^[0-9]+$")
@@ -61,14 +64,19 @@ def _json_file(path: Path) -> dict[str, Any]:
     return value
 
 
-def check_zip(zip_path: Path) -> dict[str, Any]:
+def check_zip(zip_path: Path, required_version: str = DEFAULT_REQUIRED_VERSION) -> dict[str, Any]:
+    release = RELEASES.get(required_version)
+    if release is None:
+        raise PreflightError("VERSION_NOT_APPROVED", f"门禁不认识版本：{required_version}")
+    expected_name = f"sourcelore-skill-v{required_version}.zip"
+    expected_sha = release["sha256"]
     if not zip_path.is_file():
-        raise PreflightError("BETA17_ZIP_MISSING", f"ZIP 不存在：{zip_path}")
-    if zip_path.name != EXPECTED_ZIP_NAME:
-        raise PreflightError("BETA17_ZIP_NAME_MISMATCH", f"需要 {EXPECTED_ZIP_NAME}，实际是 {zip_path.name}")
+        raise PreflightError("RELEASE_ZIP_MISSING", f"ZIP 不存在：{zip_path}")
+    if zip_path.name != expected_name:
+        raise PreflightError("RELEASE_ZIP_NAME_MISMATCH", f"需要 {expected_name}，实际是 {zip_path.name}")
     actual = _sha256(zip_path)
-    if actual != EXPECTED_ZIP_SHA256:
-        raise PreflightError("BETA17_ZIP_HASH_MISMATCH", f"ZIP SHA-256 不匹配：{actual}")
+    if actual != expected_sha:
+        raise PreflightError("RELEASE_ZIP_HASH_MISMATCH", f"ZIP SHA-256 不匹配：{actual}")
     sums = zip_path.parent / "SHA256SUMS.txt"
     if not sums.is_file():
         raise PreflightError("BETA17_SHA256SUMS_MISSING", f"缺少校验清单：{sums}")
@@ -78,8 +86,8 @@ def check_zip(zip_path: Path) -> dict[str, Any]:
         if len(fields) >= 2 and fields[-1].lstrip("*") == zip_path.name:
             expected_from_sums = fields[0]
             break
-    if expected_from_sums != EXPECTED_ZIP_SHA256:
-        raise PreflightError("BETA17_SHA256SUMS_MISMATCH", "SHA256SUMS.txt 未声明官方 beta17 SHA-256")
+    if expected_from_sums != expected_sha:
+        raise PreflightError("RELEASE_SHA256SUMS_MISMATCH", f"SHA256SUMS.txt 未声明官方 {required_version} SHA-256")
     try:
         with zipfile.ZipFile(zip_path) as archive:
             names = set(archive.namelist())
@@ -91,20 +99,20 @@ def check_zip(zip_path: Path) -> dict[str, Any]:
         raise
     except Exception as exc:
         raise PreflightError("BETA17_ZIP_INVALID", f"ZIP 读取失败：{exc}") from exc
-    if info.get("version") != EXPECTED_VERSION or info.get("tag") != EXPECTED_TAG:
-        raise PreflightError("BETA17_RELEASE_INFO_MISMATCH", "ZIP 内 RELEASE_INFO 不是 beta17")
+    if info.get("version") != required_version or info.get("tag") != release["tag"]:
+        raise PreflightError("RELEASE_INFO_MISMATCH", f"ZIP 内 RELEASE_INFO 不是 {required_version}")
     return {"path": str(zip_path), "sha256": actual, "release_info": info, "verified": True}
 
 
-def check_install(install_dir: Path) -> dict[str, Any]:
+def check_install(install_dir: Path, required_version: str = DEFAULT_REQUIRED_VERSION) -> dict[str, Any]:
     install_py = install_dir / "install.py"
     launcher = install_dir / "scripts" / "sourcelore.py"
     release_info_path = install_dir / "RELEASE_INFO.json"
     if not install_py.is_file() or not launcher.is_file() or not release_info_path.is_file():
         raise PreflightError("BETA17_INSTALL_INCOMPLETE", f"安装目录缺少必要文件：{install_dir}")
     info = _json_file(release_info_path)
-    if info.get("version") != EXPECTED_VERSION or info.get("tag") != EXPECTED_TAG:
-        raise PreflightError("BETA17_INSTALL_VERSION_MISMATCH", "安装目录 RELEASE_INFO 不是 beta17")
+    if info.get("version") != required_version or info.get("tag") != RELEASES.get(required_version, {}).get("tag"):
+        raise PreflightError("INSTALL_VERSION_MISMATCH", f"安装目录 RELEASE_INFO 不是 {required_version}")
     env = os.environ.copy()
     env.pop("SOURCELORE_PROJECT_ROOT", None)
     version_run = _run([sys.executable, str(launcher), "--version"], env=env)
@@ -114,11 +122,11 @@ def check_install(install_dir: Path) -> dict[str, Any]:
         version = json.loads(version_run.stdout).get("skill_version")
     except Exception as exc:
         raise PreflightError("BETA17_LAUNCHER_INVALID", f"版本输出不是 JSON：{version_run.stdout!r}") from exc
-    if version != EXPECTED_VERSION:
-        raise PreflightError("BETA17_LAUNCHER_VERSION_MISMATCH", f"安装 CLI={version!r}，需要 {EXPECTED_VERSION}")
+    if version != required_version:
+        raise PreflightError("LAUNCHER_VERSION_MISMATCH", f"安装 CLI={version!r}，需要 {required_version}")
     doctor = _run([
         sys.executable, str(install_py), "doctor", "--skill-dir", str(install_dir),
-        "--json", "--expect-version", EXPECTED_VERSION,
+        "--json", "--expect-version", required_version,
     ], env=env)
     try:
         doctor_json = json.loads(doctor.stdout)
@@ -195,14 +203,14 @@ def check_identity(source_type: str, repository_url: str | None, repository_id: 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     identity = check_identity(args.source_type, args.repository_url, args.repository_id, args.commit, args.site_url)
-    zip_result = check_zip(Path(args.zip).expanduser().resolve())
-    install_result = check_install(Path(args.install_dir).expanduser().resolve())
+    zip_result = check_zip(Path(args.zip).expanduser().resolve(), args.required_version)
+    install_result = check_install(Path(args.install_dir).expanduser().resolve(), args.required_version)
     worktree_result = check_worktree(Path(args.worktree).expanduser().resolve() if args.worktree else None)
     data_root = check_new_data_root(Path(args.data_root))
     manifest = {
         "schema": "sourcelore-intake-preflight/1",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "cli_version": EXPECTED_VERSION,
+        "cli_version": args.required_version,
         "zip": zip_result,
         "install": {"path": install_result["path"], "version": install_result["version"], "doctor_status": install_result["doctor"].get("status")},
         "worktree": worktree_result,
@@ -222,7 +230,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="SourceLore beta17 新仓库接入前强制门禁")
-    p.add_argument("--install-dir", required=True, help="beta17 安装目录（含 install.py、scripts/sourcelore.py）")
+    p.add_argument("--required-version", default=DEFAULT_REQUIRED_VERSION, choices=sorted(RELEASES), help="明确要求的已批准 Skill 版本；默认 beta17")
+    p.add_argument("--install-dir", required=True, help="已批准版本安装目录（含 install.py、scripts/sourcelore.py）")
     p.add_argument("--zip", required=True, help="官方 beta17 ZIP；同目录必须有 SHA256SUMS.txt")
     p.add_argument("--data-root", required=True, help="全新、空的 SOURCELORE_DATA_ROOT 目录")
     p.add_argument("--source-type", choices=("github", "website"), default="github")

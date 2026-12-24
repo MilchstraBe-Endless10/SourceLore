@@ -18,7 +18,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.18",
+    "source_version": "0.1.0-beta.19",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -37,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta18 增加新仓库强制 preflight：仅允许 beta17 clean install、官方 ZIP、doctor healthy 和全新独立 SOURCELORE_DATA_ROOT；dirty/behind 工作树及旧数据库必须拒绝。beta18 发布闭环完成后再补充 Tag/Release 实际回读。",
+    "last_audited_note": "beta19 在 beta18 tree-budget 修复之上增加 preflight 显式 --required-version：默认 beta17，需要 beta18 修复时必须明确选择；禁止旧 Beta 自动回退与版本冒充。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -73,7 +73,12 @@
         "github": "记录 repository_url/repository_id/commit_sha，并走 GitHub CLI intake",
         "website": "只记录 site_url，不生成 repository_id/commit_sha，并走 web namespace workflow"
       },
-      "script_installed": "scripts/intake_preflight.py (same implementation as tools/intake_preflight.py in checkout)"
+      "script_installed": "scripts/intake_preflight.py (same implementation as tools/intake_preflight.py in checkout)",
+      "approved_versions": {
+        "0.1.0-beta.17": "3ccf3b9043ee8e2fd65383f7b2c5ef353d53d0059d6ec67dd767259b66cce683",
+        "0.1.0-beta.18": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509"
+      },
+      "default_required_version": "0.1.0-beta.17"
     }
   },
   "version_history": [
@@ -151,6 +156,11 @@
       "version": "0.1.0-beta.16",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复有证据的通用依赖/技术栈和安装环境问答误报 ENTITY_NOT_LOCATED；保留 graph_query_status=ENTITY_NOT_LOCATED，不伪造图关系；PR #31/#32、CI、Release、ZIP/SHA256、安装器和远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.19",
+      "kind": "pending_prerelease",
+      "summary": "preflight 新增显式 --required-version；默认 beta17，beta18 只能由明确选择使用，按 SHA/RELEASE_INFO/doctor/CLI 逐版本校验，禁止版本冒充和旧 Beta 回退。待发布闭环完成后补实际 Tag/Release。"
     },
     {
       "version": "0.1.0-beta.18",
