@@ -90,6 +90,21 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 - beta17 默认保持预发布；beta15 继续是 GitHub Latest，除非另有明确授权切换 Latest。
 
+## [0.1.0-beta.23] — 2026-12-25（离线查询真正只读修复）
+
+### 修复与验证
+
+- 修复普通 `query --type claims` 在查询结束时写入 `last_operation.json` 的问题；查询现在不再记录写操作日志。
+- 为 `KnowledgeStore` 增加真正的 `read_only=True` 连接：不切换 WAL、不创建 FTS 探针，不在数据根生成 SQLite `-wal`/`-shm` 旁车文件；有活动 WAL 时仅使用临时快照，原始知识库仍保持不变。
+- `inspect`、`query`、`semantic-query`、`answer`、源码/内容/项目查询、语义证据和恢复盘点等只读路径统一使用只读连接。显式采集、派生和语义生产等写入命令仍保持原有写入路径。
+- 新增回归测试，逐项比较临时知识库所有文件的 SHA-256、字节长度和 mtime，验证 `claims`、`semantic-query`、`inspect`、`answer` 无新增文件、无资产写入、无数据库变更。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
+### 测试
+
+- 目标回归与相关测试：`64 passed, 4 subtests passed`；存储/分析/离线缓存：`54 passed`。
+- 全量 pytest 仍受仓库既有 `tests/trust/test_p0_trust.py` 在收集阶段调用 `SystemExit(0)` 影响，未将该既有测试结构问题伪报为产品失败。
+
 ## [Unreleased]
 
 ### 文档维护

@@ -159,7 +159,8 @@ def answer(*, repository_id, question, data_root, store=None, commit_sha=None):
 
     own = False
     if store is None:
-        store = KnowledgeStore(str(db_path(data_root)), create=False)
+        store = KnowledgeStore(str(db_path(data_root)), create=False,
+                               read_only=True)
         own = True
     try:
         import repo_miner as RM

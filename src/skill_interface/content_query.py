@@ -25,7 +25,7 @@ def content_query(*, repository_id, commit_sha, file_path=None,
                 "reason": "知识库未建立；无内容级知识",
                 "insertion_hint": ("如需内容知识，须显式执行 "
                                    "analyze --include-content（写操作）")}
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         rows = store.conn.execute(
             "SELECT asset_id FROM index_rows "

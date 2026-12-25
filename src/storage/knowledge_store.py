@@ -18,8 +18,11 @@
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
+import tempfile
 import time
+from urllib.parse import quote
 from pathlib import Path
 from typing import Optional
 
@@ -75,20 +78,69 @@ class KnowledgeStore:
       K7 内容哈希不等于逻辑身份
     """
 
-    def __init__(self, db_path: str | Path, *, create: bool = True):
+    def __init__(self, db_path: str | Path, *, create: bool = True,
+                 read_only: bool = False):
         self.path = Path(db_path)
         self._guard_root()
         if not create and not self.path.exists():
             raise FileNotFoundError(f"知识库不存在: {self.path}")
 
-        self.conn = sqlite3.connect(str(self.path), timeout=5.0, isolation_level=None)
+        # ``create=False`` historically meant "the file must already exist",
+        # but still opened SQLite read-write.  That made a nominally read-only
+        # inspect/query/answer call change the database: enabling WAL and the
+        # FTS5 probe both touch the file.  Keep the old create=False semantics
+        # for mutation paths, while allowing callers to request a genuinely
+        # read-only connection through SQLite's URI mode=ro.
+        self.read_only = bool(read_only)
+        self._read_only_tempdir = None
+        if self.read_only:
+            if create:
+                raise ValueError("read_only store cannot be created")
+            # ``immutable=1`` is important in addition to mode=ro: opening a
+            # WAL database with ordinary read-only mode may create ``-shm`` /
+            # ``-wal`` sidecars just to establish the shared-memory reader
+            # state.  An immutable snapshot needs no sidecar and is therefore
+            # genuinely filesystem read-only.  Write paths keep the normal
+            # connection above and never use this flag.
+            # If a writer currently has an uncheckpointed WAL, immutable mode
+            # would intentionally ignore that WAL.  Snapshot all three SQLite
+            # files to a temporary directory in that case; any shared-memory
+            # sidecar is then created only outside the user's data root.
+            wal = Path(str(self.path) + "-wal")
+            shm = Path(str(self.path) + "-shm")
+            if wal.exists():
+                self._read_only_tempdir = tempfile.TemporaryDirectory(
+                    prefix="sourcelore-readonly-")
+                ro_path = Path(self._read_only_tempdir.name) / self.path.name
+                shutil.copy2(self.path, ro_path)
+                shutil.copy2(wal, Path(str(ro_path) + "-wal"))
+                if shm.exists():
+                    shutil.copy2(shm, Path(str(ro_path) + "-shm"))
+                self.conn = sqlite3.connect(str(ro_path), timeout=5.0,
+                                            isolation_level=None)
+            else:
+                uri = "file:%s?mode=ro&immutable=1" % quote(
+                    str(self.path.resolve()), safe="/")
+                self.conn = sqlite3.connect(uri, uri=True, timeout=5.0,
+                                            isolation_level=None)
+        else:
+            self.conn = sqlite3.connect(str(self.path), timeout=5.0,
+                                        isolation_level=None)
         self.conn.row_factory = sqlite3.Row
-        # 顺序：busy_timeout 必须在 WAL 之前（F2-P1A 已实证）
+        # 顺序：busy_timeout 必须在 WAL 之前（F2-P1A 已实证）。只读
+        # 连接不得执行 journal_mode/WAL 切换，因为那是文件写入。
         self.conn.execute("PRAGMA busy_timeout=5000")
-        self.conn.execute("PRAGMA synchronous=FULL")
-        self.conn.execute("PRAGMA foreign_keys=ON")
-        self._enable_wal_with_retry()
-        self.fts5_available = self._detect_fts5()
+        if not self.read_only:
+            self.conn.execute("PRAGMA synchronous=FULL")
+            self.conn.execute("PRAGMA foreign_keys=ON")
+        if not self.read_only:
+            self._enable_wal_with_retry()
+            self.fts5_available = self._detect_fts5()
+        else:
+            # Do not CREATE/DROP the probe table on a read-only connection.
+            self.fts5_available = bool(self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' "
+                "AND name='asset_fts'").fetchone())
         if create:
             self._init_schema()
         else:
@@ -497,6 +549,10 @@ class KnowledgeStore:
     def close(self):
         try: self.conn.close()
         except Exception: pass
+        if self._read_only_tempdir is not None:
+            try: self._read_only_tempdir.cleanup()
+            except Exception: pass
+            self._read_only_tempdir = None
 
     def __enter__(self): return self
 
