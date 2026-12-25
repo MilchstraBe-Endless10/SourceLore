@@ -94,7 +94,7 @@
 
 1. 修改第一方代码、Skill、测试、文档。
 2. 更新 `src/skill_interface/version.py`。
-3. 更新 `CHANGELOG.md`，写清问题、修复、优化、修改文件、限制和验证。
+3. 更新 `CHANGELOG.md`，写清问题、修复、优化、修改文件、限制和验证；Release body 按 [RELEASE-NOTES-STANDARD.md](RELEASE-NOTES-STANDARD.md) 的四要素撰写，不得只留 GitHub 自动生成的 PR 列表。
 4. 更新 `docs/zh-CN/AGENT-MEMORY.json` 的当前状态、版本历史和日志字段；必要时更新本文件。
 5. 跑 targeted + clean CI-like tests。
 6. commit 并 push 主题分支。
