@@ -26,7 +26,7 @@ description: >
 7. `docs/zh-CN/RELEASE-PROCESS.md`
 8. `CHANGELOG.md`
 
-代理不得依赖当前对话记忆。必须按交接协议报告当前 main commit、源码版本、Latest Release、来源类型、分支、测试、CI、合并、Tag、Release、资产校验和剩余限制。用户要求发布时，必须持续完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。知识数据库、CAS、第三方快照和凭据不进入 GitHub。不得使用 DeepSeek Harness。
+代理不得依赖当前对话记忆。必须按交接协议报告当前 main commit、源码版本、Latest Release、来源类型、分支、测试、CI、合并、Tag、Release、资产校验和剩余限制。用户要求发布时，必须持续完成 CI → merge main → Tag → Release → ZIP/SHA256/RELEASE_INFO/安装器/Latest 回读，不能停在 PR。知识数据库、CAS、第三方快照和凭据不进入 GitHub。不得把 DeepSeek Harness 等宿主会话的对话记忆当作事实来源，交接事实一律以本仓库文档与真实 CLI 输出为准。
 
 
 # SourceLore · 仓库与公开网站知识库 Skill

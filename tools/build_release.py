@@ -46,7 +46,8 @@ def build(out_dir: Path) -> dict:
                     "references/content-qa.md", "references/intake-verified-offline.md",
                     "references/intake-preflight.md",
                     "references/knowledge-schema.md", "references/safety.md", "references/websites.md",
-                    "references/sync-and-refresh.md", "scripts/intake_preflight.py"):
+                    "references/sync-and-refresh.md", "references/release-and-finalization.md",
+                    "references/product-acceptance.md", "scripts/intake_preflight.py"):
             src = skill_src / rel
             if src.resolve() != ROOT.resolve() / "skill" / "sourcelore" / rel:
                 raise RuntimeError(f"not a regular release path: {rel}")
