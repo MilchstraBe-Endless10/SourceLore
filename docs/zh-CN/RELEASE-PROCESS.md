@@ -15,6 +15,7 @@
 7. Release 有 `sourcelore-skill-vX.Y.Z.zip`、`SHA256SUMS.txt`、`RELEASE_INFO.json` 三类资产。
 8. ZIP 的 SHA-256、内置版本和安装器均通过验证。
 9. 远程 `releases/latest`、Tag、Release、资产和安装后的 CLI 版本全部回读一致。
+10. Release body 已按 [RELEASE-NOTES-STANDARD.md](RELEASE-NOTES-STANDARD.md) 的四要素撰写，并保留原有 PR 链接段与版本比较链接；不得只留 GitHub 自动生成的 PR 列表。
 
 ## 标准执行顺序
 
@@ -35,6 +36,7 @@ git switch -c release/<topic>
 
 - `src/skill_interface/version.py` 的 `RELEASE_VERSION`；
 - `CHANGELOG.md`，写明原问题、修复行为、限制和发布状态；
+- Release body 按 [RELEASE-NOTES-STANDARD.md](RELEASE-NOTES-STANDARD.md) 的四要素撰写（本版做了什么 / 优化了哪些 / 改了哪些东西 / 验证与日志），四节在前、原 `## What's Changed` PR 链接段与 `**Full Changelog**` 比较链接保留在后；不得只留 GitHub 自动生成的 PR 列表；
 - `docs/zh-CN/` 中受影响的中文说明；
 - 如首页显示当前版本，也要同步 `README.md`。
 
