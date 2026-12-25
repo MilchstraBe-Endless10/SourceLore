@@ -173,6 +173,12 @@ class TestGlobalBudget(unittest.TestCase):
         self.assertIn('pre["execution_budget"] = budget.request_limit', cli_src)
         self.assertIn("shared_budget_consumed", cli_src)
 
+    def test_content_capture_receives_cli_max_requests(self):
+        """The content stage must not fall back to capture()'s legacy 20 limit."""
+        cli_src = (ROOT / "src" / "skill_interface" / "cli.py").read_text(
+            encoding="utf-8")
+        self.assertIn("max_requests=args.max_requests", cli_src)
+
     def test_budget_is_single_across_stages(self):
         sha = "f" * 40
         entries = [{"path": "README.md", "sha": "s1", "type": "blob", "size": 1}]
