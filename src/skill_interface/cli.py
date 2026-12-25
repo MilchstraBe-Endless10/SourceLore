@@ -375,6 +375,10 @@ def _dispatch(cmd, args):
                     license_known=getattr(args, "license_known", False),
                     offline=bool(getattr(args, "offline", False)) or status_only,
                     dry_run=status_only, use_token=not getattr(args, "no_token", False),
+                    # Keep the CLI's single hard request ceiling in the
+                    # content stage too. Otherwise capture() silently falls
+                    # back to its legacy default of 20 requests.
+                    max_requests=args.max_requests,
                     budget=_budget["budget"])
             # ★ B3/D5：把全流程同一预算的最终消耗暴露出来供验收
             if isinstance(out.get("content"), dict):
