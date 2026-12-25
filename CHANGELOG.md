@@ -8,6 +8,15 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [Unreleased]
+
+### 文档维护
+
+- 新增中文网站覆盖率/阻塞/授权日志模板 `docs/zh-CN/WEBSITE-COVERAGE-LOG.md`。
+- 记录 ComfyArt 当前为 `selected_pages_only`、部分可用：已保存公开 `/_llms/zh.txt`，17 个 `no-store/noindex` Markdown 页面仍未捕获。
+- 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
+- 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+
 ## [0.1.0-beta.24] — 2026-12-25（Skill 引用完整性修复）
 
 ### 修复与验证
@@ -21,6 +30,21 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - SKILL.md 结尾「不得使用 DeepSeek Harness。」按上下文本意改写为「不得把
   宿主会话对话记忆当作事实来源，交接事实一律以本仓库文档与真实 CLI 输出为准」。
 - 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
+## [0.1.0-beta.23] — 2026-12-25（离线查询真正只读修复）
+
+### 修复与验证
+
+- 修复普通 `query --type claims` 在查询结束时写入 `last_operation.json` 的问题；查询现在不再记录写操作日志。
+- 为 `KnowledgeStore` 增加真正的 `read_only=True` 连接：不切换 WAL、不创建 FTS 探针，不在数据根生成 SQLite `-wal`/`-shm` 旁车文件；有活动 WAL 时仅使用临时快照，原始知识库仍保持不变。
+- `inspect`、`query`、`semantic-query`、`answer`、源码/内容/项目查询、语义证据和恢复盘点等只读路径统一使用只读连接。显式采集、派生和语义生产等写入命令仍保持原有写入路径。
+- 新增回归测试，逐项比较临时知识库所有文件的 SHA-256、字节长度和 mtime，验证 `claims`、`semantic-query`、`inspect`、`answer` 无新增文件、无资产写入、无数据库变更。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
+### 测试
+
+- 目标回归与相关测试：`64 passed, 4 subtests passed`；存储/分析/离线缓存：`54 passed`。
+- 全量 pytest 仍受仓库既有 `tests/trust/test_p0_trust.py` 在收集阶段调用 `SystemExit(0)` 影响，未将该既有测试结构问题伪报为产品失败。
 
 ## [0.1.0-beta.22] — 2026-12-25（正文采集预算传递修复）
 
@@ -104,30 +128,6 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 - beta17 默认保持预发布；beta15 继续是 GitHub Latest，除非另有明确授权切换 Latest。
 
-## [0.1.0-beta.23] — 2026-12-25（离线查询真正只读修复）
-
-### 修复与验证
-
-- 修复普通 `query --type claims` 在查询结束时写入 `last_operation.json` 的问题；查询现在不再记录写操作日志。
-- 为 `KnowledgeStore` 增加真正的 `read_only=True` 连接：不切换 WAL、不创建 FTS 探针，不在数据根生成 SQLite `-wal`/`-shm` 旁车文件；有活动 WAL 时仅使用临时快照，原始知识库仍保持不变。
-- `inspect`、`query`、`semantic-query`、`answer`、源码/内容/项目查询、语义证据和恢复盘点等只读路径统一使用只读连接。显式采集、派生和语义生产等写入命令仍保持原有写入路径。
-- 新增回归测试，逐项比较临时知识库所有文件的 SHA-256、字节长度和 mtime，验证 `claims`、`semantic-query`、`inspect`、`answer` 无新增文件、无资产写入、无数据库变更。
-- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
-
-### 测试
-
-- 目标回归与相关测试：`64 passed, 4 subtests passed`；存储/分析/离线缓存：`54 passed`。
-- 全量 pytest 仍受仓库既有 `tests/trust/test_p0_trust.py` 在收集阶段调用 `SystemExit(0)` 影响，未将该既有测试结构问题伪报为产品失败。
-
-## [Unreleased]
-
-### 文档维护
-
-- 新增中文网站覆盖率/阻塞/授权日志模板 `docs/zh-CN/WEBSITE-COVERAGE-LOG.md`。
-- 记录 ComfyArt 当前为 `selected_pages_only`、部分可用：已保存公开 `/_llms/zh.txt`，17 个 `no-store/noindex` Markdown 页面仍未捕获。
-- 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
-- 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
-
 ## [0.1.0-beta.16] — 2026-12-24（依赖问答路由修复）
 
 ### 修复与优化
@@ -141,22 +141,6 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 
 - 本版本不修改、不上传 SourceLore_Data、kb.db、CAS、第三方正文、命题或本地凭据。
 - beta16 默认保持预发布；`v0.1.0-beta.15` 仍是 GitHub Latest，除非另有明确授权切换 Latest。
-
-## [0.1.0-beta.14] — 2026-12-24（发布后版本台账与上游同步协议）
-
-### 修复与优化
-
-- 将 beta.10–beta.13 的实际 main、CI、Tag、Release、ZIP/SHA256、RELEASE_INFO 和安装器状态写回 `AGENT-MEMORY.json`、`VERSION-LEDGER.md` 与本日志，消除“已发布却仍标候选”的 stale 台账。
-- 新增并打包 `skill/sourcelore/references/sync-and-refresh.md`：定义 GitHub default branch 更新检测、旧/新 Commit diff、只采集新增/变更文件、不可变历史 snapshot、重新 derive/semantic/query/audit，以及网站 site/snapshot 更新与 retention 阻塞流程。
-- 将上游同步协议加入 Skill、AGENT-HANDOFF 和代理记忆的强制读取顺序；明确禁止把新内容自动混入旧命题、覆盖历史证据或绕过 no-store/noindex。
-- 记录 ComfyArt GitHub 17 个 MDX 的固定 Commit 接入和官网 `selected_pages_only` 快照状态；SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不上传。
-
-### 发布状态
-
-- PR #24 已通过 CI `51569361339`，合并 main：`83b989e9c192b4262a3779828ce85161ddfd2682`。
-- Tag/Release workflow `51569765724` 已成功；Release `draft=false`、`prerelease=true`。
-- ZIP 610,784 B，SHA-256 `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
-- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14；ZIP 已包含 `references/sync-and-refresh.md`。
 
 ## [0.1.0-beta.15] — 2026-12-24（ComfyArt 网站 snapshot 台账纠偏）
 
@@ -182,6 +166,23 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 已编辑现有 Release `v0.1.0-beta.15`：`draft=false`、`prerelease=false`、Latest=true；`/releases/latest` 已回读指向 beta15。
 - ZIP 610,782 B，SHA-256 `ee75b20739838fdeb8d4915dbcdafee15316af560cbd2ac67d8eeb07cec78047`；资产、安装器和 doctor 已回读。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15
+
+## [0.1.0-beta.14] — 2026-12-24（发布后版本台账与上游同步协议）
+
+### 修复与优化
+
+- 将 beta.10–beta.13 的实际 main、CI、Tag、Release、ZIP/SHA256、RELEASE_INFO 和安装器状态写回 `AGENT-MEMORY.json`、`VERSION-LEDGER.md` 与本日志，消除“已发布却仍标候选”的 stale 台账。
+- 新增并打包 `skill/sourcelore/references/sync-and-refresh.md`：定义 GitHub default branch 更新检测、旧/新 Commit diff、只采集新增/变更文件、不可变历史 snapshot、重新 derive/semantic/query/audit，以及网站 site/snapshot 更新与 retention 阻塞流程。
+- 将上游同步协议加入 Skill、AGENT-HANDOFF 和代理记忆的强制读取顺序；明确禁止把新内容自动混入旧命题、覆盖历史证据或绕过 no-store/noindex。
+- 记录 ComfyArt GitHub 17 个 MDX 的固定 Commit 接入和官网 `selected_pages_only` 快照状态；SourceLore_Data、CAS、第三方正文、凭据和用户 dirty worktree 不上传。
+
+### 发布状态
+
+- PR #24 已通过 CI `51569361339`，合并 main：`83b989e9c192b4262a3779828ce85161ddfd2682`。
+- Tag/Release workflow `51569765724` 已成功；Release `draft=false`、`prerelease=true`。
+- ZIP 610,784 B，SHA-256 `51b0a7a5b9f4fe4c34efff6c414cae457a2b7baddd3e10742fbce948eb6b90b5`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14；ZIP 已包含 `references/sync-and-refresh.md`。
+
 ## [0.1.0-beta.13] — 2026-12-24（递归 GitHub 树覆盖判定修复）
 
 ### 修复与优化
@@ -206,7 +207,6 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - ZIP 608,367 B，SHA-256 `bb97bd22e638996b1afc2ed382bfaafb88120b40718eb76501bc07806e03d05b`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和 `doctor ok=true/healthy=true` 已回读。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13
 - ComfyArt 复验：固定 repo `1417980343@405be7cef79921e84d852fe871d7a2c9267dbdf4`，tree COMPLETE/590 entries，17/17 MDX、116/116 sections、7 semantic propositions；fresh `answer` network=0/writes=0。
-
 
 ## [0.1.0-beta.12] — 2026-12-24（GitHub urllib/curl HTTP2 fallback）
 
@@ -332,7 +332,6 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 更新中文首页、中文安装与版本文档中的当前发行版本，修正此前仍显示旧版本号的问题。
 - 保留现有知识库数据、第三方快照与本地配置在仓库外，不把用户数据放入源码或发行包。
 
-
 ## [0.1.0-beta.6] — 2026-12-24 (published prerelease)
 
 - New public static website source in the official Skill. Website IDs and immutable SHA-256 snapshots are separate from repository IDs, commits and Git objects. Website assets live locally in their own tables and CAS namespace; existing repository assets are not rewritten.
@@ -348,7 +347,7 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - Skill instructions describe authenticated collection, partial outcomes and offline evidence verification. This change does not release upstream data, widen permissions, or add GitLab support.
 - Validation: all 127 test files selected by the release workflow passed in local isolated runs. The candidate Skill ZIP was verified, installed in a clean location and checked with the actual launcher; all 5 installed-CLI tests passed. No GitHub Actions result or live third-party traffic is implied.
 
-## [0.1.0-beta.4] — 2026-12-23 (published prerelease)
+## [0.1.0-beta.4] — 2026-12-24 (published prerelease)
 
 ### Fixed / 修复内容
 
@@ -641,3 +640,29 @@ several coverage and distribution limits remain (see SECURITY.md, ROADMAP.md).
 [0.1.0-beta.6]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6
 [0.1.0-beta.5]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.5
 [0.1.0-beta.4]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.4
+
+[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.24...HEAD
+[0.1.0-beta.24]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24
+[0.1.0-beta.23]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23
+[0.1.0-beta.22]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.22
+[0.1.0-beta.21]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.21
+[0.1.0-beta.20]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20
+[0.1.0-beta.19]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.19
+[0.1.0-beta.18]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.18
+[0.1.0-beta.17]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.17
+[0.1.0-beta.16]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.16
+[0.1.0-beta.15]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.15
+[0.1.0-beta.14]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.14
+[0.1.0-beta.13]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.13
+[0.1.0-beta.12]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.12
+[0.1.0-beta.11]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11
+[0.1.0-beta.10]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10
+[0.1.0-beta.9]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9
+[0.1.0-beta.8]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8
+[0.1.0-beta.7]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7
+[0.1.0-beta.6]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6
+[0.1.0-beta.5]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.5
+[0.1.0-beta.4]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.4
+[0.1.0-beta.3]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.3
+[0.1.0-beta.2]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.2
+[0.1.0-beta.1]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.1
