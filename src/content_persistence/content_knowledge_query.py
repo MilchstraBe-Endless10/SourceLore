@@ -177,7 +177,7 @@ def content_query(*, repository_id, commit_sha, file_path=None,
         return _shell(repository_id, commit_sha, file_path,
                       REPOSITORY_NOT_REGISTERED, "知识库未建立")
 
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         if not _repo_registered(store, repository_id):
             return _shell(repository_id, commit_sha, file_path,
@@ -344,7 +344,7 @@ def content_knowledge_summary(*, repository_id, commit_sha=None, data_root=None)
         return {"state": REPOSITORY_NOT_REGISTERED,
                 "repository_id": str(repository_id),
                 "note": "知识库未建立"}
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         if not _repo_registered(store, repository_id):
             return {"state": REPOSITORY_NOT_REGISTERED,

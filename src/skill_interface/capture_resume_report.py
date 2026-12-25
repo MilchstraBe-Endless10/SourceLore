@@ -27,7 +27,8 @@ def inventory(*, data_root, repository_id=None, commit=None, url=None,
     if rid is None and url:
         # 从已有 storage 反查（不联网）
         try:
-            ks = KS.KnowledgeStore(str(db_path(data_root)), create=False)
+            ks = KS.KnowledgeStore(str(db_path(data_root)), create=False,
+                                   read_only=True)
             try:
                 rows = ks.conn.execute(
                     "SELECT DISTINCT repository_id FROM index_rows "
@@ -42,7 +43,8 @@ def inventory(*, data_root, repository_id=None, commit=None, url=None,
         return {"ok": False, "error": "无法确定 repository_id（不联网反查失败）",
                 "network_requests": 0}
 
-    ks = KS.KnowledgeStore(str(db_path(data_root)), create=False)
+    ks = KS.KnowledgeStore(str(db_path(data_root)), create=False,
+                           read_only=True)
     try:
         snaps = ks.conn.execute(
             "SELECT DISTINCT commit_sha, asset_id FROM index_rows "

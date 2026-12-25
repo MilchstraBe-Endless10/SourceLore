@@ -85,7 +85,8 @@ def query_module_relations(*, repository_id, commit_sha=None,
     if not include_supplements:
         return q
     try:
-        store = KnowledgeStore(str(db_path(root)), create=False)
+        store = KnowledgeStore(str(db_path(root)), create=False,
+                               read_only=True)
         sup = _d3_supplement_relations(
             store, repository_id, commit_sha,
             importing_file_path=importing_file_path,

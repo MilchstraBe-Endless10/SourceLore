@@ -32,7 +32,7 @@ def open_store(data_root=None):
             code="KNOWLEDGE_DB_MISSING", exit_code=EXIT_UNAVAILABLE,
             detail={"db_path": str(p),
                     "hint": "先运行 analyze 采集一个仓库"})
-    return KnowledgeStore(str(p), create=False)
+    return KnowledgeStore(str(p), create=False, read_only=True)
 
 
 def _rows(store, sql, params=()):

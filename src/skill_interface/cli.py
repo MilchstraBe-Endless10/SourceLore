@@ -210,7 +210,8 @@ def _query_with_supplement(main_result, *, repository_id, commit_sha, data_root,
         import source_provenance as SP
         from knowledge_store import KnowledgeStore
         from paths import db_path as _db
-        st = KnowledgeStore(str(_db(data_root or _DDR)), create=False)
+        st = KnowledgeStore(str(_db(data_root or _DDR)), create=False,
+                            read_only=True)
         try:
             resolved = SP.resolve_supplement(st, rid, commit_sha)
         finally:
@@ -470,13 +471,11 @@ def _dispatch(cmd, args):
                 _main, repository_id=args.repository_id, commit_sha=args.commit,
                 data_root=root, qtype="content", path=args.path, invoke=_content))
         import query as Q
-        import status as S
         out = Q.run_query(repository_id=args.repository_id,
                           commit_sha=args.commit, qtype=args.type,
                           path=args.path,
                           compare_commit=args.compare_commit,
                           max_results=args.max_results, data_root=root)
-        S.record_operation("query", out)
         return emit_ok(out)
 
     if cmd == "derive":
@@ -560,7 +559,7 @@ def _dispatch(cmd, args):
         import semantic_evidence as SE
         from knowledge_store import KnowledgeStore as _KS
         from paths import db_path as _dbp
-        st = _KS(str(_dbp(root)), create=False)
+        st = _KS(str(_dbp(root)), create=False, read_only=True)
         try:
             return emit_ok(SE.build_evidence_packet(
                 st, repository_id=args.repository_id,
@@ -576,7 +575,7 @@ def _dispatch(cmd, args):
         import semantic_store as SS
         from knowledge_store import KnowledgeStore as _KS
         from paths import db_path as _dbp
-        st = _KS(str(_dbp(root)), create=False)
+        st = _KS(str(_dbp(root)), create=False, read_only=True)
         try:
             if getattr(args, "id", None):
                 return emit_ok(SS.find_by_id(st, args.id, repository_id=args.repository_id,
@@ -609,7 +608,8 @@ def _dispatch(cmd, args):
                 try:
                     from knowledge_store import KnowledgeStore as _KS
                     from paths import db_path as _dbp
-                    _ks = _KS(str(_dbp(root or _DDR)), create=False)
+                    _ks = _KS(str(_dbp(root or _DDR)), create=False,
+                              read_only=True)
                     _nm = BCARD.lookup_repo_name(_ks, args.repository_id)
                     _ks.close()
                 except Exception:
@@ -706,7 +706,7 @@ def _preflight_budget(*, root, repository_id, commit_sha, content_paths,
         from knowledge_store import KnowledgeStore
         import content_ingest_coordinator as CIC
         from paths import db_path as _dbp
-        ks = KnowledgeStore(str(_dbp(root)), create=False)
+        ks = KnowledgeStore(str(_dbp(root)), create=False, read_only=True)
         try:
             for fp in (content_paths or []):
                 m = CIC.find_content_asset(ks, repository_id=str(repository_id),
@@ -767,7 +767,7 @@ def _run_capture_plan(*, data_root, repository_id, commit, content_paths,
     if not p.exists():
         raise SkillError("知识库未建立", code="KNOWLEDGE_DB_MISSING", exit_code=3)
 
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         if repository_id is None:
             # ★ --plan 是给「这个 URL」出计划，不是给本地库里的仓库出计划。

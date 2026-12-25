@@ -30,7 +30,7 @@ def status(data_root=None) -> dict:
     if p.exists():
         try:
             from knowledge_store import KnowledgeStore
-            store = KnowledgeStore(str(p), create=False)
+            store = KnowledgeStore(str(p), create=False, read_only=True)
             try:
                 n = store.conn.execute(
                     "SELECT COUNT(DISTINCT repository_id) AS n "

@@ -360,7 +360,7 @@ def _lookup_local(p, owner, name, fixed_commit, want_ref, data_root=None):
     if not p.exists():
         return {"decision": CP.CACHE_MISS, "reasons": ["本地无知识库"],
                 "snapshot": None, "candidates": []}
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         rids = _repo_ids_for(store, owner, name, data_root)
         if not rids:

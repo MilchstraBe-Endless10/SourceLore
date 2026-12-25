@@ -102,7 +102,7 @@ def query_relations(*, repository_id, commit_sha=None, importing_file_path=None,
                       module_specifier, "REPOSITORY_NOT_REGISTERED",
                       "知识库未建立")
 
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         rows = store.conn.execute(
             "SELECT asset_id FROM index_rows WHERE asset_type='extracted_fact' "

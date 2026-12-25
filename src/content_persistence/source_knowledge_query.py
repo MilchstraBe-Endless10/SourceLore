@@ -106,7 +106,7 @@ def source_query(*, repository_id, commit_sha=None, file_path=None,
         return _shell(repository_id, commit_sha, file_path,
                       "REPOSITORY_NOT_REGISTERED", "知识库未建立")
 
-    store = KnowledgeStore(str(p), create=False)
+    store = KnowledgeStore(str(p), create=False, read_only=True)
     try:
         rows = store.conn.execute(
             "SELECT count(*) c FROM index_rows WHERE repository_id=?",
