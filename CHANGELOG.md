@@ -8,6 +8,20 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.24] — 2026-12-25（Skill 引用完整性修复）
+
+### 修复与验证
+
+- 修复 beta23 发布包的 Skill 引用断链：SKILL.md「强制持久交接协议」引用的
+  `references/release-and-finalization.md` 与 `references/product-acceptance.md`
+  既不在工程检出也不在打包清单，安装态 Skill 按交接协议工作会撞缺失引用。
+- 现在两份 references 随仓库与发布 ZIP 一并分发；`tools/build_release.py`
+  打包清单补齐，并新增防回归测试（SKILL.md 引用的每份 references 必须存在
+  且列入打包清单）。
+- SKILL.md 结尾「不得使用 DeepSeek Harness。」按上下文本意改写为「不得把
+  宿主会话对话记忆当作事实来源，交接事实一律以本仓库文档与真实 CLI 输出为准」。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
 ## [0.1.0-beta.22] — 2026-12-25（正文采集预算传递修复）
 
 ### 修复与验证
