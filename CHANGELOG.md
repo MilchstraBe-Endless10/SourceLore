@@ -8,6 +8,16 @@ SourceLore's release version is defined in one place:
 `src/skill_interface/version.py` (`RELEASE_VERSION`). The internal development
 codename `f2p5a` is kept separately and is no longer used as a public version.
 
+## [0.1.0-beta.22] — 2026-12-25（正文采集预算传递修复）
+
+### 修复与验证
+
+- 修复正式 CLI 在 `analyze --include-content --max-requests N` 路径中没有把
+  `N` 传给正文采集器的问题。此前正文采集器会静默退回旧的 20 请求默认值，
+  导致共享预检预算允许继续执行时仍在第 21 个请求上错误返回 `BUDGET_EXCEEDED`。
+- 现在身份、快照、正文采集共用同一个 CLI 请求上限；新增回归测试锁定参数传递。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
 ## [0.1.0-beta.21] — 2026-12-25（beta20/beta21 preflight 白名单修复）
 
 ### 修复与验证
