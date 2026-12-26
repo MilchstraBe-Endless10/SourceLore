@@ -32,6 +32,7 @@ MARKER = ".sourcelore-install.json"          # owner marker written at install r
 LEGACY_MARKER = ".sourcelore-skill.json"     # legacy marker from f2p5a_install.py
 REQUIRED_SKILL_FILES = ["SKILL.md", "scripts/sourcelore.py"]
 REQUIRED_PROJECT_FILES = ["src/skill_interface/cli.py", "src/skill_interface/version.py"]
+EXECUTABLE_SKILL_FILES = ("scripts/sourcelore.py", "scripts/intake_preflight.py", "install.py")
 
 
 def now() -> str:
@@ -113,6 +114,14 @@ def verify_source(root: Path) -> tuple[bool, str]:
 
 def is_owned(dest: Path) -> bool:
     return (dest / MARKER).is_file() or (dest / LEGACY_MARKER).is_file()
+
+
+def _ensure_executable_scripts(dest: Path) -> None:
+    """Guarantee 0755 on installed scripts (ZIP extraction may drop the x bit)."""
+    for rel in EXECUTABLE_SKILL_FILES:
+        p = dest / rel
+        if p.is_file():
+            p.chmod(0o755)
 
 
 def check_launcher(dest: Path) -> tuple[bool, str]:
@@ -272,6 +281,7 @@ def _copy_source_into(source_root: Path, dest: Path) -> None:
                                encoding="utf-8")
     (dest / LEGACY_MARKER).write_text(json.dumps(marker_data, ensure_ascii=False, indent=2) + "\n",
                                       encoding="utf-8")
+    _ensure_executable_scripts(dest)
 
 
 def cmd_install(args) -> int:
@@ -337,6 +347,11 @@ def _unzip_safely(zp: Path) -> Path | None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(member) as src, open(target, "wb") as dst:
                     shutil.copyfileobj(src, dst)
+                # Preserve Unix permission bits recorded in external_attr so that
+                # executable scripts stay executable through the installer's ZIP path.
+                mode = (member.external_attr >> 16) & 0o777
+                if mode and (mode & 0o444):
+                    os.chmod(target, mode)
         # ZIP entries are rooted under "sourcelore/". Normalize to that
         # directory regardless of extra top-level files inside it.
         root = base / "sourcelore"

@@ -6,17 +6,49 @@ from .extract import object_hash
 from .transport import fail
 
 KINDS={"capability","format_support","installation","architecture","usage","configuration","limitation","policy","release","other"}
+# Offline, deterministic Chinese->English query-concept expansion. It only
+# broadens *retrieval* for Chinese questions against English-language pages;
+# returned evidence is always verbatim snapshot text, never a translation or
+# an inferred proposition.
+QUERY_CONCEPTS={
+    "项目":("project","app","application","overview"),
+    "介绍":("overview","introduction","about","what is"),
+    "定位":("what is","aggregator","overview"),
+    "核心":("core","key","main"),
+    "功能":("feature","features","capability","capabilities"),
+    "特性":("feature","features"),
+    "源码":("source code","gitlab","github","repository"),
+    "代码":("source code","code","repository"),
+    "位置":("repository","where","link","url"),
+    "已知":("known","limitation","limitations","not available","does not"),
+    "限制":("limitation","limitations","not available","does not","not in the near future"),
+    "许可":("license","licenses","licensing"),
+    "安装":("install","installation","download"),
+    "下载":("download","downloads"),
+    "平台":("platform","platforms","android","desktop","windows","macos","linux"),
+    "插件":("plugin","plugins","source","sources"),
+    "订阅":("subscription","subscriptions"),
+    "隐私":("privacy","offline","tracking"),
+    "文档":("documentation","docs","guide"),
+    "同步":("sync","harbor","polycentric"),
+    "投屏":("cast","casting","fcast","chromecast","airplay"),
+}
 def tokens(q):
     if not isinstance(q,str) or not 1<=len(q.strip())<=300:fail("INVALID_QUESTION")
     q=q.strip().lower();out=[]
     for w in re.findall(r"[a-z0-9][a-z0-9._+-]*|[\u3400-\u9fff]+",q):
         out.append(w)
-        if len(w)>2 and ord(w[0])>=0x3400:out.extend(w[i:i+2] for i in range(len(w)-1))
+        if len(w)>2 and ord(w[0])>=0x3400:
+            grams=[w[i:i+2] for i in range(len(w)-1)]
+            out.extend(grams)
+            for g in grams:
+                for key,expanded in QUERY_CONCEPTS.items():
+                    if key in g:out.extend(expanded)
     stop={"什么","哪些","怎样","如何","是否","介绍","这个","一下","的","the","what","how","and","with","are"}
     return list(dict.fromkeys(t for t in out if t not in stop))[:32]
-def score(terms,head,text):
+def score(terms,head,text,phrase=""):
     h=head.lower();b=text.lower()
-    return sum((8 if t in h else 0)+(min(3,b.count(t)) if t in b else 0)+(len(t)//3 if t in b else 0) for t in terms)
+    return (40 if phrase and phrase in h else 0)+sum((8 if t in h else 0)+(min(3,b.count(t)) if t in b else 0)+(len(t)//3 if t in b else 0) for t in terms)
 def evidence(c,site,ver,q,limit):
     get_manifest(c,site,ver)
     if type(limit) is not int or not 1<=limit<=12:fail("RESULT_LIMIT")
@@ -30,8 +62,9 @@ def evidence(c,site,ver,q,limit):
         primary=c.execute("SELECT * FROM web_section_fts WHERE web_section_fts MATCH ? AND site_id=? AND version=?",(fts_expr,site,ver))
         fallback=c.execute("SELECT * FROM web_section_fts WHERE site_id=? AND version=? AND ("+clause+")",(site,ver,*params))
         rs={r["section_id"]:r for group in (primary,fallback) for r in group}.values()
+        phrase=q.strip().lower().rstrip("?？.。!！")
         for r in rs:
-            s=score(ts,r["heading"],r["body"]);ref=json.loads(r["ref"])
+            s=score(ts,r["heading"],r["body"],phrase);ref=json.loads(r["ref"])
             matches=[r["body"].lower().find(t) for t in ts if t in r["body"].lower()]
             start=max(0,min(matches,default=0)-60); excerpt=r["body"][start:start+360]
             res.append((s,r["section_id"],{**ref,"section_id":r["section_id"],"excerpt":excerpt,"excerpt_start":start}))
@@ -88,7 +121,7 @@ def answer(c,site,ver,q,limit):
     pk=evidence(c,site,ver,q,limit);ts=tokens(q)
     results=[]
     for p in claims(c,site,ver)["claims"]:
-        s=score(ts,p["ref"]["heading"],p["quote"]+" "+p["query"])
+        s=score(ts,p["ref"]["heading"],p["quote"]+" "+p["query"],q.strip().lower().rstrip("?？.。!！"))
         if s:results.append((s,p["claim_id"],p))
     hits=[p for _,_,p in sorted(results,key=lambda x:(-x[0],x[1]))[:limit]]
     return {"site_id":site,"snapshot_id":ver,"query":q,"state":"DOCUMENTED_ONLY" if hits else ("EVIDENCE_ONLY" if pk["evidence"] else "NO_EVIDENCE"),
