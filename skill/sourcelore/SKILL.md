@@ -22,6 +22,7 @@ description: >
 3. `skill/sourcelore/references/release-and-finalization.md`
 4. `skill/sourcelore/references/product-acceptance.md`
 5. `skill/sourcelore/references/sync-and-refresh.md`
+6. `skill/sourcelore/references/gitlab.md`
 6. `docs/zh-CN/VERSIONING.md`
 7. `docs/zh-CN/RELEASE-PROCESS.md`
 8. `CHANGELOG.md`

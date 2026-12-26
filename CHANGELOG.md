@@ -17,6 +17,20 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+## [0.1.0-beta.25] — 2026-12-26（GrayJay canonical 接入、网页正文派生与发布脚本执行位修复）
+
+### 修复与优化
+
+- 新增 GitLab canonical 接入闭环：`gitlab-analyze`（及 `analyze --provider gitlab` 别名），仅允许 `gitlab.futo.org/api/v4/`，令牌只从 `GITLAB_TOKEN` 读取且不入 URL/日志；固定 Commit 树分页、blob OID/SHA-256/大小校验、统一请求预算、以 `gitlab:<project_id>` 与 GitHub 数字 ID 命名空间隔离。配套 `references/gitlab.md` 随发布包分发。
+- 修复官网正文派生：`<main>` 仅作为提示而非过滤条件，Webflow 等把正文放在 `<body>` 的站点不再被截断成 hero 单元格；新增离线确定性中文→英文检索概念扩词，仅扩展检索，证据与 quote 仍为逐字原文。GrayJay 首页由 1 section / 0 claim 变为 37 sections / 4 条逐字 quote claim。
+- 修复发布包与安装态脚本执行位：`build_release.py` 以 `ZipInfo` 显式写入 0755，`install.py` 在 install/update 两条链路恢复可执行位；`sourcelore/scripts/sourcelore.py` 首次调用不再触发 `PermissionError`。
+
+### 验证与数据边界
+
+- 新增发布执行位、网站管线、GitLab client/analyze 离线回归测试；`tests/collector` 70/70、`tests/website` 11/11、`tests/release_installer` 20/20 全绿。
+- 真实主库离线问答与独立复核均通过：canonical `gitlab:122` 与 GitHub 镜像 `642515637` 身份不混淆，官网四问均 `DOCUMENTED_ONLY` 且负对照 `NO_EVIDENCE`；31 份带 counter 的查询 JSON 合计 `network_requests=0`、`wrote_assets=0`，主库 `kb.db` 指纹前后一致。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
 ## [0.1.0-beta.24] — 2026-12-25（Skill 引用完整性修复）
 
 ### 修复与验证
@@ -641,7 +655,8 @@ several coverage and distribution limits remain (see SECURITY.md, ROADMAP.md).
 [0.1.0-beta.5]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.5
 [0.1.0-beta.4]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.4
 
-[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.24...HEAD
+[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.25...HEAD
+[0.1.0-beta.25]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25
 [0.1.0-beta.24]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24
 [0.1.0-beta.23]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23
 [0.1.0-beta.22]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.22

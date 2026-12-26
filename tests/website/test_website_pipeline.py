@@ -1,5 +1,5 @@
 """Offline, original static-document fixtures; no external services or real repository data."""
-import copy,json,pathlib,sys,tempfile,unittest
+import copy,hashlib,json,pathlib,sys,tempfile,unittest
 from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src'/'skill_interface'))
 import paths
@@ -101,6 +101,67 @@ class Cases(unittest.TestCase):
         idx=store.derive(self.d,got["site_id"],got["snapshot_id"]);self.assertGreater(idx["sections"],0)
         audit=store.audit(self.d,got["site_id"],got["snapshot_id"])
         self.assertEqual(audit["verified_pages"],1);self.assertEqual(audit["verified_sections"],idx["sections"])
+
+    def test_main_is_only_a_hint_body_sections_are_kept(self):
+        # Static-page builders often put only a hero inside <main> and the
+        # remaining document in <body>; main-only filtering silently dropped it.
+        page=("<html><head><title>Hero App</title></head><body><nav>skip-nav</nav>"
+              "<main><h1>Hero App</h1><p>A video player and source aggregator.</p></main>"
+              "<section><h2 id='features'>Features</h2><p>Import your subscriptions and playlists from any supported platform.</p></section>"
+              "<section><h2 id='source'>Can I see the source code?</h2><p>Yes, we have a Gitlab repository here: Example Gitlab Repository.</p></section>"
+              "<section><h2 id='limits'>Do you have a iOS version?</h2><p>Not in the near future, our focus right now is a first class Android application.</p></section>"
+              "<footer>skip-footer</footer></body></html>")
+        class SinglePageReader(FixtureReader):
+            content=page
+        got=store.capture(self.d,HOME,[],0,True,reader_factory=SinglePageReader)
+        self.assertTrue(got["ok"]);site,ver=got["site_id"],got["snapshot_id"]
+        idx=store.derive(self.d,site,ver);self.assertEqual(idx["sections"],4)
+        audit=store.audit(self.d,site,ver)
+        self.assertEqual(audit["byte_and_reference_errors"],0);self.assertEqual(audit["verified_sections"],4)
+        with store.connect(self.d) as c:
+            joined="\n".join(r[0] for r in c.execute("SELECT body FROM web_section_fts WHERE site_id=? AND version=?",(site,ver)))
+        self.assertIn("Import your subscriptions",joined)
+        self.assertIn("Gitlab repository",joined)
+        self.assertIn("first class Android application",joined)
+        self.assertNotIn("skip-nav",joined);self.assertNotIn("skip-footer",joined)
+
+    def test_chinese_question_expands_retrieval_without_rewriting_verbatim_evidence(self):
+        page=("<html><head><title>Example App</title></head><body>"
+              "<section><h2>What is Example App?</h2><p>Example App is a video player and source aggregator for Android and desktop.</p></section>"
+              "<section><h2>Can I see the source code?</h2><p>Yes, we have a Gitlab repository here: Example Gitlab Repository.</p></section>"
+              "<section><h2>Do you have a iOS version?</h2><p>Not in the near future, our focus right now is a first class Android application.</p></section>"
+              "</body></html>")
+        raw=page.encode()
+        class SinglePageReader(FixtureReader):
+            content=page
+        got=store.capture(self.d,HOME,[],0,True,reader_factory=SinglePageReader)
+        site,ver=got["site_id"],got["snapshot_id"]
+        store.derive(self.d,site,ver)
+        quote="Yes, we have a Gitlab repository here: Example Gitlab Repository."
+        with store.connect(self.d) as c:
+            pk=knowledge.evidence(c,site,ver,"源码位置",5)
+            self.assertEqual(pk["state"],"TEXT_EVIDENCE")
+            self.assertTrue(any("Gitlab repository" in e["excerpt"] for e in pk["evidence"]))
+            self.assertEqual(knowledge.evidence(c,site,ver,"量子计算",5)["state"],"NO_EVIDENCE")
+            sel=next(e for e in pk["evidence"] if "Gitlab repository" in e["excerpt"])
+        task=dict(query="源码位置",limit=5,packet_id=pk["packet_id"],section_id=sel["section_id"],quote=quote,kind="architecture")
+        dry=knowledge.produce(self.d,site,ver,[task],True)
+        wrote=knowledge.produce(self.d,site,ver,[task],False,dry["batch_id"])
+        self.assertEqual(wrote["wrote_assets"],1)
+        with store.connect(self.d) as c:
+            cl=knowledge.claims(c,site,ver,wrote["claim_ids"][0])["claims"][0]
+            ref,body=knowledge.lookup_section(c,site,ver,cl["section_id"])
+            cas_sha=store.get_manifest(c,site,ver)["pages"][0]["sha256"]
+        self.assertEqual(cl["quote"],quote)
+        self.assertFalse(cl["copy_permitted"]);self.assertFalse(cl["distribution_allowed"])
+        self.assertEqual((cl["source_category"],cl["support"],cl["verification"]),("website_self_report","direct_text_only","not_runtime_tested"))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),cas_sha)
+        self.assertEqual(ref["text_sha256"],hashlib.sha256(body.encode()).hexdigest())
+        self.assertEqual(ref["normalized_end"]-ref["normalized_start"],len(body))
+        self.assertEqual(body[cl["quote_start"]:cl["quote_end"]],quote)
+        self.assertIn("Can I see the source code?",raw.decode().splitlines()[ref["html_line"]-1][ref["html_column"]:])
+        audit=store.audit(self.d,site,ver)
+        self.assertEqual(audit["byte_and_reference_errors"],0);self.assertEqual(audit["verified_claims"],1)
 
     def test_snapshot_idempotency_version_history_and_partial(self):
         site,ver=self.cap();again,v2=self.cap();self.assertEqual((site,ver),(again,v2))
