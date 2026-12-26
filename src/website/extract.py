@@ -57,7 +57,12 @@ def extract(url,raw,ctype="text/html"):
     except (LookupError,UnicodeError):fail("UNSUPPORTED_PAGE_CHARSET")
     parser=Extractor(url);parser.feed(s);parser.close();parser.flush()
     if parser.denied:fail("PAGE_RETENTION_DENIED")
-    cells=[c for c in parser.cells if c[0]] or parser.cells
+    # `<main>` is only a hint: many static sites put a hero in <main> and the
+    # remaining document sections directly under <body>. Filtering to `main`
+    # cells whenever any cell is inside <main> silently discards the bulk of
+    # the page. nav/header/footer/aside/script/style are already excluded by
+    # SKIP, so keep every non-skipped, non-hidden cell in document order.
+    cells=parser.cells
     if not cells or sum(len(c[-1]) for c in cells)<24:fail("STATIC_TEXT_UNAVAILABLE","No usable static text. No browser or script fallback.")
     if len(cells)>6000:fail("DOCUMENT_COMPLEXITY_LIMIT")
     title=" ".join(" ".join(parser.title).split())[:240];sections=[];parts=[];last=None

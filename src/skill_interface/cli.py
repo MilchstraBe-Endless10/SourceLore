@@ -37,6 +37,8 @@ def build_parser():
 
     a = sub.add_parser("analyze", help="分析 GitHub 仓库并建立/复用知识资产")
     a.add_argument("url", help="https://github.com/<owner>/<repo>")
+    a.add_argument("--provider", choices=["github", "gitlab"], default="github",
+                   help="来源提供方（gitlab 走 gitlab-analyze 同一闭环）")
     a.add_argument("--ref", default=None, help="分支/标签/Commit（默认 HEAD）")
     a.add_argument("--path", default="README", help="要观察的路径")
     a.add_argument("--max-requests", type=int, default=40, help="GitHub 请求上限")
@@ -60,7 +62,27 @@ def build_parser():
     a.add_argument("--reserve-requests", type=int, default=None,
                    help="优先保留的主配额（默认 5）")
     a.add_argument("--content-path", action="append", default=None,
-                   help="限定内容抽取的路径（可重复）")
+                    help="限定内容抽取的路径（可重复）")
+
+    g = sub.add_parser("gitlab-analyze",
+                       help="分析 GitLab canonical 项目并建立/复用知识资产（身份隔离 gitlab:<id>）")
+    g.add_argument("url", help="https://gitlab.futo.org/<namespace>/<project>")
+    g.add_argument("--ref", default=None, help="分支/标签/Commit（默认项目 default_branch）")
+    g.add_argument("--commit", default=None, help="固定 Commit SHA（优先复用本地缓存）")
+    g.add_argument("--path", default="README.md", help="要观察的路径")
+    g.add_argument("--max-requests", type=int, default=40, help="GitLab 请求上限")
+    g.add_argument("--offline", action="store_true", help="禁用一切 GitLab 请求")
+    g.add_argument("--refresh", action="store_true", help="显式要求重新获取远程版本")
+    g.add_argument("--no-token", action="store_true",
+                   help="本次不使用 GITLAB_TOKEN（即便环境里有）")
+    g.add_argument("--identity-only", action="store_true",
+                   help="只核验项目/默认分支/固定 Commit/许可证，零写库")
+    g.add_argument("--include-content", action="store_true",
+                   help="采集代表性文件正文（captured_blob_content + CAS）")
+    g.add_argument("--content-path", action="append", default=None,
+                   help="限定内容抽取的路径（可重复，默认仅根白名单）")
+    g.add_argument("--license-known", action="store_true",
+                   help="声明该仓库有明确授权依据（内部采集用）；默认不声明")
 
     i = sub.add_parser("inspect", help="查看单仓库知识摘要")
     i.add_argument("repository_id")
@@ -303,6 +325,19 @@ def _dispatch(cmd, args):
             store.close()
 
     if cmd == "analyze":
+        if getattr(args, "provider", "github") == "gitlab":
+            import gitlab_analyze as GA
+            out = GA.analyze_gitlab(
+                url=args.url, ref=args.ref, data_root=root,
+                target_path=args.path, max_requests=args.max_requests,
+                commit=getattr(args, "commit", None),
+                offline=getattr(args, "offline", False),
+                refresh=getattr(args, "refresh", False),
+                use_token=not getattr(args, "no_token", False),
+                content_paths=getattr(args, "content_path", None),
+                license_known=getattr(args, "license_known", False),
+                include_content=getattr(args, "include_content", False))
+            return emit_ok(out)
         # ★ D-60：--resume 原本只在 argparse 里定义了，函数体零引用
         #   （和 D-46 同一类"声明式空参数"）。现在接到真实恢复盘点。
         if getattr(args, "resume", False):
@@ -414,6 +449,40 @@ def _dispatch(cmd, args):
         if getattr(args, "include_content", False):
             # Registration alone must never report success for requested capture.
             CC.require_complete_capture(out, args.content_path)
+        return emit_ok(out)
+
+    if cmd == "gitlab-analyze":
+        import gitlab_analyze as GA
+        import github_knowledge_extract as GKE
+        out = GA.analyze_gitlab(
+            url=args.url, ref=args.ref, data_root=root,
+            target_path=args.path, max_requests=args.max_requests,
+            commit=getattr(args, "commit", None),
+            offline=getattr(args, "offline", False),
+            refresh=getattr(args, "refresh", False),
+            use_token=not getattr(args, "no_token", False),
+            content_paths=getattr(args, "content_path", None),
+            license_known=getattr(args, "license_known", False),
+            include_content=getattr(args, "include_content", False),
+            identity_only=getattr(args, "identity_only", False))
+        if not getattr(args, "identity_only", False) and out.get("content"):
+            from paths import db_path as _db, DEFAULT_DATA_ROOT as _DDR
+            from knowledge_store import KnowledgeStore as _KS
+            _store = _KS(str(_db(root)), create=False)
+            try:
+                out["knowledge_extraction"] = GKE.extract_captured(
+                    store=_store, data_root=(root or _DDR),
+                    repository_id=out["repository_id"],
+                    commit_sha=out["commit_sha"],
+                    content_report=out.get("content") or {},
+                    paths=getattr(args, "content_path", None))
+            except Exception as e:
+                out["knowledge_extraction"] = {
+                    "ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+            finally:
+                _store.close()
+        # ★ 不调用 status.record_operation：该函数硬编码 DEFAULT_DATA_ROOT，
+        #   在 --data-root 隔离场景会污染主知识库。
         return emit_ok(out)
 
 

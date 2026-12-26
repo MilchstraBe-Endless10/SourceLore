@@ -17,6 +17,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Scripts inside the release ZIP that must be directly executable after unzip.
+EXECUTABLE_RELEASE_FILES = frozenset({
+    "scripts/sourcelore.py",
+    "scripts/intake_preflight.py",
+    "install.py",
+})
+EXECUTABLE_MODE = 0o755
+REGULAR_MODE = 0o644
+
+
+def _write_stage(dst: Path, data: bytes, *, executable: bool = False) -> None:
+    """Write one staged file with an explicit, deterministic Unix mode."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(data)
+    dst.chmod(EXECUTABLE_MODE if executable else REGULAR_MODE)
+
+
+def _source_is_executable(src: Path, rel: str) -> bool:
+    return rel in EXECUTABLE_RELEASE_FILES or bool(src.stat().st_mode & 0o111)
+
 
 def read_version() -> str:
     for line in (ROOT / "src" / "skill_interface" / "version.py").read_text(encoding="utf-8").splitlines():
@@ -46,14 +66,15 @@ def build(out_dir: Path) -> dict:
                     "references/content-qa.md", "references/intake-verified-offline.md",
                     "references/intake-preflight.md",
                     "references/knowledge-schema.md", "references/safety.md", "references/websites.md",
+                    "references/gitlab.md",
                     "references/sync-and-refresh.md", "references/release-and-finalization.md",
                     "references/product-acceptance.md", "scripts/intake_preflight.py"):
             src = skill_src / rel
             if src.resolve() != ROOT.resolve() / "skill" / "sourcelore" / rel:
                 raise RuntimeError(f"not a regular release path: {rel}")
             dst = stage / rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_bytes(src.read_bytes())
+            _write_stage(dst, src.read_bytes(),
+                         executable=_source_is_executable(src, rel))
         # Self-contained installer: a ZIP-only user can bootstrap without a clone.
         installer = ROOT / "tools" / "install.py"
         if not installer.is_file():
@@ -64,13 +85,13 @@ def build(out_dir: Path) -> dict:
             raise RuntimeError("missing or ambiguous installer version placeholder")
         packaged_installer = template.replace(
             marker, b"PACKAGED_VERSION = " + repr(version).encode("ascii") + b"  # filled from version.py")
-        (stage / "install.py").write_bytes(packaged_installer)
+        _write_stage(stage / "install.py", packaged_installer, executable=True)
         # Legal documents required in every standalone release (MIT license + notices).
         for legal in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
             p = ROOT / legal
             if not p.is_file():
                 raise RuntimeError(f"{legal} missing; cannot build compliant release ZIP")
-            (stage / legal).write_bytes(p.read_bytes())
+            _write_stage(stage / legal, p.read_bytes())
         # Self-contained program source (all of src/)
         bundle = stage / "_sourcelore_src" / "src"
         bundle.parent.mkdir(parents=True, exist_ok=True)
@@ -80,8 +101,8 @@ def build(out_dir: Path) -> dict:
             if f.is_file() and "__pycache__" not in f.parts:
                 rel = f.relative_to(ROOT / "src")
                 dst = bundle / rel
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytes(f.read_bytes())
+                _write_stage(dst, f.read_bytes(),
+                             executable=bool(f.stat().st_mode & 0o111))
         # Release metadata embedded in the ZIP
         info = {
             "project": "SourceLore",
@@ -93,8 +114,8 @@ def build(out_dir: Path) -> dict:
             "installer_sha256": hashlib.sha256(packaged_installer).hexdigest(),
             "contains_user_data": False,
         }
-        (stage / "RELEASE_INFO.json").write_text(
-            json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _write_stage(stage / "RELEASE_INFO.json",
+                     (json.dumps(info, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
         import zipfile
         zip_path = out_dir / f"sourcelore-skill-v{version}.zip"
@@ -103,7 +124,14 @@ def build(out_dir: Path) -> dict:
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(stage.rglob("*")):
                 if f.is_file():
-                    z.write(f, str(Path("sourcelore") / f.relative_to(stage)))
+                    arcname = str(Path("sourcelore") / f.relative_to(stage))
+                    zi = zipfile.ZipInfo.from_file(f, arcname)
+                    zi.compress_type = zipfile.ZIP_DEFLATED
+                    # create_system=3 (UNIX): external_attr >> 16 holds st_mode.
+                    zi.create_system = 3
+                    mode = EXECUTABLE_MODE if (f.stat().st_mode & 0o111) else REGULAR_MODE
+                    zi.external_attr = (0o100000 | mode) << 16
+                    z.writestr(zi, f.read_bytes())
         digest = sha256(zip_path)
 
     manifest = {
