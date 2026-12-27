@@ -63,6 +63,10 @@ def build_parser():
                    help="优先保留的主配额（默认 5）")
     a.add_argument("--content-path", action="append", default=None,
                     help="限定内容抽取的路径（可重复）")
+    a.add_argument("--max-blob-bytes", type=int, default=None,
+                   help="内容抽取单文件字节上限（默认 262144）")
+    a.add_argument("--max-batch-bytes", type=int, default=None,
+                   help="内容抽取批次总字节上限（默认 2097152）")
 
     g = sub.add_parser("gitlab-analyze",
                        help="分析 GitLab canonical 项目并建立/复用知识资产（身份隔离 gitlab:<id>）")
@@ -81,6 +85,10 @@ def build_parser():
                    help="采集代表性文件正文（captured_blob_content + CAS）")
     g.add_argument("--content-path", action="append", default=None,
                    help="限定内容抽取的路径（可重复，默认仅根白名单）")
+    g.add_argument("--max-blob-bytes", type=int, default=None,
+                   help="内容抽取单文件字节上限（默认 262144）")
+    g.add_argument("--max-batch-bytes", type=int, default=None,
+                   help="内容抽取批次总字节上限（默认 2097152）")
     g.add_argument("--license-known", action="store_true",
                    help="声明该仓库有明确授权依据（内部采集用）；默认不声明")
 
@@ -280,6 +288,17 @@ def _reject_website_id(repository_id):
         )
 
 
+def _content_budget(args):
+    max_blob = getattr(args, "max_blob_bytes", None)
+    max_batch = getattr(args, "max_batch_bytes", None)
+    if max_blob is None and max_batch is None:
+        return None
+    from content_budget import Budget
+    return Budget(
+        max_blob_bytes=max_blob if max_blob is not None else 256 * 1024,
+        max_batch_bytes=max_batch if max_batch is not None else 2 * 1024 * 1024)
+
+
 def _dispatch(cmd, args):
     root = args.data_root
     if cmd == "web":
@@ -440,7 +459,8 @@ def _dispatch(cmd, args):
                         repository_id=out["repository_id"],
                         commit_sha=out["commit_sha"],
                         content_report=out.get("content") or {},
-                        paths=args.content_path)
+                        paths=args.content_path,
+                        budget=_content_budget(args))
                 finally:
                     _ks.close()
             except Exception as e:
@@ -475,7 +495,8 @@ def _dispatch(cmd, args):
                     repository_id=out["repository_id"],
                     commit_sha=out["commit_sha"],
                     content_report=out.get("content") or {},
-                    paths=getattr(args, "content_path", None))
+                    paths=getattr(args, "content_path", None),
+                    budget=_content_budget(args))
             except Exception as e:
                 out["knowledge_extraction"] = {
                     "ok": False, "error": "%s: %s" % (type(e).__name__, e)}

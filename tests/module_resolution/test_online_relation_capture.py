@@ -116,6 +116,7 @@ class OnlineRelationCapture(unittest.TestCase):
                 rel2.get("counts", {}).get("reused", 0), 1)
             self.assertEqual(
                 rel2.get("counts", {}).get("written", 0), 0)
+            self.assertGreaterEqual(out2.get("content_facts", 0), 1)
         finally:
             st2.close()
 

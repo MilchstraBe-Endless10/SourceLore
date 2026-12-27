@@ -2,12 +2,23 @@
 # -*- coding: utf-8 -*-
 """内容采集预算：第一版安全上限，可测可调，但不许无限读。"""
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, field
+
+
+def _env_int(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
 
 @dataclass(frozen=True)
 class Budget:
-    max_blob_bytes: int = 256 * 1024          # 256 KiB
-    max_batch_bytes: int = 2 * 1024 * 1024    # 2 MiB
+    max_blob_bytes: int = field(
+        default_factory=lambda: _env_int("SOURCELORE_MAX_BLOB_BYTES", 256 * 1024))
+    max_batch_bytes: int = field(
+        default_factory=lambda: _env_int("SOURCELORE_MAX_BATCH_BYTES", 2 * 1024 * 1024))
     max_paths: int = 32
     max_facts_per_file: int = 100
     max_line_len: int = 8192                  # 极长单行保护

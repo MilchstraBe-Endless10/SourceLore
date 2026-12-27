@@ -156,8 +156,12 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                     file_path=path, git_blob_oid=sha,
                     completeness_status="COMPLETE",
                     provenance_level=_prov)
-                n = len(fr.get("written") or [])
+                n_written = len(fr.get("written") or [])
+                n_reused = len(fr.get("reused") or [])
+                n = n_written + n_reused
                 rec["content_facts"] = n
+                rec["content_facts_written"] = n_written
+                rec["content_facts_reused"] = n_reused
                 rec["content_extracted"] = True
                 out["content_facts"] += n
             else:
