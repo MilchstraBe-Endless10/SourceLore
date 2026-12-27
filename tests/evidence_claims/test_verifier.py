@@ -307,6 +307,18 @@ class TestPersistence(Base):
         ).fetchone()["n"]
         self.assertEqual(n, 1)
 
+    def test_t20_verification_payload_binds_repository_id(self):
+        snap = FX.make_snapshot(self.ks, commit=FX.COMMIT_A)
+        f = FX.make_fact(self.ks, snap["asset_id"], "README")
+        c = self._claim()
+        v = V.verify_path_claim(self.ks, c, [f["fact_id"]])
+        r = VS.ingest_verification(self.ks, v, repository_id="1296269")
+        self.assertTrue(r["ok"])
+        rv = VS.read_verification(self.ks, v.verification_id, "1296269")
+        self.assertTrue(rv["ok"])
+        self.assertEqual(rv["versions"][0]["payload"].get("repository_id"),
+                         "1296269")
+
     def test_t16_old_verification_readable(self):
         snap = FX.make_snapshot(self.ks, commit=FX.COMMIT_A)
         f = FX.make_fact(self.ks, snap["asset_id"], "README")

@@ -74,7 +74,7 @@ def _tree_paths_from_snapshot(store, repository_id, commit_sha):
 
 
 def extract_captured(*, store, data_root, repository_id, commit_sha,
-                     content_report, paths=None):
+                     content_report, paths=None, budget=None):
     """对已捕获文件抽取知识。★ 完全离线。"""
     import content_ingest_coordinator as CIC
     import content_extractor as CX
@@ -142,7 +142,8 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                 content_asset_id=caid, data=raw,
                 source_snapshot_id=meta.get("source_snapshot_id") or "",
                 provenance_level=_prov,
-                declared_completeness="COMPLETE")
+                declared_completeness="COMPLETE",
+                budget=budget if budget is not None else CX.DEFAULT)
             if ex.get("status") == "CONTENT_AVAILABLE":
                 fr = CFI.ingest_content_facts(
                     store, repository_id=str(repository_id),

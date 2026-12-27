@@ -152,6 +152,20 @@ def _find_existing(store, li, digest):
 
 def find_content_asset(store, *, repository_id, commit_sha, file_path):
     """按 (repo, commit, path) 找内容资产。★ 严格三键匹配，不跨 Commit 混用。"""
+    try:
+        row = store.conn.execute(
+            "SELECT asset_id FROM assets WHERE asset_type=? AND repository_id=? "
+            "AND json_extract(payload_json,'$.commit_sha')=? "
+            "AND json_extract(payload_json,'$.file_path')=? LIMIT 1",
+            (ASSET_TYPE, str(repository_id), str(commit_sha), file_path)).fetchone()
+    except Exception:
+        row = None
+    if row is not None:
+        got = store.get_asset(row["asset_id"], verify=True)
+        if got.get("ok"):
+            pl = (got["asset"] or {}).get("payload") or {}
+            if pl.get("commit_sha") == str(commit_sha) and pl.get("file_path") == file_path:
+                return pl
     rows = store.conn.execute(
         "SELECT asset_id FROM index_rows WHERE asset_type=? AND repository_id=?",
         (ASSET_TYPE, str(repository_id))).fetchall()
