@@ -235,9 +235,9 @@ def _cmd_sync(args):
     syncer = FeishuSyncer(ad, schema, reader)
     if getattr(args, "repository_id", None):
         wanted = str(args.repository_id)
+        repos = reader.list_repositories()
         syncer.reader.list_repositories = lambda: [
-            r for r in SourceLoreReader(launcher, data_root).list_repositories()
-            if str(r.get("repository_id")) == wanted]
+            r for r in repos if str(r.get("repository_id")) == wanted]
     result = syncer.run_full_sync()
     return emit_ok({"ok": True, "summary": result.summary(),
                     "write_requests": ad.write_requests,
@@ -256,10 +256,12 @@ def _cmd_status(args):
     })
 
 
-def _collect_props(reader) -> list[dict]:
+def _collect_props(reader, repository_id=None) -> list[dict]:
     props: list[dict] = []
     for r in reader.list_repositories():
         rid = str(r.get("repository_id") or "")
+        if repository_id and rid != str(repository_id):
+            continue
         for p in reader.semantic_query(rid):
             p.setdefault("repository_id", rid)
             props.append(p)
@@ -365,7 +367,8 @@ def _cmd_audit(args):
         return emit_error(SkillError("尚未初始化飞书多维表格", code="FEISHU_NOT_INITIALIZED"))
     reader = SourceLoreReader(args.launcher or _default_launcher(),
                               _resolve_data_root(getattr(args, "data_root", None)))
-    props = _collect_props(reader)
+    rid_filter = getattr(args, "repository_id", None)
+    props = _collect_props(reader, repository_id=rid_filter)
     local = {str(p.get("proposition_id") or p.get("asset_id")): POLICY.classify(p)
              for p in props}
     app = ad.state["app_token"]
@@ -375,6 +378,11 @@ def _cmd_audit(args):
     if tid:
         for rec in _iter_records(ad, app, tid):
             f = rec.get("fields") or {}
+            rec_rid = f.get("SL_repository_id")
+            if isinstance(rec_rid, dict):
+                rec_rid = rec_rid.get("text")
+            if rid_filter and str(rec_rid) != str(rid_filter):
+                continue
             pid = f.get("SL_proposition_id")
             if isinstance(pid, dict):
                 pid = pid.get("text")
@@ -410,6 +418,7 @@ def _cmd_audit(args):
             log_rows.append({k: v for k, v in f.items() if k.startswith("SL_")})
     return emit_ok({
         "schema": "feishu-audit/1",
+        "repository_id": rid_filter,
         "policy_version": POLICY.POLICY_VERSION,
         "local_total": len(local),
         "remote_total": len(remote),
@@ -465,6 +474,7 @@ def add_feishu_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]):
 
     fa = feishu_sub.add_parser("audit", help="对账：本地策略期望 vs 飞书实际 + 审计日志")
     fa.add_argument("--launcher", default=None)
+    fa.add_argument("--repository-id", default=None, help="仅审计指定仓库；缺省全量")
 
 
 def dispatch(cmd, args):

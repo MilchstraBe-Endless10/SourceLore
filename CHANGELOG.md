@@ -17,6 +17,19 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+### 修复
+
+- 修复 `KnowledgeStore.append_asset_and_advance` 的 `assets.commit_sha` 写入：当 `source_snapshot` 缺失时回退到 payload 的 `commit_sha` / `source_snapshot` / `evidence_refs`，与 `index_rows.commit_sha` 使用同一解析逻辑。
+- 修复 `.npmrc` 误报：路径层默认仍拒绝 `.npmrc`；`content_capture` 显式启用 `allow_conditional=True` 读取后，由 `npmrc_content_is_safe` 只放行已知安全布尔配置，`ingest_captured_blob` 在持久化前强制内容门禁，含 token/URL/未知键返回 `CONTENT_SECRET_BLOCKED`。
+- 修复历史 `module_resolution_attempt` 的 `CONFIG_UNRESOLVED` 虚高：`CONFIG_MAPPING_CANDIDATE` + `NO_MATCHING_PATH_RULE` + 空候选路径归一化为 `EXTERNAL_OR_UNRESOLVED`；`module_relation_pipeline._bucket_for` 将该组合归入 `external`；`config_aware_resolver` 保留既有 `CONFIG_MAPPING_CANDIDATE`/`CONFIG_NOT_CAPTURED` 契约；`TARGET_NOT_IN_TREE` 仍保留 `CONFIG_UNRESOLVED`。
+- 为 `feishu audit` 增加 `--repository-id` 过滤，支持按仓库对账；全局 audit 仍显示其他仓库差异。
+- 修复 `feishu sync` 重复读取主库与超时：`SourceLoreReader.list_repositories` 缓存、`--repository-id` 复用缓存、`repositories`/`semantic-query` 超时提高到 180 秒、`subprocess.TimeoutExpired` 转为结构化错误。
+- 修复配置识别（`tsconfig.*.json` / `jsconfig.*.json`）、tree-sitter 节点预算、语义命题 1000 条上限、大文件采集环境变量覆盖、`evidence_refs` commit_sha 回退、关系查询分页/去重与派生分页上限等 Termix 接入问题。
+
+### 测试
+
+- 新增 `tests/storage/test_assets_commit_sha_fallback.py`、`tests/blob_capture/test_npmrc_content_gate.py`、`tests/module_resolution/test_attempt_status_normalization.py`。
+
 ## [0.1.0-beta.25] — 2026-12-26（GrayJay canonical 接入、网页正文派生与发布脚本执行位修复）
 
 ### 修复与优化

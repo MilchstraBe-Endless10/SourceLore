@@ -27,7 +27,39 @@ _DENY_NAMES = frozenset({
     "credentials", "secrets.json", "secrets.yaml", "secrets.yml",
 })
 
+# .npmrc 可能是纯构建配置（如 legacy-peer-deps=true），也可能含 registry
+# 认证 token。默认仍按敏感名拒绝；仅显式 allow_conditional=True 的采集
+# 路径可读取它，且持久化前必须通过 npmrc_content_is_safe 内容门禁；
+# 只允许已知安全的布尔配置键，任何认证/URL/未知键一律拒绝。
+CONDITIONAL_DENY_NAMES = frozenset({".npmrc"})
+_SAFE_NPMRC_KEYS = frozenset({
+    "legacy-peer-deps", "engine-strict", "fund", "audit", "save-exact",
+    "package-lock", "prefer-offline", "progress", "loglevel",
+})
+
 MAX_PATH_LEN = 255
+
+
+def npmrc_content_is_safe(raw: bytes) -> bool:
+    """仅当 .npmrc 只含已知安全的布尔配置时返回 True。"""
+    try:
+        text = raw.decode("utf-8")
+    except Exception:
+        return False
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or line.startswith(";"):
+            continue
+        if "=" not in line:
+            return False
+        key, value = line.split("=", 1)
+        key = key.strip().lower()
+        value = value.strip().lower()
+        if key not in _SAFE_NPMRC_KEYS:
+            return False
+        if value not in ("true", "false"):
+            return False
+    return True
 
 
 def normalize_candidate(path: str) -> str:
@@ -44,7 +76,7 @@ def is_default_candidate(path: str) -> bool:
                                                    "readme.txt")
 
 
-def path_is_safe(path: str) -> bool:
+def path_is_safe(path: str, *, allow_conditional: bool = False) -> bool:
     if not path or len(path) > MAX_PATH_LEN:
         return False
     if path.startswith("/") or "\\" in path:
@@ -53,6 +85,8 @@ def path_is_safe(path: str) -> bool:
         return False
     base = path.rsplit("/", 1)[-1].lower()
     if base in _DENY_NAMES:
+        if allow_conditional and base in CONDITIONAL_DENY_NAMES:
+            return True
         return False
     return True
 
@@ -100,7 +134,7 @@ def preflight(*, repository_id, commit_sha, file_path, object_type,
     return ACQ_ALLOWED, "LICENSE_OBSERVED_INTERNAL_ONLY", note
 
 
-def candidate_paths(tree_entries, explicit=None):
+def candidate_paths(tree_entries, explicit=None, *, allow_conditional=False):
     """选出候选路径。显式指定优先；否则仅根目录白名单。
 
     ★ 返回 (eligible, blocked)，每个带原因。
@@ -110,7 +144,7 @@ def candidate_paths(tree_entries, explicit=None):
 
     if explicit:
         for p in explicit:
-            if not path_is_safe(p):
+            if not path_is_safe(p, allow_conditional=allow_conditional):
                 blocked.append({"file_path": p, "reason": "PATH_UNSAFE"})
                 continue
             e = by_path.get(p)
@@ -124,7 +158,7 @@ def candidate_paths(tree_entries, explicit=None):
         p = e.get("path")
         if not is_default_candidate(p):
             continue
-        if not path_is_safe(p):
+        if not path_is_safe(p, allow_conditional=allow_conditional):
             blocked.append({"file_path": p, "reason": "PATH_UNSAFE"})
             continue
         eligible.append({"file_path": p, "entry": e})
@@ -208,7 +242,7 @@ def _decision(decision, reason, *, evidence_ref=None, op=None,
 
 def evaluate_operation(*, operation, repository_id, commit_sha, file_path,
                        authorization=None, object_type="blob",
-                       distribution_gate_open=False):
+                       distribution_gate_open=False, allow_conditional=False):
     """★ 每维独立判定。返回一维 result dict。
 
     正确顺序：确定来源 → 确定对象 → 确定拟执行操作 → 权限预检。
@@ -219,7 +253,7 @@ def evaluate_operation(*, operation, repository_id, commit_sha, file_path,
         return _decision(DENY, "IDENTITY_INCOMPLETE", op=operation,
                          repository_id=repository_id,
                          commit_sha=commit_sha, file_path=file_path)
-    if not path_is_safe(file_path):
+    if not path_is_safe(file_path, allow_conditional=allow_conditional):
         return _decision(DENY, "PATH_UNSAFE", op=operation,
                          repository_id=repository_id,
                          commit_sha=commit_sha, file_path=file_path)
@@ -286,28 +320,34 @@ def evaluate_operation(*, operation, repository_id, commit_sha, file_path,
 
 
 def evaluate_all(*, repository_id, commit_sha, file_path, authorization=None,
-                 object_type="blob", distribution_gate_open=False):
+                 object_type="blob", distribution_gate_open=False,
+                 allow_conditional=False):
     """一次出五维结果。调用方必须逐维看待，不能合并。"""
     return {
         "FETCH_DECISION": evaluate_operation(
             operation=OP_FETCH, repository_id=repository_id,
             commit_sha=commit_sha, file_path=file_path,
-            authorization=authorization, object_type=object_type),
+            authorization=authorization, object_type=object_type,
+            allow_conditional=allow_conditional),
         "PERSIST_DECISION": evaluate_operation(
             operation=OP_PERSIST, repository_id=repository_id,
             commit_sha=commit_sha, file_path=file_path,
-            authorization=authorization, object_type=object_type),
+            authorization=authorization, object_type=object_type,
+            allow_conditional=allow_conditional),
         "DERIVE_FACTS_DECISION": evaluate_operation(
             operation=OP_DERIVE, repository_id=repository_id,
             commit_sha=commit_sha, file_path=file_path,
-            authorization=authorization, object_type=object_type),
+            authorization=authorization, object_type=object_type,
+            allow_conditional=allow_conditional),
         "PREVIEW_DECISION": evaluate_operation(
             operation=OP_PREVIEW, repository_id=repository_id,
             commit_sha=commit_sha, file_path=file_path,
-            authorization=authorization, object_type=object_type),
+            authorization=authorization, object_type=object_type,
+            allow_conditional=allow_conditional),
         "DISTRIBUTION_DECISION": evaluate_operation(
             operation=OP_DISTRIBUTE, repository_id=repository_id,
             commit_sha=commit_sha, file_path=file_path,
             authorization=authorization, object_type=object_type,
-            distribution_gate_open=distribution_gate_open),
+            distribution_gate_open=distribution_gate_open,
+            allow_conditional=allow_conditional),
     }

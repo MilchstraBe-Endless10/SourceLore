@@ -342,7 +342,7 @@ def _file_candidates(path, tree_paths):
     """给定路径（可能无扩展名），在 Tree 中找候选。"""
     paths = {_safe_norm(p) for p in tree_paths}
     out = []
-    if any(path.endswith(e) for e in RESOLVE_EXTS) and path in paths:
+    if path in paths:
         return [path]
     for e in RESOLVE_EXTS:
         cand = path + e

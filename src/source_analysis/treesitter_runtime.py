@@ -37,7 +37,7 @@ _EXT_TO_LANG = {".js": "javascript", ".jsx": "jsx",
                 ".mts": "typescript", ".cts": "typescript"}
 
 # 遍历预算（防恶意/超大语法树）
-MAX_NODES = 20000
+MAX_NODES = 200000
 MAX_DEPTH = 200
 
 

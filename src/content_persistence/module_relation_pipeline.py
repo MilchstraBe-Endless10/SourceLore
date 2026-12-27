@@ -39,6 +39,12 @@ BUCKETS = (
 )
 
 
+def _is_config_name(name):
+    return (name in ("tsconfig.json", "jsconfig.json")
+            or ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+                and name.endswith(".json")))
+
+
 def _lang_of(observation):
     return observation.get("language")
 
@@ -53,17 +59,39 @@ def _import_kind(imp):
             or "unknown")
 
 
-def _pick_config(configs, file_path, allow_root_config=False):
+def _pick_config(configs, file_path, allow_root_config=False,
+                 memberships_by_file=None):
     """★ 配置归属：就近目录匹配，不把某个 tsconfig 无条件套给所有 TS 文件。
 
     规则（符合 TypeScript 项目语义）：
       - 配置所在目录必须是导入方文件的目录或其祖先目录；
       - 根配置（config_dir 为空）是仓库根，同样是所有文件的祖先；
-      - 多个命中时取目录最深者（就近优先）。
+      - 多个命中时取目录最深者（就近优先）；
+      - 有项目归属事实时，优先使用实际包含该文件的配置。
     返回 (tsconfig_observation, config_blob_oids, matched_config_path)。
     """
     if not configs:
         return None, [], None
+    if memberships_by_file:
+        members = memberships_by_file.get(file_path) or []
+        if members:
+            by_path = {c.get("config_path"): c for c in configs}
+
+            def _rank(m):
+                cfg = by_path.get(m.get("config_path")) or {}
+                state_rank = (0 if m.get("state") == "INPUT_EXPLICITLY_LISTED"
+                              else 1)
+                has_paths = 0 if (cfg.get("declared_paths") or []) else 1
+                cp = m.get("config_path") or ""
+                depth = len("/".join(cp.split("/")[:-1]))
+                return (state_rank, has_paths, -depth)
+
+            best_m = sorted(members, key=_rank)[0]
+            cfg = by_path.get(best_m.get("config_path"))
+            if cfg is not None:
+                return (cfg,
+                        [cfg.get("git_blob_oid")] if cfg.get("git_blob_oid") else [],
+                        cfg.get("config_path"))
     file_dir = "/".join(file_path.split("/")[:-1])
     best = None
     for cfg in configs:
@@ -177,34 +205,73 @@ def build_config_observations(*, repository_id, commit_sha, config_sources,
     """
     import tsconfig_parser as TP
     import module_config_models as CM
+    import tsconfig_effective_config as EC
+
+    raw_by_path = {cs["config_path"]: cs["raw"]
+                   for cs in (config_sources or [])}
+
+    def read_config(p):
+        raw = raw_by_path.get(p)
+        if raw is None:
+            return None
+        pr = TP.parse_tsconfig(raw, config_path=p)
+        if not pr.get("ok"):
+            return {"ok": False, "error_code": pr.get("error_code")}
+        return {"ok": True, "data": pr["data"]}
 
     out = []
     for cs in config_sources or []:
         cfg_path = cs["config_path"]
         name = cfg_path.rsplit("/", 1)[-1]
-        if name not in ("tsconfig.json", "jsconfig.json"):
+        if not _is_config_name(name):
             continue
         pr = TP.parse_tsconfig(cs["raw"], config_path=cfg_path)
         if not pr.get("ok"):
             continue
         config_dir = "/".join(cfg_path.split("/")[:-1])
         surf = TP.extract_config_surface(pr["data"], config_dir=config_dir)
+        paths = surf.get("paths")
+        base_url = surf.get("base_url")
+        references = surf.get("references")
+        extends = surf.get("extends") or []
+        effective_status = CM.EFFECTIVE_CONFIG_RESOLVED
+        inheritance_chain = []
+        failure_reason = None
+        if extends:
+            chain_res = EC.resolve_extends_chain(
+                config_path=cfg_path, read_config=read_config)
+            if chain_res.get("ok"):
+                merged = EC.merge_chain(chain_res["chain"])
+                paths = merged.get("paths") or paths
+                base_url = merged.get("base_url") or base_url
+                inheritance_chain = [
+                    {"config_path": c["config_path"],
+                     "surface_keys": sorted(c["surface"])}
+                    for c in chain_res["chain"]
+                ]
+            else:
+                effective_status = (chain_res.get("error")
+                                    or CM.CONFIG_INHERITANCE_UNRESOLVED)
+                failure_reason = effective_status
         kind = cs.get("config_kind") or (
-            CM.CONFIG_JSCONFIG if name == "jsconfig.json" else CM.CONFIG_TSCONFIG)
+            CM.CONFIG_JSCONFIG if name.startswith("jsconfig") else CM.CONFIG_TSCONFIG)
         cfg = CM.build_config_observation(
             repository_id=repository_id, commit_sha=commit_sha,
             config_path=cfg_path, config_kind=kind,
             git_blob_oid=cs["blob_oid"],
             content_asset_id=cs["content_asset_id"],
             content_digest=cs["content_digest"],
-            effective_config_status=CM.EFFECTIVE_CONFIG_RESOLVED,
-            declared_paths=surf.get("paths"),
-            declared_base_url=surf.get("base_url"),
-            declared_references=surf.get("references"),
+            effective_config_status=effective_status,
+            declared_paths=paths,
+            declared_base_url=base_url,
+            declared_extends=extends,
+            declared_references=references,
+            inheritance_chain=inheritance_chain,
+            failure_reason=failure_reason,
             provenance_level=provenance_level)
         # resolver 需要 _base_dir/_config_dir 上下文（沿用既有调用契约）
         cfg = dict(cfg, _base_dir=TP.resolve_base_dir(
-            config_dir=config_dir, base_url=surf.get("base_url")),
+            config_dir=config_dir, base_url=base_url),
             _config_dir=config_dir)
         out.append(cfg)
     return out
@@ -219,6 +286,8 @@ def _bucket_for(state, reason):
         return "insufficient_tree"
     if state in (CM.CONFIG_NOT_CAPTURED, CM.CONFIG_CONTENT_NOT_CAPTURED):
         return "config_missing"
+    if state == CM.CONFIG_MAPPING_CANDIDATE and reason == "NO_MATCHING_PATH_RULE":
+        return "external"
     if state.startswith("CONFIG_"):
         return "config_unresolved"
     if state == CM.DYNAMIC_SPECIFIER:
@@ -271,6 +340,7 @@ def process_source_relations(store, *, repository_id, commit_sha,
 
     # ★ TS 项目事实也在共享组件内统一处理（在线/本地一致，零网络）。
     project_facts = {"written": 0, "reused": 0, "status": "NOT_APPLICABLE"}
+    memberships_by_file = {}
     if configs:
         try:
             import ts_project_context as TPC
@@ -305,6 +375,9 @@ def process_source_relations(store, *, repository_id, commit_sha,
                             memberships.extend(TPC.build_memberships(
                                 project=p, details=bundle.get("details"),
                                 tree_paths=tree, target_files=[f]))
+                for m in memberships:
+                    memberships_by_file.setdefault(
+                        m.get("source_file_path"), []).append(m)
                 pr_res = TPI.ingest_project_bundle(
                     store, bundle=bundle, memberships=memberships)
                 project_facts["written"] = len(pr_res.get("written") or [])
@@ -335,7 +408,8 @@ def process_source_relations(store, *, repository_id, commit_sha,
 
         lang = _lang_of(obs)
         cfg, cfg_blob_oids, matched_path = _pick_config(
-            configs, fp, allow_root_config=allow_root_config)
+            configs, fp, allow_root_config=allow_root_config,
+            memberships_by_file=memberships_by_file)
 
         for imp in obs.get("observed_imports") or []:
             try:

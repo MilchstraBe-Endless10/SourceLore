@@ -102,7 +102,7 @@ def build_evidence_packet(store, *, repository_id, commit_sha, question,
     known = []
     try:
         import semantic_store as SS
-        k = SS.load_propositions(store, repository_id=rid, commit_sha=cs, limit=50)
+        k = SS.load_propositions(store, repository_id=rid, commit_sha=cs, limit=1000)
         if k.get("ok"):
             known = [{"proposition_id": p.get("proposition_id"),
                       "subject": p.get("subject"),

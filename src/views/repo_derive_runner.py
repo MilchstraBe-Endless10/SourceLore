@@ -68,7 +68,7 @@ def _code_rows(repository_id, commit_sha, data_root, *, max_results=SOURCE_FACT_
         #   每页 max_results 条，按 offset 递增直到 has_more=False 或触到有界上限。
         facts = []
         offset = 0
-        MAX_PAGES = 20  # 有界：单仓库最多 20*1000 条源码事实，防失控
+        MAX_PAGES = 100  # 有界：单仓库最多 100*1000 条源码事实，防失控
         last_r = {}
         while True:
             r = SK.query_code(repository_id=str(repository_id),

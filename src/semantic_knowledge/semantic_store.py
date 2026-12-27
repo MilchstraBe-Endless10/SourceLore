@@ -139,7 +139,7 @@ def proposition_from_payload(payload: dict) -> "SM.SemanticProposition":
 
 
 def load_propositions(store, *, repository_id, commit_sha=None,
-                      subject=None, kind=None, limit=50) -> dict:
+                      subject=None, kind=None, limit=1000) -> dict:
     """只读加载当前视图的语义命题（按 repository + commit 隔离）。
 
     返回 {ok, repository_id, commit_sha, propositions:[...], count}。

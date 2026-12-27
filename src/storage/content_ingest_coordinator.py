@@ -63,6 +63,17 @@ def ingest_captured_blob(store, *, data_root, repository_id, commit_sha,
 
     digest = "sha256:" + __import__("hashlib").sha256(raw).hexdigest()
 
+    # .npmrc 路径层放行后，持久化前必须过内容门禁：只允许已知安全布尔配置。
+    if file_path.rsplit("/", 1)[-1].lower() == ".npmrc":
+        try:
+            import content_acquisition_policy as POL
+            npmrc_safe = POL.npmrc_content_is_safe(raw)
+        except Exception:
+            npmrc_safe = False
+        if not npmrc_safe:
+            return {"ok": False, "error": "CONTENT_SECRET_BLOCKED",
+                    "detail": "unsafe .npmrc content; not persisted"}
+
     # 1) 字节先落内容寻址存储（幂等）
     put = BS.put_bytes(data_root=data_root, raw=raw, expected_sha256=digest)
     if not put.get("ok"):

@@ -25,6 +25,13 @@ CONFIG_NAMES = ("tsconfig.json", "jsconfig.json")
 MAX_PROJECTS = 64
 
 
+def is_config_name(name):
+    if name in CONFIG_NAMES:
+        return True
+    return ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+            and name.endswith(".json"))
+
+
 def _safe_norm(p):
     """★ 只剥前导 "./"，不碰前导 "/" 与 "../"（D-37 阻断）。"""
     s = (p or "").replace("\\", "/")
@@ -46,7 +53,7 @@ def discover_config_paths(*, tree_paths, named_configs=None):
     found = set()
     for p in tree:
         name = p.rsplit("/", 1)[-1]
-        if name in CONFIG_NAMES:
+        if is_config_name(name):
             found.add(p)
     for p in (named_configs or []):
         if p in tree:

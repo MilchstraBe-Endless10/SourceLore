@@ -32,6 +32,7 @@ class SourceLoreReader:
     def __init__(self, launcher_path: str, data_root: str):
         self.launcher = launcher_path
         self.data_root = data_root
+        self._repos_cache: list[dict[str, Any]] | None = None
 
     def _run(self, *args: str, timeout: int = 30) -> dict[str, Any]:
         env = os.environ.copy()
@@ -51,7 +52,10 @@ class SourceLoreReader:
             cmd = [sys.executable, self.launcher, *args]
         else:
             cmd = [self.launcher, *args]
-        result = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
+        try:
+            result = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": f"timeout after {timeout}s", "timeout": True}
         if result.returncode != 0:
             return {"ok": False, "error": result.stderr.strip(), "exit_code": result.returncode}
         try:
@@ -60,13 +64,16 @@ class SourceLoreReader:
             return {"ok": False, "error": "invalid_json", "stdout": result.stdout[:500]}
 
     def list_repositories(self) -> list[dict[str, Any]]:
-        out = self._run("repositories")
+        if self._repos_cache is not None:
+            return self._repos_cache
+        out = self._run("repositories", timeout=180)
         if not out.get("ok"):
             raise FeishuError("LOCAL_READ_FAILED", f"repositories 读取失败: {out}", {"result": out})
-        return out.get("repositories", [])
+        self._repos_cache = out.get("repositories", [])
+        return self._repos_cache
 
     def semantic_query(self, repo_id: str) -> list[dict[str, Any]]:
-        out = self._run("semantic-query", repo_id, timeout=60)
+        out = self._run("semantic-query", repo_id, timeout=180)
         if not out.get("ok"):
             return []   # 语义命题可能未建立，返回空
         return out.get("propositions") or out.get("items") or []

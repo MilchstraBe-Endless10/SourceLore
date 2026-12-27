@@ -340,6 +340,7 @@ class KnowledgeStore:
         aid = _asset_id_for(draft.repository_id, draft.logical_identity,
                             draft.asset_version, chash)
         snap = draft.source_snapshot.to_dict() if draft.source_snapshot else {}
+        commit_sha = self._resolve_index_commit_sha(draft)
 
         try:
             self.conn.execute("BEGIN IMMEDIATE")
@@ -403,7 +404,7 @@ class KnowledgeStore:
                 (aid, draft.asset_type, draft.logical_identity, draft.repository_id,
                  draft.subject_id, draft.asset_version, chash,
                  canonical_json(draft.payload),
-                 snap.get("commit_sha"), snap.get("root_tree_sha"),
+                 commit_sha, snap.get("root_tree_sha"),
                  snap.get("tree_query_ref"), op_id, _now()))
 
             # 推进 B 指针
@@ -468,6 +469,15 @@ class KnowledgeStore:
                 v = snap.get(k)
                 if isinstance(v, str) and v:
                     return v
+        refs = pl.get("evidence_refs")
+        if isinstance(refs, list):
+            for ref in refs:
+                if isinstance(ref, dict):
+                    for k in ("commit_sha", "baseline_commit_sha",
+                              "observed_commit_sha"):
+                        v = ref.get(k)
+                        if isinstance(v, str) and v:
+                            return v
         return None
 
     def _index_asset(self, aid: str, draft: AssetDraft):

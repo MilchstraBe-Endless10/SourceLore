@@ -20,6 +20,12 @@ for _p in ("content", "content_persistence", "source_analysis", "storage",
 SOURCE_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".py")
 
 
+def _is_config_name(name):
+    return (name in ("tsconfig.json", "jsconfig.json")
+            or ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+                and name.endswith(".json")))
+
+
 def _tree_paths_from_snapshot(store, repository_id, commit_sha):
     """从已登记快照读取同 Commit 的完整路径集合（零网络）。
 
@@ -221,7 +227,7 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                             + ",".join(forms))
                     # ★ 收集到统一输入（在线链路），配置与源码身份分离。
                     name = path.rsplit("/", 1)[-1]
-                    if name in ("tsconfig.json", "jsconfig.json"):
+                    if _is_config_name(name):
                         config_entries.append({
                             "config_path": path, "raw": raw,
                             "blob_oid": sha, "content_asset_id": caid,

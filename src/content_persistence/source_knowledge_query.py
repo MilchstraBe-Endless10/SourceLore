@@ -25,39 +25,48 @@ def query_source_facts(*, store, repository_id, commit_sha=None,
     ★ P2-C §2：支持 offset 真实分页；limit/offset 由调用方控制，
       不再固定 200 截断。始终按 (asset_id) 排序保证分页稳定不重不漏。
     """
-    rows = store.conn.execute(
-        "SELECT asset_id FROM index_rows WHERE asset_type='extracted_fact' "
-        "AND repository_id=? ORDER BY asset_id", (str(repository_id),)).fetchall()
+    clauses = [
+        "asset_type='extracted_fact'",
+        "repository_id=?",
+        "json_extract(payload_json,'$.fact_type')='source_structure_observation'",
+    ]
+    params = [str(repository_id)]
+    if commit_sha:
+        clauses.append("json_extract(payload_json,'$.commit_sha')=?")
+        params.append(str(commit_sha))
+    if file_path:
+        clauses.append(
+            "json_extract(payload_json,'$.normalized_parameters.file_path')=?")
+        params.append(file_path)
+    if rule_id:
+        clauses.append("json_extract(payload_json,'$.rule_id')=?")
+        params.append(rule_id)
+    if symbol_name:
+        clauses.append(
+            "(json_extract(payload_json,'$.normalized_parameters.subject.symbol_name')=?"
+            " OR json_extract(payload_json,'$.normalized_parameters.subject.qualified_name')=?)")
+        params.extend([symbol_name, symbol_name])
+    if symbol_kind:
+        clauses.append(
+            "json_extract(payload_json,'$.normalized_parameters.subject.symbol_kind')=?")
+        params.append(symbol_kind)
+    if module_name:
+        clauses.append(
+            "(json_extract(payload_json,'$.normalized_parameters.subject.module_name')=?"
+            " OR json_extract(payload_json,'$.normalized_parameters.subject.module_specifier')=?)")
+        params.extend([module_name, module_name])
+    sql = ("SELECT asset_id FROM assets WHERE " + " AND ".join(clauses)
+           + " ORDER BY asset_id LIMIT ? OFFSET ?")
+    params.extend([int(limit), int(offset)])
+    rows = store.conn.execute(sql, params).fetchall()
     out = []
-    matched = 0
     for r in rows:
         got = store.get_asset(r["asset_id"], verify=True)
         if not got.get("ok"):
             continue
         pl = (got["asset"] or {}).get("payload") or {}
-        if pl.get("fact_type") != "source_structure_observation":
-            continue
         np = pl.get("normalized_parameters") or {}
         subj = np.get("subject") or {}
-        if commit_sha and pl.get("commit_sha") != str(commit_sha):
-            continue
-        if file_path and np.get("file_path") != file_path:
-            continue
-        if rule_id and pl.get("rule_id") != rule_id:
-            continue
-        if symbol_name and subj.get("symbol_name") != symbol_name \
-                and subj.get("qualified_name") != symbol_name:
-            continue
-        if symbol_kind and subj.get("symbol_kind") != symbol_kind:
-            continue
-        if module_name and subj.get("module_name") != module_name \
-                and subj.get("module_specifier") != module_name:
-            continue
-        # ★ P2-C §2 真实分页：跳过前 offset 条匹配项（不是简单切片）
-        if matched < offset:
-            matched += 1
-            continue
-        matched += 1
         out.append({
             "fact_id": pl.get("fact_id"),
             "asset_id": r["asset_id"],
@@ -130,7 +139,11 @@ def source_query(*, repository_id, commit_sha=None, file_path=None,
 
         captured = _captured(store, repository_id, commit_sha, file_path)
         avail = "NOT_CAPTURED"
-        for c in captured:
+        verify_limit = len(captured) if file_path else min(len(captured), 5)
+        for idx, c in enumerate(captured):
+            if idx >= verify_limit:
+                c["verify_status"] = "NOT_VERIFIED"
+                continue
             chk = L.load_captured_blob(store=store, data_root=root,
                                        repository_id=repository_id,
                                        commit_sha=c["commit_sha"],
