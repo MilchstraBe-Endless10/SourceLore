@@ -6,13 +6,15 @@
 ★ 授权不过 → 不发请求、不写字节，只报阻断原因。
 """
 
+import os
+
 from paths import ensure_import_path, db_path, guard_inside_project_db
 from result import SkillError
 
 ensure_import_path()
 
-MAX_BLOB_BYTES = 256 * 1024
-MAX_BATCH_BYTES = 2 * 1024 * 1024
+MAX_BLOB_BYTES = int(os.environ.get("SOURCELORE_MAX_BLOB_BYTES", 256 * 1024))
+MAX_BATCH_BYTES = int(os.environ.get("SOURCELORE_MAX_BATCH_BYTES", 2 * 1024 * 1024))
 MAX_PATHS = 32
 
 # ★ P2-D2 / D2-D：真实 GitHub 采集入口的来源等级。
@@ -78,7 +80,8 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
                              code="SNAPSHOT_NOT_FOUND", exit_code=3)
 
         entries = snap["payload"].get("tree_entries") or []
-        eligible, blocked = POL.candidate_paths(entries, explicit=paths)
+        eligible, blocked = POL.candidate_paths(entries, explicit=paths,
+                                                allow_conditional=True)
 
         base_prov = resolve_provenance(provenance_level)
         report = {
@@ -165,7 +168,8 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
                     verification_status=POL.VERIFIED)
             dec = POL.evaluate_all(repository_id=repository_id,
                                    commit_sha=commit_sha, file_path=fp,
-                                   authorization=authz, object_type=otype)
+                                   authorization=authz, object_type=otype,
+                                   allow_conditional=True)
             if dec["FETCH_DECISION"]["decision"] != POL.ALLOW:
                 report["results"].append({
                     "file_path": fp, "status": "FETCH_BLOCKED",
@@ -243,6 +247,14 @@ def capture(*, repository_id, commit_sha, data_root=None, paths=None,
                     "file_path": fp, "status": got["status"],
                     "reasons": got.get("reasons"),
                     "error_code": got.get("error_code")})
+                report["skipped_blobs"] += 1
+                continue
+
+            if fp.rsplit("/", 1)[-1].lower() == ".npmrc" and \
+                    not POL.npmrc_content_is_safe(got["raw"]):
+                report["results"].append({
+                    "file_path": fp, "status": "CONTENT_SECRET_BLOCKED",
+                    "note": "unsafe .npmrc content; not persisted"})
                 report["skipped_blobs"] += 1
                 continue
 

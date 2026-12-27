@@ -17,6 +17,54 @@ codename `f2p5a` is kept separately and is no longer used as a public version.
 - 模板要求逐项记录身份、授权、Content-Type、retention、成功/拒绝页面、CAS/FTS/语义、离线复用、Feishu 预览和 A-F 结论；不把部分覆盖写成完整覆盖，也不把网站文档陈述写成运行时验证。
 - 本文档变更不提升版本、不创建 Tag/Release，也不写入或上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
+### 修复
+
+- 修复 `KnowledgeStore.append_asset_and_advance` 的 `assets.commit_sha` 写入：当 `source_snapshot` 缺失时回退到 payload 的 `commit_sha` / `source_snapshot` / `evidence_refs`，与 `index_rows.commit_sha` 使用同一解析逻辑。
+- 修复 `.npmrc` 误报：路径层默认仍拒绝 `.npmrc`；`content_capture` 显式启用 `allow_conditional=True` 读取后，由 `npmrc_content_is_safe` 只放行已知安全布尔配置，`ingest_captured_blob` 在持久化前强制内容门禁，含 token/URL/未知键返回 `CONTENT_SECRET_BLOCKED`。
+- 修复历史 `module_resolution_attempt` 的 `CONFIG_UNRESOLVED` 虚高：`CONFIG_MAPPING_CANDIDATE` + `NO_MATCHING_PATH_RULE` + 空候选路径归一化为 `EXTERNAL_OR_UNRESOLVED`；`module_relation_pipeline._bucket_for` 将该组合归入 `external`；`config_aware_resolver` 保留既有 `CONFIG_MAPPING_CANDIDATE`/`CONFIG_NOT_CAPTURED` 契约；`TARGET_NOT_IN_TREE` 仍保留 `CONFIG_UNRESOLVED`。
+- 为 `feishu audit` 增加 `--repository-id` 过滤，支持按仓库对账；全局 audit 仍显示其他仓库差异。
+- 修复 `feishu sync` 重复读取主库与超时：`SourceLoreReader.list_repositories` 缓存、`--repository-id` 复用缓存、`repositories`/`semantic-query` 超时提高到 180 秒、`subprocess.TimeoutExpired` 转为结构化错误。
+- 修复配置识别（`tsconfig.*.json` / `jsconfig.*.json`）、tree-sitter 节点预算、语义命题 1000 条上限、大文件采集环境变量覆盖、`evidence_refs` commit_sha 回退、关系查询分页/去重与派生分页上限等 Termix 接入问题。
+
+### 测试
+
+- 新增 `tests/storage/test_assets_commit_sha_fallback.py`、`tests/blob_capture/test_npmrc_content_gate.py`、`tests/module_resolution/test_attempt_status_normalization.py`。
+
+## [0.1.0-beta.26] — 2026-12-27（Termix 大文件解析/内容抽取、claim payload 绑定与内容预算修复）
+
+### 本版做了什么
+
+- 修复 `public/pdf.worker.min.js` 等超大源码文件因 tree-sitter 遍历预算返回 `SOURCE_INCOMPLETE` 的问题：`MAX_NODES` 默认提高到 1,000,000，并支持 `SOURCELORE_MAX_NODES` 覆盖。
+- 修复 256 KiB 以上文本/JSON/JS 文件无法做内容抽取的问题：`extract_captured` 支持传入 `Budget`，CLI `analyze` / `gitlab-analyze` 新增 `--max-blob-bytes` / `--max-batch-bytes`，内容预算也支持环境变量覆盖。
+- 新写入的 `claim_verification` payload 绑定 `repository_id`；历史 21 个 payload 保持不可变并按 legacy fallback 单独计数。
+- 修复 `find_content_asset` 在大量资产下查找缓慢的问题，并修复 `extract_captured` 重跑时 `content_facts` 只计 written、不计 reused 的问题。
+
+### 优化了哪些
+
+- `find_content_asset` 增加 SQL `json_extract` 快速定位，只对命中资产做完整性校验；11 个文件查找从约 180 秒降到约 7 秒。
+- `js_ts_parser` 在遍历预算超限时保留 `diagnostics`（`node_count` / `budget_exceeded`），便于定位。
+- 内容预算默认值保持不变（256 KiB / 2 MiB），只提供显式覆盖，不降低默认安全阈值。
+
+### 改了哪些东西
+
+- `src/source_analysis/treesitter_runtime.py`：`MAX_NODES` 200,000 → 1,000,000，支持 `SOURCELORE_MAX_NODES`。
+- `src/collector/github_knowledge_extract.py`：`extract_captured(..., budget=None)`；`content_facts` 改为 written+reused。
+- `src/storage/content_ingest_coordinator.py`：`find_content_asset` SQL 快速定位 + 回退扫描。
+- `src/evidence_claims/verification_store.py`：`claim_verification` payload 写入 `repository_id`。
+- `src/content/content_budget.py`、`src/skill_interface/cli.py`：内容预算环境变量与 CLI flags。
+- `src/source_analysis/js_ts_parser.py`：预算超限保留 diagnostics。
+- `tests/evidence_claims/test_verifier.py`、`tests/content/test_content_budget.py`、`tests/skill_interface/test_content_budget_fix.py`、`tests/module_resolution/test_online_relation_capture.py`：新增/更新回归测试。
+- `CHANGELOG.md`、`docs/zh-CN/VERSIONING.md`、`docs/zh-CN/VERSION-LEDGER.md`、`docs/zh-CN/AGENT-MEMORY.json`、`skill/sourcelore/scripts/intake_preflight.py`：版本与发布记录。
+
+### 验证与日志
+
+- 本地 CI 风格逐文件运行 139 个测试文件，干净 `HOME` 下 139/139 通过；GitHub Actions CI 以 PR 实际运行结果为准。
+- `public/pdf.worker.min.js` 实测 619,515 nodes / max_depth 39，`PARSE_COMPLETE`、0 error，约 25 秒、峰值 RSS 约 428 MiB；产出 4,845 条唯一 `source_structure_observation`。
+- Termix 11 个 >256 KiB 文本/JSON/JS 文件重抽取产出 11 条 `content_observation`；7 个二进制（4 TTF + 3 PNG）按 `BINARY_CONTENT` 跳过。
+- `verify_integrity.py`：101,427 个资产、2,677/2,677 blob 校验通过、0 errors、`payload_binding_anomalies=[]`、`payload_binding_legacy_fallback_count=21`、`assets_commit_column_null={}`、`PRAGMA integrity_check=ok`。
+- 主库合并 `delta-merge-large-extract-20261227.json`：`ok=true`、新增 4,857 个资产、`integrity_check=ok`；新批次逐 ID 核对 `missing=0`。
+- 本版本不上传 SourceLore_Data、CAS、第三方正文、命题、凭据或用户工作树。
+
 ## [0.1.0-beta.25] — 2026-12-26（GrayJay canonical 接入、网页正文派生与发布脚本执行位修复）
 
 ### 修复与优化
@@ -646,16 +694,8 @@ several coverage and distribution limits remain (see SECURITY.md, ROADMAP.md).
 - OpenBot / DSH / Hermes Skill discovery is host-dependent and verified only
   on the hosts documented in INSTALLATION.md.
 
-[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.7...HEAD
-[0.1.0-beta.2]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.2
-[0.1.0-beta.1]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.1
-
-[0.1.0-beta.7]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.7
-[0.1.0-beta.6]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.6
-[0.1.0-beta.5]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.5
-[0.1.0-beta.4]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.4
-
-[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.25...HEAD
+[Unreleased]: https://github.com/MilchstraBe-Endless10/SourceLore/compare/v0.1.0-beta.26...HEAD
+[0.1.0-beta.26]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.26
 [0.1.0-beta.25]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25
 [0.1.0-beta.24]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24
 [0.1.0-beta.23]: https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23

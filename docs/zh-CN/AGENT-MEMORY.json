@@ -2,7 +2,7 @@
   "schema": "sourcelore-agent-memory/1",
   "language": "zh-CN",
   "purpose": "所有执行 SourceLore 代码、Skill、网站/GitHub 接入、版本发布或验收的代理，开始前必须读取本文件和 AGENT-HANDOFF.md；本文件只记录第一方流程事实，不包含 SourceLore_Data、CAS 正文、凭据或用户本地路径。",
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-27",
   "read_order": [
     "docs/zh-CN/AGENT-MEMORY.json",
     "docs/zh-CN/AGENT-HANDOFF.md",
@@ -18,7 +18,7 @@
     "CHANGELOG.md"
   ],
   "current_state": {
-    "source_version": "0.1.0-beta.21",
+    "source_version": "0.1.0-beta.26",
     "latest_release": "v0.1.0-beta.15",
     "latest_release_is_prerelease": false,
     "beta8_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.8",
@@ -27,8 +27,8 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "5ce9d41c800e08843c693f53ef2a493c7c08afd5",
-    "last_audited_at": "2026-12-24",
+    "last_audited_main_commit": "ce9c00980ccd176535edc4a3fae67cd505b67845",
+    "last_audited_at": "2026-12-27",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.15",
     "current_release_commit": "fb4c8cfcd42a9a322b7aae631408dc6db0ca1803",
@@ -37,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta21 修复 beta20 preflight whitelist 遗漏；beta20/21 必须显式 --required-version，按各自 ZIP/RELEASE_INFO/doctor/CLI 校验，禁止旧版本回退。",
+    "last_audited_note": "beta26 包含 Termix 大文件解析/内容抽取、claim_verification payload 绑定 repository_id、find_content_asset 快速定位与内容预算覆盖；beta26 为预发布版，beta15 继续 Latest。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -79,7 +79,12 @@
         "0.1.0-beta.18": "7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509",
         "0.1.0-beta.19": "20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc",
         "0.1.0-beta.20": "e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b",
-        "0.1.0-beta.21": "SHA256SUMS-bound (self-release)"
+        "0.1.0-beta.21": "SHA256SUMS-bound (self-release)",
+        "0.1.0-beta.22": "SHA256SUMS-bound (self-release)",
+        "0.1.0-beta.23": "SHA256SUMS-bound (self-release)",
+        "0.1.0-beta.24": "SHA256SUMS-bound (self-release)",
+        "0.1.0-beta.25": "SHA256SUMS-bound (self-release)",
+        "0.1.0-beta.26": "SHA256SUMS-bound (self-release)"
       },
       "default_required_version": "0.1.0-beta.17"
     },
@@ -186,6 +191,31 @@
       "version": "0.1.0-beta.20",
       "kind": "published_prerelease",
       "summary": "已发布预发布版；修复通用架构问句把 Host/Client/Plugin 等普通术语误当源码图实体的问题。PR #42、CI 51622880457、main 41f98d2c、Release workflow 51622977652、ZIP/SHA256/RELEASE_INFO/安装器远程验收均通过，beta15 继续 Latest。"
+    },
+    {
+      "version": "0.1.0-beta.22",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；修复 analyze --include-content --max-requests N 未把 N 传给正文采集器的问题；ZIP 620,855 B，SHA-256 c121a05bc6537bae52f6ff580a845c761967f319b85be50e25abdbbd6671eb8e。"
+    },
+    {
+      "version": "0.1.0-beta.23",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；离线查询只读连接修复，不写 last_operation.json、不创建 WAL/shm 旁车文件；ZIP 621,980 B，SHA-256 89cc40c2a18d5fdd4ce2db6a9b8aee3fb40d3ca50e5915f842a5e5beffffd298。"
+    },
+    {
+      "version": "0.1.0-beta.24",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；补齐 Skill references 分发与打包清单防回归测试；ZIP 632,172 B，SHA-256 b4c867749e7e9f06a0f0bced666e5cba3c44bf6acb5e57f1d9edf599a01d153f。"
+    },
+    {
+      "version": "0.1.0-beta.25",
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；GrayJay canonical 接入、网页正文派生与发布脚本执行位修复；main ce9c0098，ZIP 655,270 B，SHA-256 2c24ac251b2d79f4f5f12c2a305576e8bc0c11371fc4f13572460f5c59b08127。"
+    },
+    {
+      "version": "0.1.0-beta.26",
+      "kind": "pending_prerelease",
+      "summary": "Termix 大文件解析/内容抽取、claim_verification payload 绑定 repository_id、find_content_asset 快速定位与内容预算覆盖；待 PR/CI/Release 回读后更新为 published_prerelease。"
     }
   ],
   "required_rules": [
@@ -297,5 +327,5 @@
     ],
     "forbidden_claim": "只创建分支/PR、只跑本地测试、只生成 dry-run、只上传 ZIP，都不能称为完成。"
   },
-  "source_version": "0.1.0-beta.20"
+  "source_version": "0.1.0-beta.26"
 }

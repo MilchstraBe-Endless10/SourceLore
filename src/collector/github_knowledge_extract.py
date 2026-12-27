@@ -20,6 +20,12 @@ for _p in ("content", "content_persistence", "source_analysis", "storage",
 SOURCE_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".py")
 
 
+def _is_config_name(name):
+    return (name in ("tsconfig.json", "jsconfig.json")
+            or ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+                and name.endswith(".json")))
+
+
 def _tree_paths_from_snapshot(store, repository_id, commit_sha):
     """从已登记快照读取同 Commit 的完整路径集合（零网络）。
 
@@ -68,7 +74,7 @@ def _tree_paths_from_snapshot(store, repository_id, commit_sha):
 
 
 def extract_captured(*, store, data_root, repository_id, commit_sha,
-                     content_report, paths=None):
+                     content_report, paths=None, budget=None):
     """对已捕获文件抽取知识。★ 完全离线。"""
     import content_ingest_coordinator as CIC
     import content_extractor as CX
@@ -136,7 +142,8 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                 content_asset_id=caid, data=raw,
                 source_snapshot_id=meta.get("source_snapshot_id") or "",
                 provenance_level=_prov,
-                declared_completeness="COMPLETE")
+                declared_completeness="COMPLETE",
+                budget=budget if budget is not None else CX.DEFAULT)
             if ex.get("status") == "CONTENT_AVAILABLE":
                 fr = CFI.ingest_content_facts(
                     store, repository_id=str(repository_id),
@@ -149,8 +156,12 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                     file_path=path, git_blob_oid=sha,
                     completeness_status="COMPLETE",
                     provenance_level=_prov)
-                n = len(fr.get("written") or [])
+                n_written = len(fr.get("written") or [])
+                n_reused = len(fr.get("reused") or [])
+                n = n_written + n_reused
                 rec["content_facts"] = n
+                rec["content_facts_written"] = n_written
+                rec["content_facts_reused"] = n_reused
                 rec["content_extracted"] = True
                 out["content_facts"] += n
             else:
@@ -221,7 +232,7 @@ def extract_captured(*, store, data_root, repository_id, commit_sha,
                             + ",".join(forms))
                     # ★ 收集到统一输入（在线链路），配置与源码身份分离。
                     name = path.rsplit("/", 1)[-1]
-                    if name in ("tsconfig.json", "jsconfig.json"):
+                    if _is_config_name(name):
                         config_entries.append({
                             "config_path": path, "raw": raw,
                             "blob_oid": sha, "content_asset_id": caid,

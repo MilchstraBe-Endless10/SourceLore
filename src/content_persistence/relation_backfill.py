@@ -22,6 +22,13 @@ SOURCE_SUFFIXES = (".py", ".js", ".jsx", ".ts", ".tsx")
 CONFIG_NAMES = ("tsconfig.json", "jsconfig.json")
 
 
+def is_config_name(name):
+    if name in CONFIG_NAMES:
+        return True
+    return ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+            and name.endswith(".json"))
+
+
 def _list_captured(store, repository_id, commit_sha):
     """列出该仓库该 Commit 已保存的所有内容资产元数据（零网络）。"""
     import content_ingest_coordinator as CIC
@@ -69,7 +76,7 @@ def backfill_relations(*, repository_id, commit_sha, data_root,
         for meta in metas:
             path = meta["file_path"]
             name = path.rsplit("/", 1)[-1]
-            is_cfg = name in CONFIG_NAMES
+            is_cfg = is_config_name(name)
             is_src = path.endswith(SOURCE_SUFFIXES)
             if not (is_cfg or is_src):
                 continue

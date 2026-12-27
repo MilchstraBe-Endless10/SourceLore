@@ -131,6 +131,7 @@ def ingest_verification(store, verif, *, repository_id: str,
     """
     payload = verif.to_dict()
     payload.pop("verified_at", None)
+    payload["repository_id"] = repository_id
     chash = M.sha256_of(payload)
     op = _op_id("verification", verif.verification_id, chash,
                 verif.rule_version)

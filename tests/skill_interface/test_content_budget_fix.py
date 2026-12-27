@@ -56,6 +56,19 @@ class TestBudgetVariableSeparation(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(why, RB.BUDGET_INSUFFICIENT)
 
+    def test_cli_budget_flags(self):
+        import cli
+        p = cli.build_parser()
+        args = p.parse_args([
+            "analyze", "https://github.com/a/b",
+            "--max-blob-bytes", "8388608",
+            "--max-batch-bytes", "67108864"])
+        b = cli._content_budget(args)
+        self.assertEqual(b.max_blob_bytes, 8388608)
+        self.assertEqual(b.max_batch_bytes, 67108864)
+        args2 = p.parse_args(["analyze", "https://github.com/a/b"])
+        self.assertIsNone(cli._content_budget(args2))
+
     def test_dry_run_does_not_spend(self):
         import content_capture as CC
         with tempfile.TemporaryDirectory() as td:

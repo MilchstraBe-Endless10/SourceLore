@@ -28,6 +28,10 @@ RELEASES = {
     "0.1.0-beta.20": {"tag": "v0.1.0-beta.20", "sha256": "e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b"},
     "0.1.0-beta.21": {"tag": "v0.1.0-beta.21", "sha256": None},
     "0.1.0-beta.22": {"tag": "v0.1.0-beta.22", "sha256": None},
+    "0.1.0-beta.23": {"tag": "v0.1.0-beta.23", "sha256": None},
+    "0.1.0-beta.24": {"tag": "v0.1.0-beta.24", "sha256": None},
+    "0.1.0-beta.25": {"tag": "v0.1.0-beta.25", "sha256": None},
+    "0.1.0-beta.26": {"tag": "v0.1.0-beta.26", "sha256": None},
 }
 # Backward-compatible aliases for beta17 tests/callers; new calls should pass --required-version.
 EXPECTED_VERSION = DEFAULT_REQUIRED_VERSION

@@ -6,6 +6,7 @@
 ★ 若不可用 → PARSER_UNAVAILABLE + 明确原因，绝不降级为正则猜测。
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -37,7 +38,7 @@ _EXT_TO_LANG = {".js": "javascript", ".jsx": "jsx",
                 ".mts": "typescript", ".cts": "typescript"}
 
 # 遍历预算（防恶意/超大语法树）
-MAX_NODES = 20000
+MAX_NODES = int(os.environ.get("SOURCELORE_MAX_NODES", 1000000))
 MAX_DEPTH = 200
 
 

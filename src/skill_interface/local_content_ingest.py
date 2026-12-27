@@ -21,12 +21,18 @@ TARGET_PATTERNS = ("README.md", "README", "package.json", "pyproject.toml",
                    "tsconfig.json", "jsconfig.json")
 
 
+def _is_config_name(name):
+    return (name in ("tsconfig.json", "jsconfig.json")
+            or ((name.startswith("tsconfig.") or name.startswith("jsconfig."))
+                and name.endswith(".json")))
+
+
 def pick_targets(tree_paths):
     """从 Tree 里挑出本轮要抽取的文件。★ 只按文件名，不做模糊匹配。"""
     out = []
     for p in tree_paths:
         name = p.rsplit("/", 1)[-1]
-        if name in TARGET_PATTERNS:
+        if name in TARGET_PATTERNS or _is_config_name(name):
             out.append(p)
         elif name.endswith((".py", ".ts", ".tsx", ".js", ".jsx")):
             out.append(p)
@@ -158,7 +164,7 @@ def ingest_local_content(store, *, data_root, repository_id, commit_sha,
         }
         captured_meta[path] = identity
         name = path.rsplit("/", 1)[-1]
-        if name in ("tsconfig.json", "jsconfig.json"):
+        if _is_config_name(name):
             config_entries.append({
                 "config_path": path, "raw": raw,
                 "blob_oid": sha,

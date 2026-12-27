@@ -28,6 +28,11 @@
 | [v0.1.0-beta.18](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.18) | [4111e8ea](https://github.com/MilchstraBe-Endless10/SourceLore/commit/4111e8ea2838a417c1e796ba9777bce9836adf08) | prerelease | 619,853 B | 2026-12-24 |
 | [v0.1.0-beta.19](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.19) | [7c53519a](https://github.com/MilchstraBe-Endless10/SourceLore/commit/7c53519a912021f0e72aa1a4a268600b31e7e2d9) | prerelease | 620,315 B | 2026-12-24 |
 | [v0.1.0-beta.20](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20) | [41f98d2c](https://github.com/MilchstraBe-Endless10/SourceLore/commit/41f98d2cbe4bcb942d3287d3d2259c6fdc963f64) | prerelease | 620,626 B | 2026-12-24 |
+| [v0.1.0-beta.21](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.21) | [6af720bc](https://github.com/MilchstraBe-Endless10/SourceLore/commit/6af720bcd50bfe3c6567e61b9f949d56bb7235e6) | prerelease | 620,742 B | 2026-12-24 |
+| [v0.1.0-beta.22](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.22) | [3208fdb2](https://github.com/MilchstraBe-Endless10/SourceLore/commit/3208fdb2f35b06b2b7c638d1b3b6e78607ff75ff) | prerelease | 620,855 B | 2026-12-25 |
+| [v0.1.0-beta.23](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23) | [a9e7ed86](https://github.com/MilchstraBe-Endless10/SourceLore/commit/a9e7ed8665e4c444db5f6ca402467b41f7f53c46) | prerelease | 621,980 B | 2026-12-25 |
+| [v0.1.0-beta.24](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24) | [ac5b65b8](https://github.com/MilchstraBe-Endless10/SourceLore/commit/ac5b65b825969c4129fe4bef07b5fbccc76bae58) | prerelease | 632,172 B | 2026-12-25 |
+| [v0.1.0-beta.25](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25) | [ce9c0098](https://github.com/MilchstraBe-Endless10/SourceLore/commit/ce9c00980ccd176535edc4a3fae67cd505b67845) | prerelease | 655,270 B | 2026-12-26 |
 
 ## 新仓库接入强制门禁（当前源码规则）
 
@@ -108,6 +113,36 @@
 - Release workflow `51622977652` 成功；Release `draft=false`、`prerelease=true`；ZIP 620,626 B，SHA-256 `e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、隔离安装器和远程验收均通过。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.20；GitHub Latest 仍为 beta15。
 - 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
+
+### v0.1.0-beta.21：preflight 白名单修复（已发布预发布版）
+
+- 修复 beta20 preflight whitelist 遗漏，增加显式 beta20/beta21 版本选择和独立 SHA/doctor/RELEASE_INFO 校验。
+- main/Tag 提交：`6af720bcd50bfe3c6567e61b9f949d56bb7235e6`；ZIP 620,742 B，SHA-256 `05e843f86e55110cac73b598bf5a326f6f26f89e173dbbcf73ec98ef702c34c4`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.21；GitHub Latest 仍为 beta15。
+
+### v0.1.0-beta.22：正文采集预算传递修复（已发布预发布版）
+
+- 修复正式 CLI 在 `analyze --include-content --max-requests N` 路径中没有把 `N` 传给正文采集器的问题。
+- main/Tag 提交：`3208fdb2f35b06b2b7c638d1b3b6e78607ff75ff`；ZIP 620,855 B，SHA-256 `c121a05bc6537bae52f6ff580a845c761967f319b85be50e25abdbbd6671eb8e`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.22；GitHub Latest 仍为 beta15。
+
+### v0.1.0-beta.23：离线查询真正只读修复（已发布预发布版）
+
+- 修复普通 `query --type claims` 写入 `last_operation.json` 的问题；只读连接不创建 WAL/shm 旁车文件，并增加文件 SHA-256/长度/mtime 回归测试。
+- main/Tag 提交：`a9e7ed8665e4c444db5f6ca402467b41f7f53c46`；ZIP 621,980 B，SHA-256 `89cc40c2a18d5fdd4ce2db6a9b8aee3fb40d3ca50e5915f842a5e5beffffd298`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23；GitHub Latest 仍为 beta15。
+
+### v0.1.0-beta.24：Skill 引用完整性修复（已发布预发布版）
+
+- 补齐 `references/release-and-finalization.md` 与 `references/product-acceptance.md` 的仓库/打包清单分发，并新增防回归测试。
+- main/Tag 提交：`ac5b65b825969c4129fe4bef07b5fbccc76bae58`；ZIP 632,172 B，SHA-256 `b4c867749e7e9f06a0f0bced666e5cba3c44bf6acb5e57f1d9edf599a01d153f`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24；GitHub Latest 仍为 beta15。
+
+### v0.1.0-beta.25：GrayJay canonical 接入、网页正文派生与发布脚本执行位修复（已发布预发布版）
+
+- 新增 GitLab canonical 接入闭环；修复官网正文派生与中文→英文检索扩词；修复发布包与安装态脚本执行位。
+- main/Tag 提交：`ce9c00980ccd176535edc4a3fae67cd505b67845`；ZIP 655,270 B，SHA-256 `2c24ac251b2d79f4f5f12c2a305576e8bc0c11371fc4f13572460f5c59b08127`。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25；GitHub Latest 仍为 beta15。
 
 ### v0.1.0-beta.19：preflight 显式版本选择（已发布预发布版）
 
@@ -369,6 +404,11 @@
 | beta.18 | `7650703bc4a4029012e96bbd0fd36308014b297ae5e46e4cdb080643b4ef9509` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 | beta.19 | `20ff6477e10c1ccadc8b3fef88dddd907a1804e6710359b4bb0697258eb5bacc` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 | beta.20 | `e9e296502e09f82844495a94435bd6e124657585df7cca329c407362a8c3b54b` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
+| beta.21 | `05e843f86e55110cac73b598bf5a326f6f26f89e173dbbcf73ec98ef702c34c4` | 均存在；Latest 保持 beta15 | 已回读 |
+| beta.22 | `c121a05bc6537bae52f6ff580a845c761967f319b85be50e25abdbbd6671eb8e` | 均存在；Latest 保持 beta15 | 已回读 |
+| beta.23 | `89cc40c2a18d5fdd4ce2db6a9b8aee3fb40d3ca50e5915f842a5e5beffffd298` | 均存在；Latest 保持 beta15 | 已回读 |
+| beta.24 | `b4c867749e7e9f06a0f0bced666e5cba3c44bf6acb5e57f1d9edf599a01d153f` | 均存在；Latest 保持 beta15 | 已回读 |
+| beta.25 | `2c24ac251b2d79f4f5f12c2a305576e8bc0c11371fc4f13572460f5c59b08127` | 均存在；Latest 保持 beta15 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：

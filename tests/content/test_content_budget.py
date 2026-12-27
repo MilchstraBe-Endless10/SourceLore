@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """预算：单 blob / 批总量 / 路径数。"""
-import sys, unittest
+import os, sys, unittest
 from pathlib import Path
+from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"tests"/"content"))
 import sfx
@@ -32,6 +33,14 @@ class TestBudget(unittest.TestCase):
         self.assertEqual(d.max_blob_bytes, 256 * 1024)
         self.assertEqual(d.max_batch_bytes, 2 * 1024 * 1024)
         self.assertEqual(d.max_paths, 32)
+
+    def test_env_override(self):
+        with mock.patch.dict(os.environ, {
+                "SOURCELORE_MAX_BLOB_BYTES": "8388608",
+                "SOURCELORE_MAX_BATCH_BYTES": "67108864"}):
+            d = Budget()
+        self.assertEqual(d.max_blob_bytes, 8 * 1024 * 1024)
+        self.assertEqual(d.max_batch_bytes, 64 * 1024 * 1024)
 
 
 if __name__ == "__main__":

@@ -49,11 +49,27 @@ def _status_of(state):
     return state or STATUS_NONE
 
 
+def _attempt_status(pl):
+    """历史 attempt 的状态归一化。
+
+    CONFIG_MAPPING_CANDIDATE 且 NO_MATCHING_PATH_RULE、无候选路径，
+    语义就是外部/未解析；旧版 resolver 曾把它写成 CONFIG_*，
+    查询层按当前 resolver 语义归入 EXTERNAL_OR_UNRESOLVED，
+    避免历史 attempt 虚增 CONFIG_UNRESOLVED。
+    """
+    state = pl.get("resolution_state")
+    if (state == "CONFIG_MAPPING_CANDIDATE"
+            and pl.get("unresolved_reason") == "NO_MATCHING_PATH_RULE"
+            and not (pl.get("candidate_paths") or [])):
+        return STATUS_EXTERNAL
+    return _status_of(state)
+
+
 def _read_attempts(store, repository_id, commit_sha, path, spec):
     """读取非权威的未解析审计记录（evidence_record / module_resolution_attempt）。"""
     rows = store.conn.execute(
         "SELECT asset_id FROM index_rows WHERE asset_type='evidence_record' "
-        "AND repository_id=?", (str(repository_id),)).fetchall()
+        "AND repository_id=? ORDER BY rowid", (str(repository_id),)).fetchall()
     out = []
     for r in rows:
         got = store.get_asset(r["asset_id"], verify=True)
@@ -74,10 +90,11 @@ def _read_attempts(store, repository_id, commit_sha, path, spec):
             "fact_id": None,
             "asset_id": r["asset_id"],
             "resolution_id": pl.get("resolution_id"),
+            "import_fact_id": pl.get("import_fact_id"),
             "importing_file_path": pl.get("importing_file_path"),
             "module_specifier": pl.get("module_specifier"),
             "resolution_state": pl.get("resolution_state"),
-            "status": _status_of(pl.get("resolution_state")),
+            "status": _attempt_status(pl),
             "unresolved_reason": pl.get("unresolved_reason"),
             "candidate_paths": pl.get("candidate_paths") or [],
             "config_observation_ids": pl.get("config_observation_ids") or [],
@@ -137,6 +154,17 @@ def query_relations(*, repository_id, commit_sha=None, importing_file_path=None,
 
         attempts = _read_attempts(store, repository_id, commit_sha,
                                   importing_file_path, module_specifier)
+        resolved_import_ids = {
+            x.get("import_fact_id") for x in relations
+            if x.get("resolution_state") == "LOCAL_MODULE_RESOLVED"
+        }
+        attempts = [a for a in attempts
+                    if a.get("import_fact_id") not in resolved_import_ids]
+        latest_attempts = {}
+        for a in attempts:
+            key = a.get("import_fact_id") or a.get("resolution_id")
+            latest_attempts[key] = a
+        attempts = list(latest_attempts.values())
         for x in relations:
             x["status"] = _status_of(x.get("resolution_state"))
         status_counts = {}

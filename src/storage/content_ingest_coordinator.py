@@ -63,6 +63,17 @@ def ingest_captured_blob(store, *, data_root, repository_id, commit_sha,
 
     digest = "sha256:" + __import__("hashlib").sha256(raw).hexdigest()
 
+    # .npmrc 路径层放行后，持久化前必须过内容门禁：只允许已知安全布尔配置。
+    if file_path.rsplit("/", 1)[-1].lower() == ".npmrc":
+        try:
+            import content_acquisition_policy as POL
+            npmrc_safe = POL.npmrc_content_is_safe(raw)
+        except Exception:
+            npmrc_safe = False
+        if not npmrc_safe:
+            return {"ok": False, "error": "CONTENT_SECRET_BLOCKED",
+                    "detail": "unsafe .npmrc content; not persisted"}
+
     # 1) 字节先落内容寻址存储（幂等）
     put = BS.put_bytes(data_root=data_root, raw=raw, expected_sha256=digest)
     if not put.get("ok"):
@@ -141,6 +152,20 @@ def _find_existing(store, li, digest):
 
 def find_content_asset(store, *, repository_id, commit_sha, file_path):
     """按 (repo, commit, path) 找内容资产。★ 严格三键匹配，不跨 Commit 混用。"""
+    try:
+        row = store.conn.execute(
+            "SELECT asset_id FROM assets WHERE asset_type=? AND repository_id=? "
+            "AND json_extract(payload_json,'$.commit_sha')=? "
+            "AND json_extract(payload_json,'$.file_path')=? LIMIT 1",
+            (ASSET_TYPE, str(repository_id), str(commit_sha), file_path)).fetchone()
+    except Exception:
+        row = None
+    if row is not None:
+        got = store.get_asset(row["asset_id"], verify=True)
+        if got.get("ok"):
+            pl = (got["asset"] or {}).get("payload") or {}
+            if pl.get("commit_sha") == str(commit_sha) and pl.get("file_path") == file_path:
+                return pl
     rows = store.conn.execute(
         "SELECT asset_id FROM index_rows WHERE asset_type=? AND repository_id=?",
         (ASSET_TYPE, str(repository_id))).fetchall()

@@ -60,7 +60,8 @@ def parse_source(raw: bytes, *, repository_id, commit_sha, file_path,
         return _obs(repository_id, commit_sha, file_path, git_blob_oid,
                     content_asset_id, content_sha256, provenance_level,
                     language=language, status=RT.SOURCE_INCOMPLETE,
-                    reason=f"遍历预算超限: {diags['budget_exceeded']}")
+                    reason=f"遍历预算超限: {diags['budget_exceeded']}",
+                    diagnostics=diags)
 
     starts, _lines = SE.line_starts_bytes(raw)
 
