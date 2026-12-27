@@ -27,7 +27,7 @@
     "deepseek_harness": "forbidden",
     "beta9_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.9",
     "beta9_is_prerelease": true,
-    "last_audited_main_commit": "ce9c00980ccd176535edc4a3fae67cd505b67845",
+    "last_audited_main_commit": "50cfdcf1c90e37af63fe53563649f6af35e4f32c",
     "last_audited_at": "2026-12-27",
     "main_ref_must_be_reread": true,
     "current_release_tag": "v0.1.0-beta.15",
@@ -37,7 +37,7 @@
     "must_reread_remote_main": true,
     "main_commit": null,
     "main_commit_semantics": "不在记忆文件中静态缓存当前 main SHA；每个代理必须实时读取 GitHub refs/heads/main，避免文件更新造成自引用或过期状态。",
-    "last_audited_note": "beta26 包含 Termix 大文件解析/内容抽取、claim_verification payload 绑定 repository_id、find_content_asset 快速定位与内容预算覆盖；beta26 为预发布版，beta15 继续 Latest。",
+    "last_audited_note": "beta26 已发布预发布版：PR #51、CI 52110137069/52110112702、main 50cfdcf1、Release workflow 52110479814、ZIP 658,501 B / SHA-256 21630b3a1c65e96c179deb85384d2702392ae2123917a69acec3d7fd96c30e45；beta15 继续 Latest。",
     "beta10_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.10",
     "beta10_is_prerelease": true,
     "beta11_release": "https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.11",
@@ -214,8 +214,8 @@
     },
     {
       "version": "0.1.0-beta.26",
-      "kind": "pending_prerelease",
-      "summary": "Termix 大文件解析/内容抽取、claim_verification payload 绑定 repository_id、find_content_asset 快速定位与内容预算覆盖；待 PR/CI/Release 回读后更新为 published_prerelease。"
+      "kind": "published_prerelease",
+      "summary": "已发布预发布版；Termix 大文件解析/内容抽取、claim_verification payload 绑定 repository_id、find_content_asset 快速定位与内容预算覆盖。PR #51、CI 52110137069/52110112702、main 50cfdcf1、Release workflow 52110479814、ZIP 658,501 B / SHA-256 21630b3a1c65e96c179deb85384d2702392ae2123917a69acec3d7fd96c30e45；beta15 继续 Latest。"
     }
   ],
   "required_rules": [

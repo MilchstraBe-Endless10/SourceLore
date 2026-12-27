@@ -33,6 +33,7 @@
 | [v0.1.0-beta.23](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.23) | [a9e7ed86](https://github.com/MilchstraBe-Endless10/SourceLore/commit/a9e7ed8665e4c444db5f6ca402467b41f7f53c46) | prerelease | 621,980 B | 2026-12-25 |
 | [v0.1.0-beta.24](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.24) | [ac5b65b8](https://github.com/MilchstraBe-Endless10/SourceLore/commit/ac5b65b825969c4129fe4bef07b5fbccc76bae58) | prerelease | 632,172 B | 2026-12-25 |
 | [v0.1.0-beta.25](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25) | [ce9c0098](https://github.com/MilchstraBe-Endless10/SourceLore/commit/ce9c00980ccd176535edc4a3fae67cd505b67845) | prerelease | 655,270 B | 2026-12-26 |
+| [v0.1.0-beta.26](https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.26) | [50cfdcf1](https://github.com/MilchstraBe-Endless10/SourceLore/commit/50cfdcf1c90e37af63fe53563649f6af35e4f32c) | prerelease | 658,501 B | 2026-12-27 |
 
 ## 新仓库接入强制门禁（当前源码规则）
 
@@ -143,6 +144,17 @@
 - 新增 GitLab canonical 接入闭环；修复官网正文派生与中文→英文检索扩词；修复发布包与安装态脚本执行位。
 - main/Tag 提交：`ce9c00980ccd176535edc4a3fae67cd505b67845`；ZIP 655,270 B，SHA-256 `2c24ac251b2d79f4f5f12c2a305576e8bc0c11371fc4f13572460f5c59b08127`。
 - Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.25；GitHub Latest 仍为 beta15。
+
+### v0.1.0-beta.26：Termix 大文件解析/内容抽取、claim payload 绑定与内容预算修复（已发布预发布版）
+
+- 修复 `public/pdf.worker.min.js` 等超大源码文件 `SOURCE_INCOMPLETE`：`MAX_NODES` 默认提高到 1,000,000，支持 `SOURCELORE_MAX_NODES`；实测 619,515 nodes / max_depth 39，`PARSE_COMPLETE`、0 error。
+- 修复 256 KiB 以上文本/JSON/JS 文件内容抽取：`extract_captured(..., budget=...)`、CLI `--max-blob-bytes` / `--max-batch-bytes`、内容预算环境变量覆盖；Termix 11 个文本大文件产出 11 条 `content_observation`，7 个二进制按 `BINARY_CONTENT` 跳过。
+- 新写入 `claim_verification` payload 绑定 `repository_id`；历史 21 个 payload 按 legacy fallback 单独计数；`find_content_asset` SQL 快速定位；`content_facts` 改为 written+reused。
+- PR #51 已通过 CI：`pull_request` run `52110137069` success、`push` run `52110112702` success；合并 main：`50cfdcf1c90e37af63fe53563649f6af35e4f32c`。
+- Release workflow `52110479814` success；Release `draft=false`、`prerelease=true`，GitHub Latest 仍为 beta15。
+- ZIP：658,501 B；SHA-256 `21630b3a1c65e96c179deb85384d2702392ae2123917a69acec3d7fd96c30e45`；`SHA256SUMS.txt`、`RELEASE_INFO.json`、远程验收 `ok=true` 已回读。
+- Release：https://github.com/MilchstraBe-Endless10/SourceLore/releases/tag/v0.1.0-beta.26
+- 本版本不修改、不上传 SourceLore_Data、CAS、第三方正文、凭据或用户工作树。
 
 ### v0.1.0-beta.19：preflight 显式版本选择（已发布预发布版）
 
@@ -409,6 +421,7 @@
 | beta.23 | `89cc40c2a18d5fdd4ce2db6a9b8aee3fb40d3ca50e5915f842a5e5beffffd298` | 均存在；Latest 保持 beta15 | 已回读 |
 | beta.24 | `b4c867749e7e9f06a0f0bced666e5cba3c44bf6acb5e57f1d9edf599a01d153f` | 均存在；Latest 保持 beta15 | 已回读 |
 | beta.25 | `2c24ac251b2d79f4f5f12c2a305576e8bc0c11371fc4f13572460f5c59b08127` | 均存在；Latest 保持 beta15 | 已回读 |
+| beta.26 | `21630b3a1c65e96c179deb85384d2702392ae2123917a69acec3d7fd96c30e45` | 均存在，远程验收通过；Latest 保持 beta15 | 已回读 |
 ## 4. 每次版本更新的必填日志
 
 以后任何版本更新必须在同一个 PR 中同时更新：
